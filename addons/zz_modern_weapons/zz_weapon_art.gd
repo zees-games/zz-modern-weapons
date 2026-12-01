@@ -246,8 +246,11 @@ static func is_suppressed(id: StringName) -> bool:
 	return bool(TABLE[id].get("suppressed", false)) if TABLE.has(id) else false
 
 
-## Where a spent case leaves, in the model's frame: the right of the receiver, a third of the way back from the muzzle.
+## Where a spent case leaves, in the model's frame: the measured ejection port, else the right of the receiver, a third of the way back from the muzzle.
 static func ejection_point(id: StringName) -> Vector3:
+	var port: Variant = socket_points(id).get("eject")
+	if port is Vector3:
+		return port
 	var tip := muzzle_point(id)
 	return Vector3(0.025, tip.y + 0.01, tip.z * 0.35)
 
@@ -610,7 +613,28 @@ static func _sockets_of(id: StringName, verts: PackedVector3Array) -> Dictionary
 		out["underbarrel"] = Vector3(0.0, under, -0.6 * m)
 	if is_finite(side.x):
 		out["side"] = Vector3(side.x, (side.y + side.z) * 0.5, -0.55 * m)
+	var port := _eject_of(verts, m)
+	if port != null:
+		out["eject"] = port
 	return out
+
+
+## The ejection port: on the receiver's right face (its widest verts between the magwell and the handguard), at the height of
+## those verts, so a case starts on the gun and not beside it. Null when the model has no verts there.
+static func _eject_of(verts: PackedVector3Array, m: float) -> Variant:
+	var wide := -INF
+	for v in verts:
+		if v.z >= -0.32 * m and v.z <= -0.12 * m:
+			wide = maxf(wide, v.x)
+	if not is_finite(wide):
+		return null
+	var sum := 0.0
+	var count := 0
+	for v in verts:
+		if v.z >= -0.32 * m and v.z <= -0.12 * m and v.x >= wide - 0.004:
+			sum += v.y
+			count += 1
+	return Vector3(wide, sum / maxf(count, 1.0), -0.22 * m)
 
 
 ## The detachable magazine a reload swaps: `{well: where its top seats, size: its box}` in the model frame, measured from the

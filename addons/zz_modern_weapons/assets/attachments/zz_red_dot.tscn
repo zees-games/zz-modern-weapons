@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [sub_resource type="StandardMaterial3D" id="metal"]
 cull_mode = 2
@@ -12,6 +12,16 @@ albedo_color = Color(1, 0.08, 0.05, 1)
 emission_enabled = true
 emission = Color(1, 0.08, 0.05, 1)
 emission_energy_multiplier = 3.0
+
+[sub_resource type="StandardMaterial3D" id="lens"]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.45, 0.7, 0.85, 0.16)
+metallic = 0.0
+roughness = 0.05
+emission_enabled = true
+emission = Color(0.1, 0.25, 0.35, 1)
+emission_energy_multiplier = 0.4
 
 [sub_resource type="BoxMesh" id="base"]
 size = Vector3(0.026, 0.012, 0.045)
@@ -30,6 +40,13 @@ radius = 0.0009
 height = 0.0018
 radial_segments = 8
 rings = 4
+
+[sub_resource type="CylinderMesh" id="lens_disc"]
+top_radius = 0.0155
+bottom_radius = 0.0155
+height = 0.002
+radial_segments = 20
+rings = 1
 
 [node name="ZzRedDot" type="Node3D"]
 
@@ -51,3 +68,8 @@ surface_material_override/0 = SubResource("metal")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.014)
 mesh = SubResource("dot")
 surface_material_override/0 = SubResource("glow")
+
+[node name="Lens" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.03, -0.0165)
+mesh = SubResource("lens_disc")
+surface_material_override/0 = SubResource("lens")

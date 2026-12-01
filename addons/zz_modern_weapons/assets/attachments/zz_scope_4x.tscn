@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=9 format=3]
 
 [sub_resource type="StandardMaterial3D" id="metal"]
 cull_mode = 2
@@ -12,6 +12,16 @@ albedo_color = Color(1, 0.08, 0.05, 1)
 emission_enabled = true
 emission = Color(1, 0.08, 0.05, 1)
 emission_energy_multiplier = 3.0
+
+[sub_resource type="StandardMaterial3D" id="lens"]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.45, 0.7, 0.85, 0.16)
+metallic = 0.0
+roughness = 0.05
+emission_enabled = true
+emission = Color(0.1, 0.25, 0.35, 1)
+emission_energy_multiplier = 0.4
 
 [sub_resource type="BoxMesh" id="ring"]
 size = Vector3(0.022, 0.03, 0.012)
@@ -43,6 +53,13 @@ rings = 1
 cap_top = false
 cap_bottom = false
 
+[sub_resource type="CylinderMesh" id="lens_disc"]
+top_radius = 0.0145
+bottom_radius = 0.0145
+height = 0.002
+radial_segments = 20
+rings = 1
+
 [node name="ZzScope4x" type="Node3D"]
 
 [node name="Sight" type="Marker3D" parent="."]
@@ -73,3 +90,13 @@ surface_material_override/0 = SubResource("metal")
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.04, 0.0975)
 mesh = SubResource("eye")
 surface_material_override/0 = SubResource("metal")
+
+[node name="LensFront" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.04, -0.125)
+mesh = SubResource("lens_disc")
+surface_material_override/0 = SubResource("lens")
+
+[node name="LensRear" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.04, 0.115)
+mesh = SubResource("lens_disc")
+surface_material_override/0 = SubResource("lens")
