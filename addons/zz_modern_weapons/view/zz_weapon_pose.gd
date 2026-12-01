@@ -272,6 +272,11 @@ func is_reloading() -> bool:
 	return _reload >= 0.0
 
 
+## How far into the reload it is, 0 to 1; -1 when none.
+func reload_progress() -> float:
+	return _reload
+
+
 func is_acting() -> bool:
 	return _action >= 0.0
 

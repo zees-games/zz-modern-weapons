@@ -1,64 +1,61 @@
 class_name ZzViewArms
 extends Node3D
 
-## Two arms and two hands for the first-person view, built from boxes: a labelled placeholder until a rigged
-## model replaces it. Each arm runs from a fixed shoulder to a hand the view model moves.
-## Presentation only; casts no shadow.
+## The first-person arms and hands: gs-player-char's life-size [GSPlayerViewArms] (a rigged arm with real fingers) posed on the
+## weapon by a [GSViewGrip]. This node only decides which hand pose a weapon closes into and where its two hands sit on the model;
+## the solving, the elbow and the fingers are the shared rig's. Presentation only.
 
-const SKIN := Color(0.80, 0.60, 0.48)
-const SLEEVE := Color(0.20, 0.24, 0.20)
-const SHOULDERS := [Vector3(0.24, -0.34, 0.22), Vector3(-0.26, -0.34, 0.22)]
+## The [GSViewHandPoses] kind each weapon style closes its hands into.
+const KIND_OF_STYLE := {
+	"rifle": &"rifle", "smg": &"rifle", "sniper": &"sniper", "pistol": &"pistol", "melee": &"knife", "throw": &"grenade",
+}
+## Per weapon, where the style's kind is not the weapon's.
+const KIND_OF_WEAPON := {
+	&"zz_shotgun": &"shotgun", &"zz_spas": &"shotgun", &"zz_aa12": &"shotgun", &"zz_m79": &"launcher", &"zz_rpg": &"launcher",
+}
+## Hand pose kinds held with one hand (a blade, a thrown grenade).
+const ONE_HAND := [&"knife", &"grenade", &"fists"]
 
-var _upper: Array[MeshInstance3D] = []
-var _hands: Array[MeshInstance3D] = []
+var rig := GSPlayerViewArms.new()
+var _grip: GSViewGrip = null
 
 
 func _init() -> void:
-	name = "PlaceholderArms"
-	for i in 2:
-		var arm := MeshInstance3D.new()
-		var box := BoxMesh.new()
-		box.size = Vector3(0.07, 0.07, 1.0)
-		arm.mesh = box
-		arm.material_override = _mat(SLEEVE)
-		arm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(arm)
-		_upper.append(arm)
-		var hand := MeshInstance3D.new()
-		var hb := BoxMesh.new()
-		hb.size = Vector3(0.075, 0.075, 0.10)
-		hand.mesh = hb
-		hand.material_override = _mat(SKIN)
-		hand.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(hand)
-		_hands.append(hand)
+	name = "ViewArms"
+	rig.name = "Rig"
+	add_child(rig)
+	rig.build(GSHumanoidLook.stock(0), 1.8)
 
 
-## Puts the right hand at [param grip] and the left at [param support] (this node's frame). A
-## support of NaN parks the left hand on the grip's far side, relaxed, for one-handed weapons.
-func place(grip: Vector3, support: Vector3, use_support: bool) -> void:
-	var left := support if use_support else grip + Vector3(-0.16, -0.10, 0.06)
-	_reach(0, grip)
-	_reach(1, left)
+## The hand pose kind for [param id].
+static func kind_of(id: StringName) -> StringName:
+	if KIND_OF_WEAPON.has(id):
+		return KIND_OF_WEAPON[id]
+	var style := String(ZzWeaponArt.TABLE[id].get("style", "rifle")) if ZzWeaponArt.TABLE.has(id) else "rifle"
+	return KIND_OF_STYLE.get(style, &"rifle")
 
 
-func _reach(i: int, hand: Vector3) -> void:
-	var shoulder: Vector3 = SHOULDERS[i]
-	var span := shoulder.distance_to(hand)
-	if span < 0.02 or not hand.is_finite():
-		_upper[i].visible = false
-		_hands[i].visible = false
-		return
-	_upper[i].visible = true
-	_hands[i].visible = true
-	var mid := (shoulder + hand) * 0.5
-	var up := Vector3.UP if absf((hand - shoulder).normalized().dot(Vector3.UP)) < 0.95 else Vector3.RIGHT
-	_upper[i].transform = Transform3D(Basis.looking_at(hand - shoulder, up).scaled(Vector3(1, 1, span)), mid)
-	_hands[i].transform = Transform3D(_upper[i].transform.basis.orthonormalized(), hand)
+## Hands on [param anchor]'s weapon (the node that moves with it): the firing hand at [param grip], the support hand at
+## [param support] (both in the anchor's space; Vector3.INF for a one-handed weapon).
+func hold(anchor: Node3D, id: StringName, grip: Vector3, support: Vector3) -> void:
+	var kind := kind_of(id)
+	var one := kind in ONE_HAND or not support.is_finite()
+	if _grip == null or _grip.anchor != anchor or _grip.is_two_hand() == one or _grip.kind != kind:
+		_grip = GSViewGrip.one_hand(anchor, grip) if one else GSViewGrip.two_hand(anchor, grip, support)
+		_grip.kind = kind
+		_grip.forward = Vector3.FORWARD
+		rig.set_held(_grip)
+	_grip.grip = grip
+	if not one:
+		_grip.support = support
 
 
-static func _mat(c: Color) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = c
-	m.roughness = 0.8
-	return m
+## Lets the arms go (no weapon).
+func release() -> void:
+	_grip = null
+	rig.set_held(null)
+
+
+## One step of the arms: [param speed] is the carrier's ground speed.
+func step(speed: float, delta: float) -> void:
+	rig.tick(speed, delta)

@@ -7,8 +7,10 @@ extends RefCounted
 
 const FLASH_SECONDS := 0.05
 const TRACER_SECONDS := 0.07
-const SMOKE_SECONDS := 0.45
-const SHELL_SECONDS := 0.5
+const SMOKE_SECONDS := 0.25
+const SHELL_SECONDS := 0.35
+const MAG_SECONDS := 0.6
+const MAG_INSERT_SECONDS := 0.16
 const IMPACT_SECONDS := 0.25
 const TRACER_COLOR := Color(1.0, 0.85, 0.45)
 const POOLED_META := "zz_pooled_flash_"
@@ -106,6 +108,51 @@ static func shell(world: Node, from: Vector3, right: Vector3) -> Node3D:
 	var tw := mi.create_tween()
 	tw.tween_method(func(t: float) -> void: mi.global_position = from + v * t + Vector3.DOWN * 4.9 * t * t, 0.0, SHELL_SECONDS, SHELL_SECONDS)
 	_expire(mi, SHELL_SECONDS)
+	return mi
+
+
+## A spent magazine let go at [param from]: it falls under gravity, tumbling, and is gone after [constant MAG_SECONDS].
+static func magazine(world: Node, from: Vector3, size: Vector3 = Vector3(0.026, 0.11, 0.04)) -> Node3D:
+	if world == null or not world.is_inside_tree():
+		return null
+	var mi := _mag_mesh(size)
+	mi.name = "DroppedMag"
+	world.add_child(mi)
+	mi.global_position = from
+	var tw := mi.create_tween()
+	tw.tween_method(func(t: float) -> void: mi.global_position = from + Vector3.DOWN * 4.9 * t * t, 0.0, MAG_SECONDS, MAG_SECONDS)
+	tw.parallel().tween_property(mi, "rotation", Vector3(1.2, 0.0, 0.4), MAG_SECONDS)
+	_expire(mi, MAG_SECONDS)
+	return mi
+
+
+## A fresh magazine for the insert: a box to place at the well and slide up into it.
+static func _mag_mesh(size: Vector3) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	mi.mesh = box
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.13, 0.14, 0.15)
+	m.roughness = 0.55
+	m.metallic = 0.4
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+## The magazine of the reload's insert, parented to [param holder] and sliding into [param well] (the weapon's magazine point): it starts [param rise] metres
+## below and slides up into the well over [constant MAG_INSERT_SECONDS], then is gone (the model's own magazine is there).
+static func magazine_insert(holder: Node3D, well: Vector3, rise: float = 0.14, size: Vector3 = Vector3(0.026, 0.11, 0.04)) -> Node3D:
+	if holder == null or not holder.is_inside_tree():
+		return null
+	var mi := _mag_mesh(size)
+	mi.name = "InsertMag"
+	holder.add_child(mi)
+	mi.position = well + Vector3(0.0, -rise, 0.0)
+	var tw := mi.create_tween()
+	tw.tween_property(mi, "position", well, MAG_INSERT_SECONDS)
+	_expire(mi, MAG_INSERT_SECONDS)
 	return mi
 
 

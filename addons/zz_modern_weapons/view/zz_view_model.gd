@@ -50,6 +50,7 @@ var _audio := AudioStreamPlayer3D.new()
 var _quiet: bool = false
 var _cues: Array = []  # [seconds left, kind] pairs, run by [method step]
 var _scope_zoom: float = 0.0
+var _reload_seen: float = -1.0
 
 
 func _init() -> void:
@@ -226,7 +227,9 @@ func _process(delta: float) -> void:
 func step(delta: float) -> void:
 	pose.advance(delta, carrier_speed)
 	_run_cues(delta)
+	_watch_magazine()
 	_apply()
+	_arms.step(carrier_speed, delta)
 
 
 func _run_cues(delta: float) -> void:
@@ -245,6 +248,31 @@ func _run_cues(delta: float) -> void:
 		i -= 1
 
 
+## Fires the magazine cues as the reload's progress crosses them (whoever started the reload: the arsenal or a test).
+func _watch_magazine() -> void:
+	var now := pose.reload_progress()
+	if now >= 0.0 and _reload_seen >= 0.0:
+		if _reload_seen < RELOAD_OUT_AT and now >= RELOAD_OUT_AT:
+			_magazine_cue(ZzWeaponSound.RELOAD)
+		if _reload_seen < RELOAD_IN_AT and now >= RELOAD_IN_AT:
+			_magazine_cue(ZzWeaponSound.RELOAD_IN)
+	_reload_seen = now
+
+
+## The reload's magazine, seen: the old one drops on the first cue, the new one slides in on the second. Only a gun that has one.
+func _magazine_cue(kind: StringName) -> void:
+	if ZzWeaponArt.reload_class_of(weapon_id) in [&"revolver", &"tube", &"bolt"] or _model == null:
+		return
+	var well: Vector3 = ZzWeaponArt.socket_points(weapon_id).get("magazine", Vector3.ZERO)
+	if well == Vector3.ZERO or not _holder.is_inside_tree():
+		return
+	var size := Vector3(0.026, 0.11, 0.04) if ZzWeaponArt.motion_of(weapon_id) == &"gun" and ZzWeaponArt.TABLE[weapon_id].get("style", "") != "pistol" else Vector3(0.022, 0.08, 0.03)
+	if kind == ZzWeaponSound.RELOAD:
+		ZzShotFx.magazine(get_tree().current_scene if get_tree().current_scene != null else get_tree().root, _holder.to_global(well), size)
+	elif kind == ZzWeaponSound.RELOAD_IN:
+		ZzShotFx.magazine_insert(_holder, well, 0.14, size)
+
+
 func _apply() -> void:
 	if pose.profile.is_empty():
 		return
@@ -259,9 +287,7 @@ func _apply() -> void:
 	_animated.visible = not scoped
 	_arms.visible = show_arms and not scoped
 	var support_z := float(pose.profile["support"])
-	var grip := _animated.transform * Vector3(0.0, -0.05, 0.03)
-	var support := _animated.transform * Vector3(-0.02, -0.03, support_z)
-	_arms.place(grip, support, support_z != 0.0)
+	_arms.hold(_animated, weapon_id, Vector3(0.0, -0.05, 0.03), Vector3(-0.02, -0.03, support_z) if support_z != 0.0 else Vector3.INF)
 
 
 ## Offsets a named part along the model's own axes (+Z is rearward); false when the model has no such part.
