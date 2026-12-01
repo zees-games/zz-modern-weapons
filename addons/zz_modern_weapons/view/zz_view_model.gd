@@ -45,6 +45,8 @@ var _muzzle := Node3D.new()
 var _model: Node3D = null
 ## Named parts split off the model ({name: [node, rest position, model-to-mesh basis]}); empty for most guns.
 var _parts: Dictionary = {}
+## The real magazine cut out of the model, which the reload pulls out (null: a substitute box is drawn).
+var _mag_part: MeshInstance3D = null
 var _arms := ZzViewArms.new()
 var _audio := AudioStreamPlayer3D.new()
 var _quiet: bool = false
@@ -107,6 +109,8 @@ func show_weapon(id: StringName, play_draw: bool = true) -> void:
 		_model.free()
 		_model = null
 	_parts = {}
+	_arms.forget_reload()
+	_mag_part = null
 	weapon_id = id
 	pose.set_weapon(id)
 	_model = ZzWeaponArt.instantiate(id)
@@ -114,6 +118,7 @@ func show_weapon(id: StringName, play_draw: bool = true) -> void:
 		return
 	_holder.add_child(_model)
 	_parts = ZzWeaponArt.make_parts(_model, id)
+	_mag_part = ZzWeaponArt.split_magazine(_model, id)
 	_dress()
 	if play_draw:
 		pose.draw(_seconds_for_ticks(arsenal.current_def().deploy_ticks) if _has_def() else 0.4)
@@ -263,8 +268,9 @@ func _apply() -> void:
 	_animated.visible = not scoped
 	_arms.visible = show_arms and not scoped
 	var support_z := float(pose.profile["support"])
-	_arms.hold(_animated, weapon_id, Vector3(0.0, -0.05, 0.03), Vector3(-0.02, -0.03, support_z) if support_z != 0.0 else Vector3.INF)
-	_arms.reload(weapon_id, pose.reload_progress())
+	var palm: Vector3 = ZzWeaponArt.socket_points(weapon_id).get("grip", Vector3(0.0, -0.05, 0.03))
+	_arms.hold(_animated, weapon_id, palm, Vector3(-0.02, -0.03, support_z) if support_z != 0.0 else Vector3.INF)
+	_arms.reload(weapon_id, pose.reload_progress(), _mag_part)
 
 
 ## Offsets a named part along the model's own axes (+Z is rearward); false when the model has no such part.

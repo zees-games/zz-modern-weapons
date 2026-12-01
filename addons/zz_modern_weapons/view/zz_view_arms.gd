@@ -30,6 +30,7 @@ var rig := GSPlayerViewArms.new()
 var _grip: GSViewGrip = null
 var _reload: GSViewReload = null
 var _reload_for: StringName = &""
+var _real_mag := false
 
 
 func _init() -> void:
@@ -74,25 +75,40 @@ func hold(anchor: Node3D, id: StringName, grip: Vector3, support: Vector3) -> vo
 
 ## Draws the magazine change at [param progress] (0..1, negative or past 1 when none runs): the support hand takes the weapon's
 ## magazine out of its well and a fresh one in, from the measured well ([method ZzWeaponArt.magazine_of]); a gun with no
-## detachable magazine does nothing. Call after [method hold].
-func reload(id: StringName, progress: float) -> void:
+## detachable magazine does nothing. [param mag_part] is the real magazine cut from the model ([method ZzWeaponArt.split_magazine]),
+## moved as the reload's prop; without it a box stands in while the reload runs. Call after [method hold].
+func reload(id: StringName, progress: float, mag_part: MeshInstance3D = null) -> void:
 	if id != _reload_for:
-		if _reload != null:
-			_reload.finish(_grip)
-			if _reload.prop != null:
-				_reload.prop.queue_free()
+		forget_reload()
 		_reload_for = id
-		_reload = null
 		var mag := ZzWeaponArt.magazine_of(id)
 		if not mag.is_empty() and _grip != null:
 			var size: Vector3 = mag["size"]
-			var prop := ZzShotFx.magazine_prop(size)
-			_grip.anchor.add_child(prop)
-			prop.position = (mag["well"] as Vector3) - Vector3(0.0, size.y * 0.5, 0.0)
+			var prop: Node3D = mag_part
+			if prop != null and is_instance_valid(prop):
+				# Into the anchor's space, where the reload moves it, staying where it sits.
+				prop.reparent(_grip.anchor, true)
+			else:
+				prop = ZzShotFx.magazine_prop(size)
+				_grip.anchor.add_child(prop)
+				prop.position = (mag["well"] as Vector3) - Vector3(0.0, size.y * 0.5, 0.0)
 			_reload = GSViewReload.for_magazine(mag["well"], size.y, prop)
+			_real_mag = prop == mag_part
 	if _reload != null:
 		_reload.apply(_grip, progress)
-		_reload.prop.visible = _reload.is_running()
+		if not _real_mag:
+			_reload.prop.visible = _reload.is_running()
+
+
+## Drops the reload and its prop (the weapon changed), the real magazine too: the model it was cut from is going.
+func forget_reload() -> void:
+	if _reload != null:
+		_reload.finish(_grip)
+		if _reload.prop != null and is_instance_valid(_reload.prop):
+			_reload.prop.queue_free()
+	_reload = null
+	_reload_for = &""
+	_real_mag = false
 
 
 ## Lets the arms go (no weapon).

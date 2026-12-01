@@ -43,6 +43,8 @@ static func sockets_of(id: StringName) -> Dictionary:
 	var out := {}
 	var points := ZzWeaponArt.socket_points(id)
 	for mount: String in points:
+		if mount == "grip":
+			continue
 		out[StringName(mount)] = Transform3D(Basis.IDENTITY, points[mount])
 	return out
 

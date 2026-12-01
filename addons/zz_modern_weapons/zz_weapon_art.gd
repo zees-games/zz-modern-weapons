@@ -337,6 +337,62 @@ static func make_parts(model: Node3D, id: StringName) -> Dictionary:
 	return out
 
 
+## Cuts the detachable magazine out of a one-mesh model into its own `Magazine` node (a sibling of the mesh, the same
+## transform), so a reload can pull the real magazine out instead of leaving it seated under a substitute. The triangles
+## whose centre lies in the measured magazine box ([method magazine_of]) go; null for a gun with no magazine, a model
+## that is not one indexed surface, or a box that holds nothing.
+static func split_magazine(model: Node3D, id: StringName) -> MeshInstance3D:
+	var mag := magazine_of(id)
+	if model == null or mag.is_empty():
+		return null
+	var inst := _first_mesh(model)
+	if inst == null or inst.mesh == null or inst.mesh.get_surface_count() != 1:
+		return null
+	var arrays := inst.mesh.surface_get_arrays(0)
+	var verts: Variant = arrays[Mesh.ARRAY_VERTEX]
+	var idx: Variant = arrays[Mesh.ARRAY_INDEX]
+	if not (verts is PackedVector3Array) or not (idx is PackedInt32Array):
+		return null
+	# Model-frame numbers (sockets) against mesh-frame vertices: carry each vertex through the glb's own transforms.
+	var to_model := Transform3D.IDENTITY
+	var n: Node = inst
+	while n != null and n != model.get_parent():
+		if n is Node3D:
+			to_model = (n as Node3D).transform * to_model
+		n = n.get_parent()
+	var size: Vector3 = mag["size"]
+	var foot: Vector3 = socket_points(id).get("magazine", Vector3.ZERO)
+	var taken := PackedInt32Array()
+	var rest := PackedInt32Array()
+	for i in range(0, (idx as PackedInt32Array).size() - 2, 3):
+		var a: int = idx[i]
+		var b: int = idx[i + 1]
+		var c: int = idx[i + 2]
+		var mid: Vector3 = to_model * ((verts[a] + verts[b] + verts[c]) / 3.0)
+		var inside := mid.y < foot.y + size.y * 0.9 and absf(mid.z - foot.z) < size.z * 1.2 and absf(mid.x - foot.x) < size.x * 1.5
+		(taken if inside else rest).append_array(PackedInt32Array([a, b, c]))
+	if taken.is_empty() or rest.is_empty():
+		return null
+	var mat := inst.mesh.surface_get_material(0)
+	var body := ArrayMesh.new()
+	arrays[Mesh.ARRAY_INDEX] = rest
+	body.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var clip := ArrayMesh.new()
+	arrays[Mesh.ARRAY_INDEX] = taken
+	clip.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	if body.get_surface_count() != 1 or clip.get_surface_count() != 1:
+		return null
+	body.surface_set_material(0, mat)
+	clip.surface_set_material(0, mat)
+	inst.mesh = body
+	var node := MeshInstance3D.new()
+	node.name = "Magazine"
+	node.mesh = clip
+	node.transform = inst.transform
+	inst.get_parent().add_child(node)
+	return node
+
+
 static func _first_mesh(n: Node) -> MeshInstance3D:
 	if n is MeshInstance3D:
 		return n
@@ -510,6 +566,11 @@ static func socket_points(id: StringName) -> Dictionary:
 	return out
 
 
+## Where along the model (z, grip at 0, rearward positive) the pistol grip's foot is looked for, and the palm's height above it.
+const GRIP_BAND := Vector2(-0.03, 0.07)
+const GRIP_PALM_ABOVE_FOOT := 0.045
+
+
 static func _sockets_of(id: StringName, verts: PackedVector3Array) -> Dictionary:
 	var out := {}
 	var m := muzzle_distance(id)
@@ -517,6 +578,7 @@ static func _sockets_of(id: StringName, verts: PackedVector3Array) -> Dictionary
 	var top := -INF
 	var mag := Vector3(0.0, INF, 0.0)
 	var under := INF
+	var grip_lo := INF
 	var side := Vector3(-INF, INF, -INF)
 	var mag_lo := -0.04 if sidearm else -0.3 * m
 	var mag_hi := 0.04 if sidearm else -0.08 * m
@@ -525,10 +587,21 @@ static func _sockets_of(id: StringName, verts: PackedVector3Array) -> Dictionary
 			top = maxf(top, v.y)
 		if v.z >= mag_lo and v.z <= mag_hi and v.y < mag.y:
 			mag = v
+		if v.z >= GRIP_BAND.x and v.z <= GRIP_BAND.y:
+			grip_lo = minf(grip_lo, v.y)
 		if absf(v.z + 0.6 * m) < 0.03:
 			under = minf(under, v.y)
 		if absf(v.z + 0.55 * m) < 0.03:
 			side = Vector3(maxf(side.x, v.x), minf(side.y, v.y), maxf(side.z, v.y))
+	if is_finite(grip_lo):
+		# The firing hand's palm: just above the bottom of the grip, at the middle of its lowest verts.
+		var sum := 0.0
+		var count := 0
+		for v in verts:
+			if v.z >= GRIP_BAND.x and v.z <= GRIP_BAND.y and v.y < grip_lo + 0.02:
+				sum += v.z
+				count += 1
+		out["grip"] = Vector3(0.0, grip_lo + GRIP_PALM_ABOVE_FOOT, sum / maxf(count, 1.0))
 	if is_finite(top):
 		out["optic"] = Vector3(0.0, top, -0.15 * m)
 	if is_finite(mag.y):
