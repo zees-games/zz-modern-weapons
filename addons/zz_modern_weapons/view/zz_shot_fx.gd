@@ -3,7 +3,9 @@ extends RefCounted
 
 ## Muzzle flash, tracer and impact, built in code (no art file to vendor) and gone in a fraction
 ## of a second. All presentation: a shot's real origin and hit are the server's. Each function
-## adds a node to [param world] that frees itself, and returns it so a test can look at it.
+## adds a node to [param world] that frees itself, and returns it so a test can look at it. Pass the model
+## that fired as [param world]: the node is top-level there, so it moves in world space but shares the
+## model's visibility and layers (the owner's view-model tracer is not drawn to watchers, and back).
 
 const FLASH_SECONDS := 0.05
 const TRACER_SECONDS := 0.12
@@ -103,6 +105,7 @@ static func shell(world: Node, from: Vector3, right: Vector3) -> Node3D:
 	mi.material_override = _glow(Color(0.85, 0.65, 0.25))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world.add_child(mi)
+	mi.top_level = true
 	mi.global_position = from
 	var v := right.normalized() * 1.6 + Vector3.UP * 1.8
 	var tw := mi.create_tween()
@@ -119,6 +122,7 @@ static func magazine(world: Node, from: Vector3, size: Vector3 = Vector3(0.026, 
 	var mi := _mag_mesh(size)
 	mi.name = "DroppedMag"
 	world.add_child(mi)
+	mi.top_level = true
 	mi.global_position = from
 	var tw := mi.create_tween()
 	tw.tween_method(func(t: float) -> void: mi.global_position = from + Vector3.DOWN * 4.9 * t * t, 0.0, MAG_SECONDS, MAG_SECONDS)
@@ -193,6 +197,7 @@ static func tracer(world: Node, from: Vector3, to: Vector3) -> Node3D:
 	mi.material_override = _glow(TRACER_COLOR)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world.add_child(mi)
+	mi.top_level = true
 	var dir := to - from
 	var up := Vector3.UP if absf(dir.normalized().dot(Vector3.UP)) < 0.99 else Vector3.RIGHT
 	mi.global_transform = Transform3D(Basis.looking_at(dir, up).scaled(Vector3(1, 1, dir.length())), (from + to) * 0.5)

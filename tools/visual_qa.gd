@@ -48,9 +48,6 @@ func _build() -> void:
 	first_person.near = 0.01
 	_view = ZzViewModel.new()
 	_view.auto_process = false
-	# The first-person tracer starts at the eye; in the outside views that reads as a shot from the head. The world model's
-	# own tracer (from its muzzle) is the one a watcher sees.
-	_view.show_tracers = false
 	first_person.add_child(_view)
 	_view.set_process(false)
 	_tune_arms()

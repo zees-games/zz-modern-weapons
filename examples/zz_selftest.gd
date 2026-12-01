@@ -3,7 +3,7 @@ extends "zz_selftest_audit.gd"
 ## The headless suite. Counts sections entered against finished and a total of checks, because a script error
 ## aborts a section after it announced itself. It cannot see how the weapons look: tools/screenshot.sh does.
 
-const CHECKS := 875
+const CHECKS := 876
 
 
 func _ready() -> void:
@@ -661,6 +661,8 @@ func _net_and_world() -> void:
 	wm.apply_net(net, ZzWeaponIds.M4)
 	wm.step(0.02)
 	_check("a watcher sees the gun kick when the counter advances", wm.pose.kick_amount() > 0.0 and wm.muzzle().get_node_or_null("MuzzleFlash") != null)
+	var streak := wm.get_node_or_null("Tracer") as Node3D
+	_check("a watcher's tracer is a top-level child of its world model (it shares the model's layers)", streak != null and streak.top_level)
 	net.net_reloading = true
 	wm.apply_net(net, ZzWeaponIds.M4)
 	_check("net_reloading starts the reload motion", wm.pose.is_reloading())

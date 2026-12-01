@@ -322,7 +322,7 @@ func play_shot(strength: float = 1.0, yaw_dir: float = NAN) -> void:
 		return
 	ZzShotFx.flash(_muzzle, (0.35 if is_quiet() else 1.0) + 0.3 * pose.kick_amount(), weapon_id, true, _quiet)
 	if is_inside_tree() and ZzWeaponArt.ejects(weapon_id):
-		ZzShotFx.shell(get_tree().current_scene if get_tree().current_scene != null else get_tree().root, _holder.to_global(ZzWeaponArt.ejection_point(weapon_id)), _holder.global_basis.x)
+		ZzShotFx.shell(self, _holder.to_global(ZzWeaponArt.ejection_point(weapon_id)), _holder.global_basis.x)
 	flashed.emit(weapon_id)
 	_sound(ZzWeaponSound.FIRE)
 	if not show_tracers or not is_inside_tree():
@@ -336,7 +336,7 @@ func play_shot(strength: float = 1.0, yaw_dir: float = NAN) -> void:
 	var query := PhysicsRayQueryParameters3D.create(origin, far)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	var end: Vector3 = hit["position"] if not hit.is_empty() else far
-	ZzShotFx.tracer(get_tree().current_scene if get_tree().current_scene != null else get_tree().root, from, end)
+	ZzShotFx.tracer(self, from, end)
 	if not hit.is_empty():
 		ZzShotFx.impact(get_tree().current_scene if get_tree().current_scene != null else get_tree().root, end, hit["normal"])
 

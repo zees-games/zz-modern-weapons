@@ -138,14 +138,13 @@ func play_use() -> void:
 		carry.fired()
 	if pose.motion == &"gun" and is_inside_tree():
 		ZzShotFx.flash(_muzzle, 0.15 if _quiet or ZzWeaponArt.is_suppressed(weapon_id) else 0.35, weapon_id, false, _quiet)
-		var world: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
 		var from := _muzzle.global_position
 		var axis := -_muzzle.global_basis.z
 		var far := from + axis * 60.0
 		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, far))
-		var _t := ZzShotFx.tracer(world, from, hit["position"] if not hit.is_empty() else far)
+		var _t := ZzShotFx.tracer(self, from, hit["position"] if not hit.is_empty() else far)
 		if ZzWeaponArt.ejects(weapon_id):
-			var _s := ZzShotFx.shell(world, to_global(ZzWeaponArt.ejection_point(weapon_id)), global_basis.x)
+			var _s := ZzShotFx.shell(self, to_global(ZzWeaponArt.ejection_point(weapon_id)), global_basis.x)
 		sound_requested.emit(ZzWeaponSound.FIRE, weapon_id, _muzzle.global_position)
 
 
@@ -190,6 +189,6 @@ func _magazine_cue(drop: bool) -> void:
 	var pistol := String(ZzWeaponArt.TABLE[weapon_id].get("style", "")) == "pistol"
 	var size := Vector3(0.026, 0.11, 0.04) if ZzWeaponArt.motion_of(weapon_id) == &"gun" and not pistol else Vector3(0.022, 0.08, 0.03)
 	if drop:
-		ZzShotFx.magazine(get_tree().current_scene if get_tree().current_scene != null else get_tree().root, to_global(well), size)
+		ZzShotFx.magazine(self, to_global(well), size)
 	else:
 		ZzShotFx.magazine_insert(self, well, 0.24, size)
