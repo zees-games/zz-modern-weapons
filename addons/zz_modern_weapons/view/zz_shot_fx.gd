@@ -214,7 +214,7 @@ static func magazine_prop(size: Vector3, look: Mesh = null) -> MeshInstance3D:
 	return mi
 
 
-## A magazine to drop, carry or insert: the weapon's own cut-out magazine [param look] ([method ZzWeaponArt.loose_magazine]),
+## A magazine to drop, carry or insert: the weapon's own cut-out magazine [param look] ([method ZzMagazineCut.loose_magazine]),
 ## or a grey box of [param size] for a model with none (a box on the floor was judged primitive, zz_m4).
 static func _mag_mesh(size: Vector3, look: Mesh = null) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()

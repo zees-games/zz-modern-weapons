@@ -96,7 +96,7 @@ func hold(anchor: Node3D, id: StringName, grip: Vector3, support: Vector3) -> vo
 
 ## Draws the magazine change at [param progress] (0..1, negative or past 1 when none runs): the support hand takes the weapon's
 ## magazine out of its well and a fresh one in, from the measured well ([method ZzWeaponArt.magazine_of]); a gun with no
-## detachable magazine does nothing. [param mag_part] is the real magazine cut from the model ([method ZzWeaponArt.split_magazine]),
+## detachable magazine does nothing. [param mag_part] is the real magazine cut from the model ([method ZzMagazineCut.split_magazine]),
 ## moved as the reload's prop; without it a box stands in while the reload runs. Call after [method hold].
 func reload(id: StringName, progress: float, mag_part: MeshInstance3D = null) -> void:
 	if id != _reload_for:

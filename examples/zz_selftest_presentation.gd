@@ -399,7 +399,7 @@ func _world_carry() -> void:
 		wm.step(1.0 / 60.0)
 	_check("the old magazine drops once the off hand reaches the magwell", wm.get_node_or_null("DroppedMag") != null)
 	var dropped := wm.get_node_or_null("DroppedMag") as MeshInstance3D
-	var loose := ZzWeaponArt.loose_magazine(wm.weapon_id)
+	var loose := ZzMagazineCut.loose_magazine(wm.weapon_id)
 	_check("and it is the model's own magazine, cut out and centred, not a box", dropped != null and loose != null
 			and dropped.mesh == loose and loose.get_aabb().get_center().length() < 0.01 and loose.get_aabb().size.y > 0.05)
 	for _i in 22:

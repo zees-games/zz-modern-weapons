@@ -120,7 +120,7 @@ func show_weapon(id: StringName, play_draw: bool = true) -> void:
 		return
 	_holder.add_child(_model)
 	_parts = ZzWeaponArt.make_parts(_model, id)
-	_mag_part = ZzWeaponArt.split_magazine(_model, id)
+	_mag_part = ZzMagazineCut.split_magazine(_model, id)
 	_dress()
 	# The aim goes through the sight point (profile "aim" is its negation, relief aside): glass the optic on that line.
 	var aim: Vector3 = pose.profile.get("aim", Vector3.INF)

@@ -331,7 +331,7 @@ func _hold_mag(at: Vector3) -> void:
 			_held_mag.visible = false
 		return
 	if _held_mag == null or not is_instance_valid(_held_mag):
-		_held_mag = ZzShotFx.magazine_prop(_mag_size(), ZzWeaponArt.loose_magazine(weapon_id))
+		_held_mag = ZzShotFx.magazine_prop(_mag_size(), ZzMagazineCut.loose_magazine(weapon_id))
 		add_child(_held_mag)
 	_held_mag.visible = true
 	_held_mag.global_position = at
@@ -370,7 +370,7 @@ func _magazine_cue(drop: bool) -> void:
 	if _model == null or not is_inside_tree() or not _box_magazine():
 		return
 	var well: Vector3 = ZzWeaponArt.socket_points(weapon_id).get("magazine", Vector3.ZERO)
-	var look := ZzWeaponArt.loose_magazine(weapon_id)
+	var look := ZzMagazineCut.loose_magazine(weapon_id)
 	var size := look.get_aabb().size if look != null else _mag_size()
 	if drop:
 		# The dropped magazine is top-level, so it takes the world model's size itself.
