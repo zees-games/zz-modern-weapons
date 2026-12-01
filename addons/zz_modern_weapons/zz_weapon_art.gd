@@ -210,9 +210,9 @@ const TABLE := {
 ## support (off hand along the barrel), kick (deg per shot), back (m), zoom (fov scale at full aim), reload (seconds floor).
 ## A real model changes TABLE's row and at most one entry here.
 const STYLES := {
-	"rifle": {"hold": Vector3(0.16, -0.16, -0.38), "aim": Vector3(0.0, -0.13, -0.30), "support": -0.30, "kick": 2.2, "back": 0.035, "zoom": 0.8, "rot": Vector3(0, 10, 30), "scale": 0.8},
-	"smg": {"hold": Vector3(0.15, -0.15, -0.34), "aim": Vector3(0.0, -0.12, -0.28), "support": -0.20, "kick": 1.6, "back": 0.025, "zoom": 0.85, "rot": Vector3(0, 10, 28), "scale": 0.85},
-	"sniper": {"hold": Vector3(0.17, -0.17, -0.42), "aim": Vector3(0.0, -0.14, -0.34), "support": -0.40, "kick": 5.0, "back": 0.08, "zoom": 0.3, "scoped": true, "rot": Vector3(0, 8, 24), "scale": 0.7},
+	"rifle": {"hold": Vector3(0.10, -0.15, -0.38), "aim": Vector3(0.0, -0.13, -0.30), "support": -0.30, "kick": 2.2, "back": 0.035, "zoom": 0.8, "rot": Vector3(0, 10, 30), "scale": 0.8},
+	"smg": {"hold": Vector3(0.095, -0.145, -0.34), "aim": Vector3(0.0, -0.12, -0.28), "support": -0.20, "kick": 1.6, "back": 0.025, "zoom": 0.85, "rot": Vector3(0, 10, 28), "scale": 0.85},
+	"sniper": {"hold": Vector3(0.11, -0.16, -0.42), "aim": Vector3(0.0, -0.14, -0.34), "support": -0.40, "kick": 5.0, "back": 0.08, "zoom": 0.3, "scoped": true, "rot": Vector3(0, 8, 24), "scale": 0.7},
 	"pistol": {"hold": Vector3(0.14, -0.13, -0.32), "aim": Vector3(0.0, -0.10, -0.26), "support": 0.0, "kick": 3.5, "back": 0.03, "zoom": 0.9, "rot": Vector3(0, 8, 22), "scale": 1.0},
 	"melee": {"hold": Vector3(0.20, -0.20, -0.36), "aim": Vector3(0.20, -0.20, -0.36), "support": 0.0, "kick": 0.0, "back": 0.0, "zoom": 1.0},
 	"throw": {"hold": Vector3(0.20, -0.20, -0.36), "aim": Vector3(0.20, -0.20, -0.36), "support": 0.0, "kick": 0.0, "back": 0.0, "zoom": 1.0},
@@ -427,7 +427,7 @@ static func view_profile(id: StringName) -> Dictionary:
 ## Third-person size of a small gun, which a hand hides at life size; the first-person hands keep life size (`hands_life`).
 const THIRD_PERSON_SCALE := {&"zz_pistol": 1.6, &"zz_smg": 1.3}
 ## Third-person size by style where a weapon has no entry: the stock figure is stocky, a life-size rifle looks a toy in its hands.
-const THIRD_PERSON_STYLE_SCALE := {"rifle": 1.5, "sniper": 1.5, "smg": 1.3, "pistol": 1.6, "melee": 1.25, "throw": 1.3}
+const THIRD_PERSON_STYLE_SCALE := {"rifle": 1.8, "sniper": 1.7, "smg": 1.5, "pistol": 1.6, "melee": 1.25, "throw": 1.3}
 
 
 ## The size a host draws [param id] at in a watcher's hand (1.0 when the weapon needs none).

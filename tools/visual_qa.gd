@@ -57,6 +57,7 @@ func _build() -> void:
 	_figure.auto_animate = false
 	_person.add_child(_figure)
 	_figure.build(GSHumanoidLook.stock(0), 1.8)
+	_figure.hold = GSHumanoidFigure.Hold.GUN
 
 
 func _subject(_item: String) -> Node3D:
@@ -159,6 +160,8 @@ func _drive(_item: String, clip: String, t: float, frame: int) -> void:
 				_world.apply_net(_net, _id)
 	_view.step(dt)
 	_world.step(dt)
+	_figure.set_support_grip(_world.support_grip())
+	_figure.animate(0.0, dt)
 
 
 func _before_draw(_item: String, _clip: String, _frame: int) -> void:

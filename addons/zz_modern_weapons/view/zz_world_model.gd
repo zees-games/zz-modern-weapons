@@ -22,6 +22,7 @@ var _last_seq: int = -1
 var _was_reloading: bool = false
 var _was_switching: bool = false
 var _quiet: bool = false
+var _reload_seen: float = -1.0
 
 
 func _init() -> void:
@@ -117,4 +118,41 @@ func _process(delta: float) -> void:
 
 func step(delta: float) -> void:
 	pose.advance(delta, 0.0)
+	_watch_magazine()
 	transform = Transform3D(Basis.IDENTITY, Vector3.ZERO) * pose.offset()
+
+
+## Where the off hand goes, in world space, for [method GSPlayerFigure.set_support_grip] (call it every frame after [method step]):
+## the foregrip, or Vector3.INF for a one-handed weapon. Without it the figure's off arm hangs at its side.
+func support_grip() -> Vector3:
+	if _model == null or not ZzWeaponArt.TABLE.has(weapon_id) or not is_inside_tree():
+		return Vector3.INF
+	var z := float(ZzWeaponArt.view_profile(weapon_id).get("support", 0.0))
+	if z == 0.0:
+		return Vector3.INF
+	return to_global(Vector3(-0.02, -0.03, z))
+
+
+## The reload's magazine seen from outside: the old one leaves the magwell, the new one slides in.
+func _watch_magazine() -> void:
+	var now := pose.reload_progress()
+	if now >= 0.0 and _reload_seen >= 0.0:
+		if _reload_seen < ZzViewModel.RELOAD_OUT_AT and now >= ZzViewModel.RELOAD_OUT_AT:
+			_magazine_cue(true)
+		if _reload_seen < ZzViewModel.RELOAD_IN_AT and now >= ZzViewModel.RELOAD_IN_AT:
+			_magazine_cue(false)
+	_reload_seen = now
+
+
+func _magazine_cue(drop: bool) -> void:
+	if _model == null or not is_inside_tree() or ZzWeaponArt.reload_class_of(weapon_id) in [&"revolver", &"tube", &"bolt"]:
+		return
+	var well: Vector3 = ZzWeaponArt.socket_points(weapon_id).get("magazine", Vector3.ZERO)
+	if well == Vector3.ZERO:
+		return
+	var pistol := String(ZzWeaponArt.TABLE[weapon_id].get("style", "")) == "pistol"
+	var size := Vector3(0.026, 0.11, 0.04) if ZzWeaponArt.motion_of(weapon_id) == &"gun" and not pistol else Vector3(0.022, 0.08, 0.03)
+	if drop:
+		ZzShotFx.magazine(get_tree().current_scene if get_tree().current_scene != null else get_tree().root, to_global(well), size)
+	else:
+		ZzShotFx.magazine_insert(self, well, 0.14, size)
