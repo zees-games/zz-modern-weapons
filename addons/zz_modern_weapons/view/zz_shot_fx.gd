@@ -143,6 +143,13 @@ static func magazine_local(holder: Node3D, from: Vector3, size: Vector3 = Vector
 	return mi
 
 
+## A magazine box of [param size] for a first-person reload to carry (not parented).
+static func magazine_prop(size: Vector3) -> MeshInstance3D:
+	var mi := _mag_mesh(size)
+	mi.name = "ReloadMag"
+	return mi
+
+
 ## A fresh magazine for the insert: a box to place at the well and slide up into it.
 static func _mag_mesh(size: Vector3) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()

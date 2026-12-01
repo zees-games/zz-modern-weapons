@@ -540,6 +540,19 @@ static func _sockets_of(id: StringName, verts: PackedVector3Array) -> Dictionary
 	return out
 
 
+## The detachable magazine a reload swaps: `{well: where its top seats, size: its box}` in the model frame, measured from the
+## mesh (the socket is the magazine's lowest point, so the top is one length above it); empty for a gun with none (revolver, tube, bolt).
+static func magazine_of(id: StringName) -> Dictionary:
+	if not TABLE.has(id) or reload_class_of(id) in [&"revolver", &"tube", &"bolt"]:
+		return {}
+	var foot: Vector3 = socket_points(id).get("magazine", Vector3.ZERO)
+	if foot == Vector3.ZERO:
+		return {}
+	var big := motion_of(id) == &"gun" and String(TABLE[id].get("style", "")) != "pistol"
+	var size := Vector3(0.026, 0.11, 0.04) if big else Vector3(0.022, 0.08, 0.03)
+	return {"well": foot + Vector3(0.0, size.y, 0.0), "size": size}
+
+
 ## The aim offset that puts [method sight_point] on the camera's axis, [constant SIGHT_RELIEF] ahead of it.
 static func aim_for(id: StringName) -> Vector3:
 	return _aim_of(sight_point(id))

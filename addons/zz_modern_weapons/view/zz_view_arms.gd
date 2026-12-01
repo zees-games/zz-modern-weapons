@@ -23,8 +23,13 @@ const SUPPORT_FOREARM_GIRTH := 0.5
 const FOREARM_SCALE := 1.5
 const HAND_MIN_DEPTH := 0.1
 
+## The sleeve: dark, so a first-person arm is not a bright tube across the view (the stock look's top is a random bright colour).
+const SLEEVE := Color("2b2f2a")
+
 var rig := GSPlayerViewArms.new()
 var _grip: GSViewGrip = null
+var _reload: GSViewReload = null
+var _reload_for: StringName = &""
 
 
 func _init() -> void:
@@ -33,7 +38,9 @@ func _init() -> void:
 	add_child(rig)
 	# Hidden until the rig has fitted its first pose, so frame 0 never shows the unposed figure.
 	rig.hide_until_fitted = true
-	rig.build(GSHumanoidLook.stock(0), 1.8)
+	var look := GSHumanoidLook.stock(0)
+	look.top = SLEEVE
+	rig.build(look, 1.8)
 	# Fatal Contact's tuned values for a two-hand gun held near the eye: the support elbow down under the fore-end and the
 	# support forearm slimmed, or its sleeve fills a corner of the view and hides the handguard.
 	rig.support_elbow_pole = SUPPORT_ELBOW_POLE
@@ -61,8 +68,31 @@ func hold(anchor: Node3D, id: StringName, grip: Vector3, support: Vector3) -> vo
 		_grip.forward = Vector3.FORWARD
 		rig.set_held(_grip)
 	_grip.grip = grip
-	if not one:
+	if not one and not (_reload != null and _reload.is_running()):
 		_grip.support = support
+
+
+## Draws the magazine change at [param progress] (0..1, negative or past 1 when none runs): the support hand takes the weapon's
+## magazine out of its well and a fresh one in, from the measured well ([method ZzWeaponArt.magazine_of]); a gun with no
+## detachable magazine does nothing. Call after [method hold].
+func reload(id: StringName, progress: float) -> void:
+	if id != _reload_for:
+		if _reload != null:
+			_reload.finish(_grip)
+			if _reload.prop != null:
+				_reload.prop.queue_free()
+		_reload_for = id
+		_reload = null
+		var mag := ZzWeaponArt.magazine_of(id)
+		if not mag.is_empty() and _grip != null:
+			var size: Vector3 = mag["size"]
+			var prop := ZzShotFx.magazine_prop(size)
+			_grip.anchor.add_child(prop)
+			prop.position = (mag["well"] as Vector3) - Vector3(0.0, size.y * 0.5, 0.0)
+			_reload = GSViewReload.for_magazine(mag["well"], size.y, prop)
+	if _reload != null:
+		_reload.apply(_grip, progress)
+		_reload.prop.visible = _reload.is_running()
 
 
 ## Lets the arms go (no weapon).

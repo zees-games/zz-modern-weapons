@@ -100,6 +100,7 @@ func _stage(item: String, _clip: String) -> GSResult:
 	_world.scale = Vector3.ONE * ZzWeaponArt.third_person_scale(_id)
 	_world.set_process(false)
 	_net = ZzFakeNet.new()
+	_world.bind_carry(_figure.carry)
 	_world.apply_net(_net, _id)
 	_view.show_weapon(_id, false)
 	# Let the arms settle into the hold before frame 0, as they have in the game by the time anyone looks.

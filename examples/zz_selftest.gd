@@ -3,7 +3,7 @@ extends "zz_selftest_audit.gd"
 ## The headless suite. Counts sections entered against finished and a total of checks, because a script error
 ## aborts a section after it announced itself. It cannot see how the weapons look: tools/screenshot.sh does.
 
-const CHECKS := 871
+const CHECKS := 875
 
 
 func _ready() -> void:
@@ -101,6 +101,9 @@ func _numbers() -> void:
 	var m4: GSWeaponDef = by[ZzWeaponIds.M4]
 	_check("m4 is automatic", m4.fire_mode == GSWeaponDef.Fire.AUTO)
 	_check("m4 magazine is 30", m4.magazine == 30)
+	_check("a box-fed gun reports a magazine well for the reload cue; a tube-fed one does not",
+			not ZzWeaponArt.magazine_of(ZzWeaponIds.M4).is_empty() and ZzWeaponArt.magazine_of(ZzWeaponIds.SHOTGUN).is_empty())
+	_check("the reported magazine hangs below its well", (ZzWeaponArt.magazine_of(ZzWeaponIds.M4).get("size", Vector3.ZERO) as Vector3).y > 0.0)
 	_check("m4 interval is 800 rpm in ticks", m4.use_interval_ticks == ZzWeaponPack.rpm_ticks(800.0))
 	var sniper: GSWeaponDef = by[ZzWeaponIds.SNIPER]
 	_check("sniper is semi and scoped", sniper.fire_mode == GSWeaponDef.Fire.SEMI and sniper.has_tag(&"scoped"))

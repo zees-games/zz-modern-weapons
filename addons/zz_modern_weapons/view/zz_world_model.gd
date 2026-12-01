@@ -15,6 +15,9 @@ signal sound_requested(kind: StringName, weapon_id: StringName, at: Vector3)
 
 var pose := ZzModernWeaponPose.new()
 var weapon_id: StringName = &""
+## The carrier's [GSHumanoidCarryPose] (its figure's `carry`), when the game gives it: this model tells it what the gun is doing
+## (raised, reloading, swapping, fired) so the body shoulders, reloads and swaps with the gun instead of holding the low ready.
+var carry: GSHumanoidCarryPose = null
 
 var _model: Node3D = null
 var _muzzle := Node3D.new()
@@ -44,6 +47,8 @@ func set_weapon(id: StringName) -> void:
 	_quiet = false
 	pose.scale_factor = motion_scale
 	pose.set_weapon(id)
+	if carry != null:
+		carry.set_class(carry_class(id))
 	_model = ZzWeaponArt.instantiate(id)
 	if _model == null:
 		return
@@ -55,6 +60,25 @@ func set_weapon(id: StringName) -> void:
 
 func muzzle() -> Node3D:
 	return _muzzle
+
+
+## The stance a weapon is carried in ([GSHumanoidCarry] class), from its hand pose; null for a blade or a thrown weapon.
+static func carry_class(id: StringName) -> Variant:
+	var kind := ZzViewArms.kind_of(id)
+	if kind in ZzViewArms.ONE_HAND:
+		return null
+	if kind == &"launcher":
+		return &"heavy"
+	if kind == &"rifle" and String(ZzWeaponArt.TABLE.get(id, {}).get("style", "")) == "smg":
+		return &"smg"
+	return kind
+
+
+## Drives [param c] (a figure's carry) from this model's state from now on.
+func bind_carry(c: GSHumanoidCarryPose) -> void:
+	carry = c
+	if carry != null:
+		carry.set_class(carry_class(weapon_id))
 
 
 ## Shows [param with]'s attachments from [param catalogue] on the model (a fitting for another weapon shows none).
@@ -101,11 +125,17 @@ func apply_net(source: Object, id: StringName) -> void:
 		if pose_now == ZzWeaponNet.POSE_INSPECT:
 			pose.inspect()
 	_was_pose = pose_now
+	if carry != null:
+		carry.raised = pose_now == ZzWeaponNet.POSE_AIM
+		carry.reloading = reloading
+		carry.switching = switching
 
 
 ## One use seen from outside: the kick or swing, the flash, the sound.
 func play_use() -> void:
 	pose.fire(1.0)
+	if carry != null:
+		carry.fired()
 	if pose.motion == &"gun" and is_inside_tree():
 		ZzShotFx.flash(_muzzle, 0.15 if _quiet or ZzWeaponArt.is_suppressed(weapon_id) else 0.35, weapon_id, false, _quiet)
 		var world: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
@@ -127,8 +157,6 @@ func step(delta: float) -> void:
 	pose.advance(delta, 0.0)
 	_watch_magazine()
 	transform = Transform3D(Basis.IDENTITY, Vector3.ZERO) * pose.offset()
-	# A holstered gun is stowed, not held low in the hand.
-	visible = not (_was_switching and pose.draw_amount() <= 0.02)
 
 
 ## Where the off hand goes, in world space, for [method GSPlayerFigure.set_support_grip] (call it every frame after [method step]):
