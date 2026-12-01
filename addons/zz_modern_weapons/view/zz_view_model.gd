@@ -34,6 +34,8 @@ var scope_mode: int = 2
 
 ## Aim fraction from which a scope is up to the eye: the weapon is hidden and the overlay drawn.
 const SCOPED_AT := 0.95
+## Aim fraction from which a shot's flash takes its aimed-down-sights form ([method GSWeaponMuzzle.set_aimed]).
+const AIMED_FLASH_AT := 0.5
 ## Where in the reload motion the old magazine leaves the gun and the new one seats (fractions of its length), so the
 ## foley lands on the hands: the keys in [ZzModernWeaponPose] drop the magazine near a quarter and seat it near two thirds.
 const RELOAD_OUT_AT := 0.28
@@ -120,6 +122,9 @@ func show_weapon(id: StringName, play_draw: bool = true) -> void:
 	_parts = ZzWeaponArt.make_parts(_model, id)
 	_mag_part = ZzWeaponArt.split_magazine(_model, id)
 	_dress()
+	# The aim goes through the sight point (profile "aim" is its negation, relief aside): glass the optic on that line.
+	var aim: Vector3 = pose.profile.get("aim", Vector3.INF)
+	ZzOpticGlass.dress(_model, Vector3(-aim.x, -aim.y, 0.0))
 	if play_draw:
 		pose.draw(_seconds_for_ticks(arsenal.current_def().deploy_ticks) if _has_def() else 0.4)
 		sound_requested.emit(ZzWeaponSound.DRAW, id, _muzzle.global_position)
@@ -321,7 +326,8 @@ func play_shot(strength: float = 1.0, yaw_dir: float = NAN) -> void:
 	_apply()
 	if pose.motion != &"gun":
 		return
-	ZzShotFx.flash(_muzzle, (0.35 if is_quiet() else 1.0) + 0.3 * pose.kick_amount(), weapon_id, true, _quiet)
+	var size := (0.35 if is_quiet() else 1.0) + 0.3 * pose.kick_amount()
+	ZzShotFx.flash(_muzzle, size, weapon_id, true, _quiet, pose.aim_amount() >= AIMED_FLASH_AT)
 	if is_inside_tree() and ZzWeaponArt.ejects(weapon_id):
 		ZzShotFx.shell(self, _holder.to_global(ZzWeaponArt.ejection_point(weapon_id)), _holder.global_basis.x, ZzShotFx.SHELL_VIEW_SIZE)
 	flashed.emit(weapon_id)

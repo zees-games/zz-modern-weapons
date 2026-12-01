@@ -16,7 +16,10 @@ const SHELL_SIDE := 1.4
 const SHELL_UP := 0.7
 ## A case thrown from the first-person gun, against life size: the port is a hand's length from the eye.
 const SHELL_VIEW_SIZE := 0.7
-const MAG_SECONDS := 0.8
+const MAG_SECONDS := 1.2
+## How long a watcher's dropped magazine lies on the floor before it is freed: a dropped magazine stays a while, as in
+## shooters; shrinking it away read as a prop scaling to a speck (judged zz_m4 reload f84-f92).
+const MAG_REST_SECONDS := 8.0
 const MAG_INSERT_SECONDS := 0.3
 const IMPACT_SECONDS := 0.25
 const TRACER_COLOR := Color(1.0, 0.85, 0.45)
@@ -28,12 +31,16 @@ static var _case_material: StandardMaterial3D = null
 
 ## Flash, smoke and light at [param muzzle] (a Node3D at the barrel tip on the weapon, so it follows the
 ## kick), pointing along -Z. [param size] scales it; a suppressed gun passes about a third.
-## [param quiet] marks a fitted suppressor on a gun whose own art has none.
-static func flash(muzzle: Node3D, size: float = 1.0, weapon_id: StringName = &"", first_person: bool = false, quiet: bool = false) -> Node3D:
+## [param quiet] marks a fitted suppressor on a gun whose own art has none. [param aimed] (down the sights) gives gs-weapon's
+## flash its aimed form, larger and lifted, so the optic does not hide it.
+static func flash(
+	muzzle: Node3D, size: float = 1.0, weapon_id: StringName = &"", first_person: bool = false, quiet: bool = false,
+	aimed: bool = false
+) -> Node3D:
 	if muzzle == null or not muzzle.is_inside_tree():
 		return null
 	quiet = quiet or (weapon_id != &"" and ZzWeaponArt.is_suppressed(weapon_id))
-	if weapon_id != &"" and _pooled_flash(muzzle, weapon_id, first_person, quiet):
+	if weapon_id != &"" and _pooled_flash(muzzle, weapon_id, first_person, quiet, aimed):
 		return _pooled_for(muzzle, weapon_id, quiet)
 	var root := Node3D.new()
 	root.name = "MuzzleFlash"
@@ -93,7 +100,7 @@ static func _pooled_for(muzzle: Node3D, id: StringName, quiet: bool) -> Node3D:
 
 ## Plays gs-fx's pooled flash on [param muzzle], built once and kept on it. False when gs-fx draws
 ## nothing here (not linked, headless, suppressed), and the procedural flash below is used.
-static func _pooled_flash(muzzle: Node3D, id: StringName, first_person: bool, quiet: bool) -> bool:
+static func _pooled_flash(muzzle: Node3D, id: StringName, first_person: bool, quiet: bool, aimed: bool) -> bool:
 	var key := _pooled_key(id, quiet)
 	# set_meta(key, null) removes the key, so a muzzle gs-fx does not draw on stores false and is not asked again.
 	if not muzzle.has_meta(key):
@@ -102,7 +109,10 @@ static func _pooled_flash(muzzle: Node3D, id: StringName, first_person: bool, qu
 	var pooled: Variant = muzzle.get_meta(key, null)
 	if not pooled is Object:
 		return false
-	return pooled != null and is_instance_valid(pooled) and GSWeaponMuzzle.fire(pooled)
+	if pooled == null or not is_instance_valid(pooled):
+		return false
+	GSWeaponMuzzle.set_aimed(pooled, aimed)
+	return GSWeaponMuzzle.fire(pooled)
 
 
 ## A spent case thrown from [param from] along [param right] and up, falling under gravity.
@@ -151,10 +161,12 @@ static func _brass() -> StandardMaterial3D:
 	return _case_material
 
 
-## A spent magazine let go at [param from]: it falls under gravity, tumbling, and is gone after [constant MAG_SECONDS].
+## A spent magazine let go at [param from]: it falls under gravity, tumbling, lands and lies there
+## until [constant MAG_REST_SECONDS].
 ## [param throw] is its starting velocity (m/s): a watcher's magazine thrown clear of the body falls beside the legs instead of
 ## sliding down the thigh, where it read as a dark rod from the gun to the knee (judged zz_m4).
-static func magazine(world: Node, from: Vector3, size: Vector3 = Vector3(0.026, 0.11, 0.04), throw: Vector3 = Vector3.ZERO) -> Node3D:
+static func magazine(world: Node, from: Vector3, size: Vector3 = Vector3(0.026, 0.11, 0.04), throw: Vector3 = Vector3.ZERO,
+		floor_y: float = -INF) -> Node3D:
 	if world == null or not world.is_inside_tree():
 		return null
 	var mi := _mag_mesh(size)
@@ -162,10 +174,17 @@ static func magazine(world: Node, from: Vector3, size: Vector3 = Vector3(0.026, 
 	world.add_child(mi)
 	mi.top_level = true
 	mi.global_position = from
+	# It lands on [param floor_y] (the figure's feet) lying flat and rests there, instead of falling through the floor or
+	# vanishing whole (judged zz_m4: a pop on landing).
+	var rest := floor_y + minf(size.x, size.z) * 0.5
+	var land := sqrt(maxf(from.y - rest, 0.0) / 4.9)
+	var fall := func(t: float) -> void:
+		var p := from + throw * minf(t, land) + Vector3.DOWN * 4.9 * t * t
+		mi.global_position = Vector3(p.x, maxf(p.y, rest), p.z)
 	var tw := mi.create_tween()
-	tw.tween_method(func(t: float) -> void: mi.global_position = from + throw * t + Vector3.DOWN * 4.9 * t * t, 0.0, MAG_SECONDS, MAG_SECONDS)
-	tw.parallel().tween_property(mi, "rotation", Vector3(1.2, 0.0, 0.4), MAG_SECONDS)
-	_expire(mi, MAG_SECONDS)
+	tw.tween_method(fall, 0.0, MAG_SECONDS, MAG_SECONDS)
+	tw.parallel().tween_property(mi, "rotation", Vector3(PI * 0.5, 0.0, 0.4), MAG_SECONDS * 0.5)
+	_expire(mi, MAG_REST_SECONDS)
 	return mi
 
 

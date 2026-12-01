@@ -218,6 +218,14 @@ func _view_model() -> void:
 		_check_quiet("%s: view model builds" % id, vm.has_model())
 		_check_quiet("%s: muzzle is ahead of the grip (-Z)" % id, vm.muzzle().position.z <= 0.0)
 	vm.show_weapon(ZzWeaponIds.M4, false)
+	var reticle := vm._model.find_child("Reticle", false, false) as Node3D
+	var glassed := false
+	for inst in ZzOpticGlass._meshes(vm._model):
+		for s in inst.mesh.get_surface_count():
+			var mat := inst.mesh.surface_get_material(s)
+			glassed = glassed or (mat != null and mat.resource_name == "glass")
+	_check("the built-in optic's lens is its own glass surface with a reticle on the sight line",
+			glassed and reticle != null and absf(-reticle.position.y - (vm.pose.profile["aim"] as Vector3).y) < 0.001)
 	var shots := [0]
 	vm.flashed.connect(func(_id: StringName) -> void: shots[0] += 1)
 	var sounds: Array[StringName] = []

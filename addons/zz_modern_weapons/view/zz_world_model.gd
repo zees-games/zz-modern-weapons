@@ -49,13 +49,15 @@ const STOWED_AT := 0.95
 ## of the body's lowering it turns muzzle-up beside the body, leaning [constant SLING_LEAN_OUT_DEG] away from the head
 ## ([constant SLING_TURNED_AT]), and goes over the gun-side shoulder (a curve [constant SLING_SWING] of the height out past
 ## the hand) to the back, rolling over to its lean only once the grip is behind the body,
-## [constant SLING_UP] of the height up and [constant SLING_OUT] behind, muzzle up and leaning [constant SLING_TILT_DEG]
-## toward the off shoulder (clear of a backpack); the raise brings it back the same way. The blend spans nearly the whole
+## [constant SLING_UP] of the height up and [constant SLING_OUT] behind (on a backpack's face, not in it), muzzle up over the
+## gun-side shoulder and leaning [constant SLING_TILT_DEG] out from the head; the raise brings it back the same way. Leaning
+## toward the off shoulder, it crossed behind the head on the way and its grip sank into the pack (judged zz_m4 f28/f64). The blend spans nearly the whole
 ## lowering, so the gun never hangs muzzle-down from the lowered hand and never jumps on or off the back in a few frames. A pistol is holstered, which is not drawn: it is hidden.
 const SLING_FROM := 0.05
 const SLING_UP := 0.5
-const SLING_OUT := 0.22
-const SLING_TILT_DEG := 30.0
+## 0.28 left the receiver and stock inside the pack with only the optic on its face (judged zz_m4 holster).
+const SLING_OUT := 0.32
+const SLING_TILT_DEG := 35.0
 const SLING_SWING := 0.15
 ## How far through the slinging the gun has turned muzzle-up (it does so beside the body, in sight).
 const SLING_TURNED_AT := 0.55
@@ -242,7 +244,7 @@ func _stow() -> void:
 		return
 	_model.visible = true
 	var h := float(fig.get(&"height")) if fig.get(&"height") != null else 1.8
-	var turn := Basis(Vector3.BACK, deg_to_rad(SLING_TILT_DEG)) * Basis(Vector3.RIGHT, PI * 0.5)
+	var turn := Basis(Vector3.BACK, -deg_to_rad(SLING_TILT_DEG)) * Basis(Vector3.RIGHT, PI * 0.5)
 	var back := fig.global_transform * Transform3D(turn, Vector3(0.0, SLING_UP * h, SLING_OUT * h))
 	back.basis = back.basis.orthonormalized() * Basis.from_scale(global_basis.get_scale())
 	var from := global_transform * _model_rest
@@ -368,6 +370,7 @@ func _magazine_cue(drop: bool) -> void:
 	var size := _mag_size()
 	if drop:
 		var out := -global_basis.z.slide(Vector3.UP).normalized() + global_basis.x.slide(Vector3.UP).normalized()
-		ZzShotFx.magazine(self, to_global(well), size, out.normalized() * MAG_THROW_SPEED if out.is_finite() else Vector3.ZERO)
+		ZzShotFx.magazine(self, to_global(well), size, out.normalized() * MAG_THROW_SPEED if out.is_finite() else Vector3.ZERO,
+				_carrier().global_position.y if _carrier() != null else -INF)
 	else:
 		ZzShotFx.magazine_insert(self, well, 0.24, size)

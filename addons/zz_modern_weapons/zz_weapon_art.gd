@@ -486,8 +486,9 @@ static func view_profile(id: StringName) -> Dictionary:
 ## Third-person size of a small gun, which a hand hides at life size; the first-person hands keep life size (`hands_life`).
 const THIRD_PERSON_SCALE := {&"zz_pistol": 1.6, &"zz_smg": 1.3}
 ## Third-person size by style where a weapon has no entry: the stock figure is stocky, a life-size rifle looks a toy in its hands,
-## but at 1.4 a rifle still spans most of the figure's height (judged zz_m4: its stock read as a bar at the hip).
-const THIRD_PERSON_STYLE_SCALE := {"rifle": 1.15, "sniper": 1.7, "smg": 1.5, "pistol": 1.6, "melee": 1.25, "throw": 1.3}
+## and 1.15 and 1.3 were both judged toy-sized against the head (zz_m4 r11, r13, r14: shorter than the head is wide). An
+## earlier "bar at the hip" at 1.4 was the old low hip hold, which the ready pose has since raised.
+const THIRD_PERSON_STYLE_SCALE := {"rifle": 1.45, "sniper": 1.7, "smg": 1.5, "pistol": 1.6, "melee": 1.25, "throw": 1.3}
 
 
 ## The size a host draws [param id] at in a watcher's hand (1.0 when the weapon needs none).

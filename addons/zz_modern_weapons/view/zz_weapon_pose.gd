@@ -11,13 +11,15 @@ const DRAW_KEYS: Array = [
 	[0.7, Vector3(0.01, -0.08, 0.03), Vector3(-7.0, 3.0, 0.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
+## A rifle's magazine change: rolled and lifted so the magwell, a hand below the grip, stays in frame (judged zz_m4: at a
+## 0.04 lift the hands and magazine sat on the bottom edge the whole change).
 const RELOAD_KEYS_GUN: Array = [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.15, Vector3(-0.07, 0.03, 0.03), Vector3(6.0, 4.0, -22.0)],
-	[0.30, Vector3(-0.09, 0.04, 0.04), Vector3(8.0, 6.0, -31.0)],
-	[0.45, Vector3(-0.09, 0.03, 0.04), Vector3(7.0, 7.0, -32.0)],
-	[0.60, Vector3(-0.09, 0.04, 0.04), Vector3(9.0, 5.0, -30.0)],
-	[0.72, Vector3(-0.06, 0.05, 0.03), Vector3(12.0, 3.0, -16.0)],
+	[0.15, Vector3(-0.07, 0.07, 0.03), Vector3(6.0, 4.0, -22.0)],
+	[0.30, Vector3(-0.09, 0.10, 0.04), Vector3(8.0, 6.0, -31.0)],
+	[0.45, Vector3(-0.09, 0.095, 0.04), Vector3(7.0, 7.0, -32.0)],
+	[0.60, Vector3(-0.09, 0.10, 0.04), Vector3(9.0, 5.0, -30.0)],
+	[0.72, Vector3(-0.06, 0.08, 0.03), Vector3(12.0, 3.0, -16.0)],
 	[0.88, Vector3(0.0, -0.02, 0.02), Vector3(-3.0, 0.0, -4.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
