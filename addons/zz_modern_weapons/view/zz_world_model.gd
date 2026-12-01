@@ -29,13 +29,37 @@ var _quiet: bool = false
 var _reload_seen: float = -1.0
 ## Outside shot effects waiting for the carrier's body to bring the gun up (seconds left, or -1 for none).
 var _shot_wait: float = -1.0
+## The model's own transform under this node (the art's), which the sling moves it away from.
+var _model_rest := Transform3D.IDENTITY
+## The figure that owns [member carry], found up the tree on first need (null: none, the gun is hidden for a switch instead).
+var _figure: Node3D = null
+## Seconds into a carried reload (-1 for none), on the same clock as the body's hand path, and the magazine held in the hand.
+var _reload_clock: float = -1.0
+var _held_mag: MeshInstance3D = null
 
 ## How far the carry must have raised the gun before a shot's flash and tracer show, and the longest they wait for it:
 ## from the low ready the muzzle points at the floor, and a tracer from there would leave the barrel sideways.
-const SHOT_RAISED_AT := 0.5
-const SHOT_WAIT_SECONDS := 0.08
-## How far a bound carry's weapon-change stance must have gone before the gun leaves the hand (it is put away), and back.
+const SHOT_RAISED_AT := 0.85
+const SHOT_WAIT_SECONDS := 0.25
+## How fast (aim per second, on top of the body's own ease) a shot from the low ready snaps the gun up to fire.
+const SHOT_RAISE_RATE := 8.0
+## How far a bound carry's weapon-change stance must have gone before a gun with no sling leaves the hand, and back.
 const STOWED_AT := 0.95
+## A carried long gun is slung on the back for a weapon change instead of vanishing from the hand: from [constant SLING_FROM]
+## of the body's lowering it swings out round the gun side ([constant SLING_SWING] of the height at the middle) to the back,
+## [constant SLING_UP] of the height up and [constant SLING_OUT] behind, muzzle up and leaning [constant SLING_TILT_DEG]
+## toward the off shoulder; the raise brings it back the same way. A pistol is holstered, which is not drawn: it is hidden.
+const SLING_FROM := 0.55
+const SLING_UP := 0.5
+const SLING_OUT := 0.09
+const SLING_TILT_DEG := 30.0
+const SLING_SWING := 0.25
+const UNSLUNG := [&"pistol"]
+## Where in a carried reload (shares of [constant GSHumanoidCarryPose.RELOAD_PATH], the body's hand path) the old magazine
+## drops from the magwell, the hand takes the new one at the belt, and seats it in the magwell.
+const MAG_DROP_AT := 0.15
+const MAG_TAKEN_AT := 0.4
+const MAG_SEATED_AT := 0.72
 
 
 func _init() -> void:
@@ -62,6 +86,7 @@ func set_weapon(id: StringName) -> void:
 	if _model == null:
 		return
 	add_child(_model)
+	_model_rest = _model.transform
 	_muzzle.position = ZzWeaponArt.muzzle_point(id)
 	for n in _model.find_children("*", "GeometryInstance3D", true, false):
 		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -86,6 +111,7 @@ static func carry_class(id: StringName) -> Variant:
 ## Drives [param c] (a figure's carry) from this model's state from now on.
 func bind_carry(c: GSHumanoidCarryPose) -> void:
 	carry = c
+	_figure = null
 	pose.body_keys = carry != null
 	if carry != null:
 		carry.set_class(carry_class(weapon_id))
@@ -142,22 +168,27 @@ func apply_net(source: Object, id: StringName) -> void:
 
 
 ## One use seen from outside: the kick or swing, the flash, the sound. With a bound carry still at the low ready, the
-## flash, tracer and case wait (up to [constant SHOT_WAIT_SECONDS]) until it has brought the gun up; the sound does not.
+## kick, flash, tracer and case wait (up to [constant SHOT_WAIT_SECONDS]) while it snaps the gun up; the sound does not.
+## Uses seen during the wait are one shot.
 func play_use() -> void:
-	pose.fire(1.0)
 	if carry != null:
 		carry.fired()
 	if pose.motion != &"gun" or not is_inside_tree():
+		pose.fire(1.0)
 		return
 	sound_requested.emit(ZzWeaponSound.FIRE, weapon_id, _muzzle.global_position)
 	if carry != null and carry.aim < SHOT_RAISED_AT:
-		_shot_wait = SHOT_WAIT_SECONDS
+		if _shot_wait < 0.0:
+			_shot_wait = SHOT_WAIT_SECONDS
 		return
 	_shot_effects()
 
 
 func _shot_effects() -> void:
 	_shot_wait = -1.0
+	pose.fire(1.0)
+	if carry != null:
+		carry.fired()
 	if is_inside_tree():
 		ZzShotFx.flash(_muzzle, 0.15 if _quiet or ZzWeaponArt.is_suppressed(weapon_id) else 0.35, weapon_id, false, _quiet)
 		var from := _muzzle.global_position
@@ -175,15 +206,50 @@ func _process(delta: float) -> void:
 
 func step(delta: float) -> void:
 	pose.advance(delta, 0.0)
-	_watch_magazine()
 	transform = Transform3D(Basis.IDENTITY, Vector3.ZERO) * pose.offset()
 	if _model != null:
-		# A carried gun is put away at the end of the body's lowering and taken out at the start of the raise.
-		_model.visible = carry == null or not (carry.switching and carry.swap >= STOWED_AT)
+		_stow()
+	if not _carried_reload(delta):
+		_watch_magazine()
 	if _shot_wait >= 0.0:
 		_shot_wait -= delta
+		if carry != null:
+			carry.aim = move_toward(carry.aim, 1.0, delta * SHOT_RAISE_RATE)
 		if _shot_wait < 0.0 or carry == null or carry.aim >= SHOT_RAISED_AT:
 			_shot_effects()
+
+
+## A switch seen from outside: a long gun goes onto the back and comes off it again ([constant SLING_FROM]); a gun with
+## no sling, or one whose figure is not found, is put away at the end of the body's lowering and taken out as the raise starts.
+func _stow() -> void:
+	var s := smoothstep(SLING_FROM, 1.0, carry.swap) if carry != null else 0.0
+	var fig := _carrier() if s > 0.0 and carry_class(weapon_id) not in UNSLUNG else null
+	if fig == null:
+		_model.transform = _model_rest
+		_model.visible = carry == null or not (carry.switching and carry.swap >= STOWED_AT)
+		return
+	_model.visible = true
+	var h := float(fig.get(&"height")) if fig.get(&"height") != null else 1.8
+	var turn := Basis(Vector3.BACK, deg_to_rad(SLING_TILT_DEG)) * Basis(Vector3.RIGHT, PI * 0.5)
+	var back := fig.global_transform * Transform3D(turn, Vector3(0.0, SLING_UP * h, SLING_OUT * h))
+	back.basis = back.basis.orthonormalized() * Basis.from_scale(global_basis.get_scale())
+	var xf := (global_transform * _model_rest).interpolate_with(back * _model_rest, s)
+	xf.origin += fig.global_basis.x.normalized() * (SLING_SWING * h * sin(PI * s))
+	_model.global_transform = xf
+
+
+## The figure whose `carry` is [member carry]: the first ancestor holding it.
+func _carrier() -> Node3D:
+	if _figure != null and is_instance_valid(_figure) and _figure.is_ancestor_of(self):
+		return _figure
+	_figure = null
+	var n := get_parent()
+	while n != null:
+		if n is Node3D and n.get(&"carry") == carry:
+			_figure = n as Node3D
+			break
+		n = n.get_parent()
+	return _figure
 
 
 ## Where the off hand goes, in world space, for [method GSPlayerFigure.set_support_grip] (call it every frame after [method step]):
@@ -194,7 +260,62 @@ func support_grip() -> Vector3:
 	var z := float(ZzWeaponArt.view_profile(weapon_id).get("support", 0.0))
 	if z == 0.0:
 		return Vector3.INF
+	# Reloading or slinging, the body's own hand path drives the off hand (to the magwell, the belt and back).
+	if carry != null and (carry.reloading or carry.reload > 0.0 or carry.swap >= SLING_FROM):
+		return Vector3.INF
 	return to_global(Vector3(-0.02, -0.03, z))
+
+
+## A carried reload seen from outside, on the body's hand-path clock: the old magazine drops from the magwell as the off
+## hand reaches it, a new one is in that hand from the belt back up to the magwell, and is gone once seated (the model's
+## own is there). False without a carry, a figure or a magazine to show: [method _watch_magazine] cues it instead.
+func _carried_reload(delta: float) -> bool:
+	if carry == null or not carry.reloading or _model == null or not _box_magazine():
+		_reload_clock = -1.0
+		_hold_mag(Vector3.INF)
+		return false
+	var skeleton := _skeleton()
+	if skeleton == null:
+		return false
+	var before := maxf(_reload_clock, 0.0) / GSHumanoidCarryPose.RELOAD_PATH
+	_reload_clock = maxf(_reload_clock, 0.0) + delta
+	var t := _reload_clock / GSHumanoidCarryPose.RELOAD_PATH
+	if before < MAG_DROP_AT and t >= MAG_DROP_AT:
+		_magazine_cue(true)
+	var in_hand := t >= MAG_TAKEN_AT and t < MAG_SEATED_AT and carry.support_grip.is_finite()
+	_hold_mag(skeleton.global_transform * carry.support_grip if in_hand else Vector3.INF)
+	return true
+
+
+## Shows the held magazine at [param at] (world space, oriented and scaled like the gun), or hides it for Vector3.INF.
+func _hold_mag(at: Vector3) -> void:
+	if not at.is_finite():
+		if _held_mag != null:
+			_held_mag.visible = false
+		return
+	if _held_mag == null or not is_instance_valid(_held_mag):
+		_held_mag = ZzShotFx.magazine_prop(_mag_size())
+		add_child(_held_mag)
+	_held_mag.visible = true
+	_held_mag.global_position = at
+
+
+## The figure's skeleton above this model (the hand mount hangs off it), or null.
+func _skeleton() -> Skeleton3D:
+	var n := get_parent()
+	while n != null and not (n is Skeleton3D):
+		n = n.get_parent()
+	return n as Skeleton3D
+
+
+func _box_magazine() -> bool:
+	return ZzWeaponArt.reload_class_of(weapon_id) not in [&"revolver", &"tube", &"bolt"] \
+		and ZzWeaponArt.socket_points(weapon_id).get("magazine", Vector3.ZERO) != Vector3.ZERO
+
+
+func _mag_size() -> Vector3:
+	var pistol := String(ZzWeaponArt.TABLE.get(weapon_id, {}).get("style", "")) == "pistol"
+	return Vector3(0.026, 0.11, 0.04) if ZzWeaponArt.motion_of(weapon_id) == &"gun" and not pistol else Vector3(0.022, 0.08, 0.03)
 
 
 ## The reload's magazine seen from outside: the old one leaves the magwell, the new one slides in.
@@ -209,13 +330,10 @@ func _watch_magazine() -> void:
 
 
 func _magazine_cue(drop: bool) -> void:
-	if _model == null or not is_inside_tree() or ZzWeaponArt.reload_class_of(weapon_id) in [&"revolver", &"tube", &"bolt"]:
+	if _model == null or not is_inside_tree() or not _box_magazine():
 		return
 	var well: Vector3 = ZzWeaponArt.socket_points(weapon_id).get("magazine", Vector3.ZERO)
-	if well == Vector3.ZERO:
-		return
-	var pistol := String(ZzWeaponArt.TABLE[weapon_id].get("style", "")) == "pistol"
-	var size := Vector3(0.026, 0.11, 0.04) if ZzWeaponArt.motion_of(weapon_id) == &"gun" and not pistol else Vector3(0.022, 0.08, 0.03)
+	var size := _mag_size()
 	if drop:
 		ZzShotFx.magazine(self, to_global(well), size)
 	else:

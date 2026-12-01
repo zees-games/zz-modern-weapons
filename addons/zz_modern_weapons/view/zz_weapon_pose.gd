@@ -135,6 +135,10 @@ const INSPECT_KEYS: Array = [
 ]
 const SPRING_OMEGA := 22.0
 const KICK_LIMIT_DEG := 9.0
+## The share of a kick's travel back and of its pitch that is left at full aim: a gun shouldered on the sight line
+## is braced, and the hip's full travel would drive the sight into the eye.
+const AIM_BACK_SHARE := 0.3
+const AIM_PITCH_SHARE := 0.6
 
 var weapon_id: StringName = &""
 var profile: Dictionary = {}
@@ -357,8 +361,9 @@ func offset() -> Transform3D:
 		var a := _sample(_action_keys, _action)
 		pos += a[0]
 		rot += a[1]
-	rot += Vector3(_kick_pitch, _kick_yaw, 0.0)
-	pos += Vector3(0.0, 0.0, _kick_back)
+	var aimed := aim_eased()
+	rot += Vector3(_kick_pitch * lerpf(1.0, AIM_PITCH_SHARE, aimed), _kick_yaw, 0.0)
+	pos += Vector3(0.0, 0.0, _kick_back * lerpf(1.0, AIM_BACK_SHARE, aimed))
 	pos *= scale_factor
 	if not (pos.is_finite() and rot.is_finite()):
 		return Transform3D.IDENTITY
