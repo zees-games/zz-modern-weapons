@@ -268,7 +268,7 @@ func _magazine_cue(kind: StringName) -> void:
 		return
 	var size := Vector3(0.026, 0.11, 0.04) if ZzWeaponArt.motion_of(weapon_id) == &"gun" and ZzWeaponArt.TABLE[weapon_id].get("style", "") != "pistol" else Vector3(0.022, 0.08, 0.03)
 	if kind == ZzWeaponSound.RELOAD:
-		ZzShotFx.magazine(get_tree().current_scene if get_tree().current_scene != null else get_tree().root, _holder.to_global(well), size)
+		ZzShotFx.magazine_local(_holder, well, size)
 	elif kind == ZzWeaponSound.RELOAD_IN:
 		ZzShotFx.magazine_insert(_holder, well, 0.24, size)
 

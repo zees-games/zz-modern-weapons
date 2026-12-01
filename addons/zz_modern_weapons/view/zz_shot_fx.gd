@@ -127,6 +127,22 @@ static func magazine(world: Node, from: Vector3, size: Vector3 = Vector3(0.026, 
 	return mi
 
 
+## The same drop in [param holder]'s own space (first person: the camera-attached holder moves with the view, so the magazine
+## falls down the screen from the magwell instead of being left behind in the world), grown by [param grow] to read at arm's length.
+static func magazine_local(holder: Node3D, from: Vector3, size: Vector3 = Vector3(0.026, 0.11, 0.04), grow: float = 1.6) -> Node3D:
+	if holder == null or not holder.is_inside_tree():
+		return null
+	var mi := _mag_mesh(size * grow)
+	mi.name = "DroppedMag"
+	holder.add_child(mi)
+	mi.position = from
+	var tw := mi.create_tween()
+	tw.tween_method(func(t: float) -> void: mi.position = from + Vector3(0.05 * t, -0.9 * t - 2.0 * t * t, 0.0), 0.0, MAG_SECONDS, MAG_SECONDS)
+	tw.parallel().tween_property(mi, "rotation", Vector3(0.3, 0.0, 1.2), MAG_SECONDS)
+	_expire(mi, MAG_SECONDS)
+	return mi
+
+
 ## A fresh magazine for the insert: a box to place at the well and slide up into it.
 static func _mag_mesh(size: Vector3) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
