@@ -63,8 +63,8 @@ static func art_rows() -> Dictionary:
 	for id: StringName in ZzWeaponArt.TABLE:
 		var model := "" if ZzWeaponArt.is_placeholder(id) else ZzWeaponArt.asset_dir().path_join(String(ZzWeaponArt.TABLE[id]["model"]))
 		out[id] = {"model": model, "muzzle": ZzWeaponArt.muzzle_distance(id), "motion": ZzWeaponArt.motion_of(id), "view": _view(id)}
-		if ZzWeaponArt.THIRD_PERSON_SCALE.has(id):
-			out[id]["world_scale"] = ZzWeaponArt.THIRD_PERSON_SCALE[id]
+		if ZzWeaponArt.third_person_scale(id) != 1.0:
+			out[id]["world_scale"] = ZzWeaponArt.third_person_scale(id)
 			out[id]["hands_life"] = 1.0
 		var style := reload_style(id)
 		if style != &"":

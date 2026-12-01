@@ -18,7 +18,9 @@ const ONE_HAND := [&"knife", &"grenade", &"fists"]
 
 ## The support elbow's direction (the arms' frame, left arm), the support forearm's girth, and the nearest a wrist comes to the eye.
 const SUPPORT_ELBOW_POLE := Vector3(0.25, -1.5, -0.1)
-const SUPPORT_FOREARM_GIRTH := 0.6
+const SUPPORT_FOREARM_GIRTH := 0.5
+## A longer forearm takes the elbow below the view: at 1.0 its flat end hung in the corner as a disc (judged, zz_m4).
+const FOREARM_SCALE := 1.5
 const HAND_MIN_DEPTH := 0.1
 
 var rig := GSPlayerViewArms.new()
@@ -35,6 +37,7 @@ func _init() -> void:
 	rig.support_elbow_pole = SUPPORT_ELBOW_POLE
 	rig.support_forearm_girth = SUPPORT_FOREARM_GIRTH
 	rig.hand_min_depth = HAND_MIN_DEPTH
+	rig.forearm_scale = FOREARM_SCALE
 
 
 ## The hand pose kind for [param id].

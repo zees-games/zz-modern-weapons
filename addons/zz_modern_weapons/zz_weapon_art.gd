@@ -426,6 +426,16 @@ static func view_profile(id: StringName) -> Dictionary:
 
 ## Third-person size of a small gun, which a hand hides at life size; the first-person hands keep life size (`hands_life`).
 const THIRD_PERSON_SCALE := {&"zz_pistol": 1.6, &"zz_smg": 1.3}
+## Third-person size by style where a weapon has no entry: the stock figure is stocky, a life-size rifle looks a toy in its hands.
+const THIRD_PERSON_STYLE_SCALE := {"rifle": 1.5, "sniper": 1.5, "smg": 1.3, "pistol": 1.6, "melee": 1.25, "throw": 1.3}
+
+
+## The size a host draws [param id] at in a watcher's hand (1.0 when the weapon needs none).
+static func third_person_scale(id: StringName) -> float:
+	if THIRD_PERSON_SCALE.has(id):
+		return THIRD_PERSON_SCALE[id]
+	var style := String(TABLE[id].get("style", "rifle")) if TABLE.has(id) else "rifle"
+	return float(THIRD_PERSON_STYLE_SCALE.get(style, 1.0))
 static var _aims: Dictionary = {}
 const TIP_DEPTH := 0.012
 

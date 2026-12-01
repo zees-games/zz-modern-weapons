@@ -48,6 +48,7 @@ func _build() -> void:
 	_view.auto_process = false
 	first_person.add_child(_view)
 	_view.set_process(false)
+	_tune_arms()
 	_person = Node3D.new()
 	_person.name = "Person"
 	stage.add_child(_person)
@@ -90,6 +91,7 @@ func _stage(item: String, _clip: String) -> GSResult:
 	var hand := _figure.attachment(&"hand")
 	_world = ZzWorldModel.new()
 	hand.add_child(_world)
+	_world.scale = Vector3.ONE * ZzWeaponArt.third_person_scale(_id)
 	_world.set_process(false)
 	_net = ZzFakeNet.new()
 	_world.apply_net(_net, _id)
@@ -168,3 +170,24 @@ func _before_draw(_item: String, _clip: String, _frame: int) -> void:
 func _place_first_person(_item: String) -> void:
 	first_person.global_position = _person.global_position + Vector3(0.0, 1.6, 0.0)
 	first_person.global_rotation = Vector3.ZERO
+
+
+## Tuning aid: `--pole x,y,z`, `--girth g`, `--depth d` set the arms' support elbow direction, support forearm girth and wrist depth floor for this run.
+func _tune_arms() -> void:
+	var args := OS.get_cmdline_user_args()
+	var rig: GSPlayerViewArms = _view._arms.rig
+	for i in range(args.size() - 1):
+		match args[i]:
+			"--pole":
+				var p := args[i + 1].split_floats(",")
+				rig.support_elbow_pole = Vector3(p[0], p[1], p[2])
+			"--girth":
+				rig.support_forearm_girth = float(args[i + 1])
+			"--held":
+				rig.held_scale = float(args[i + 1])
+			"--forearm":
+				rig.forearm_scale = float(args[i + 1])
+			"--spread":
+				rig.held_spread = float(args[i + 1])
+			"--depth":
+				rig.hand_min_depth = float(args[i + 1])
