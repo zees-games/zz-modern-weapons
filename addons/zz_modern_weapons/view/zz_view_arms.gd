@@ -16,6 +16,11 @@ const KIND_OF_WEAPON := {
 ## Hand pose kinds held with one hand (a blade, a thrown grenade).
 const ONE_HAND := [&"knife", &"grenade", &"fists"]
 
+## The support elbow's direction (the arms' frame, left arm), the support forearm's girth, and the nearest a wrist comes to the eye.
+const SUPPORT_ELBOW_POLE := Vector3(0.25, -1.5, -0.1)
+const SUPPORT_FOREARM_GIRTH := 0.6
+const HAND_MIN_DEPTH := 0.1
+
 var rig := GSPlayerViewArms.new()
 var _grip: GSViewGrip = null
 
@@ -25,6 +30,11 @@ func _init() -> void:
 	rig.name = "Rig"
 	add_child(rig)
 	rig.build(GSHumanoidLook.stock(0), 1.8)
+	# Fatal Contact's tuned values for a two-hand gun held near the eye: the support elbow down under the fore-end and the
+	# support forearm slimmed, or its sleeve fills a corner of the view and hides the handguard.
+	rig.support_elbow_pole = SUPPORT_ELBOW_POLE
+	rig.support_forearm_girth = SUPPORT_FOREARM_GIRTH
+	rig.hand_min_depth = HAND_MIN_DEPTH
 
 
 ## The hand pose kind for [param id].
