@@ -42,12 +42,13 @@ var _held_mag: MeshInstance3D = null
 const SHOT_RAISED_AT := 0.85
 const SHOT_WAIT_SECONDS := 0.25
 ## How fast (aim per second, on top of the body's own ease) a shot from the low ready snaps the gun up to fire.
-const SHOT_RAISE_RATE := 8.0
+const SHOT_RAISE_RATE := 2.5
 ## How far a bound carry's weapon-change stance must have gone before a gun with no sling leaves the hand, and back.
 const STOWED_AT := 0.95
 ## A carried long gun is slung on the back for a weapon change instead of vanishing from the hand: from [constant SLING_FROM]
-## of the body's lowering it turns muzzle-up beside the body ([constant SLING_TURNED_AT]) and goes over the gun-side shoulder
-## (a curve [constant SLING_SWING] of the height out past the hand) to the back,
+## of the body's lowering it turns muzzle-up beside the body, leaning [constant SLING_LEAN_OUT_DEG] away from the head
+## ([constant SLING_TURNED_AT]), and goes over the gun-side shoulder (a curve [constant SLING_SWING] of the height out past
+## the hand) to the back, rolling over to its lean only once the grip is behind the body,
 ## [constant SLING_UP] of the height up and [constant SLING_OUT] behind, muzzle up and leaning [constant SLING_TILT_DEG]
 ## toward the off shoulder (clear of a backpack); the raise brings it back the same way. The blend spans nearly the whole
 ## lowering, so the gun never hangs muzzle-down from the lowered hand and never jumps on or off the back in a few frames. A pistol is holstered, which is not drawn: it is hidden.
@@ -58,6 +59,11 @@ const SLING_TILT_DEG := 30.0
 const SLING_SWING := 0.15
 ## How far through the slinging the gun has turned muzzle-up (it does so beside the body, in sight).
 const SLING_TURNED_AT := 0.55
+## The outward lean while it stands beside the body: turned straight to the off-shoulder lean there, the muzzle ran through
+## the head and only the stock showed, hanging at the leg, until it popped out behind (judged zz_m4).
+const SLING_LEAN_OUT_DEG := 15.0
+## The dropped magazine's throw (m/s), forward and out to the gun side, so it falls clear of the legs.
+const MAG_THROW_SPEED := 1.2
 const UNSLUNG := [&"pistol"]
 ## Where in a carried reload (shares of [constant GSHumanoidCarryPose.RELOAD_PATH], the body's hand path) the old magazine
 ## drops from the magwell, the hand takes the new one at the belt, and seats it in the magwell.
@@ -243,13 +249,25 @@ func _stow() -> void:
 	var to := back * _model_rest
 	# Turned muzzle-up beside the body first, then over the gun-side shoulder onto the back: a straight blend flipped it end
 	# over end behind the pack, where every camera lost it and saw a teleport (judged zz_m4).
-	var xf := from.interpolate_with(to, smoothstep(0.0, SLING_TURNED_AT, s))
+	var beside := fig.global_basis * Basis(Vector3.BACK, -deg_to_rad(SLING_LEAN_OUT_DEG)) * Basis(Vector3.RIGHT, PI * 0.5)
+	beside = (beside.orthonormalized() * Basis.from_scale(global_basis.get_scale())) * _model_rest.basis
+	var xf := from
+	if s < SLING_TURNED_AT:
+		xf.basis = _blend(from.basis, beside, smoothstep(0.0, SLING_TURNED_AT, s))
+	else:
+		xf.basis = _blend(beside, to.basis, smoothstep(SLING_TURNED_AT, 1.0, s))
 	var into := fig.global_transform.affine_inverse()
 	var a := into * from.origin
 	var b := into * to.origin
 	var side := Vector3(maxf(a.x, b.x) + SLING_SWING * h, b.y, 0.5 * (a.z + b.z))
 	xf.origin = fig.global_transform * a.lerp(side, s).lerp(side.lerp(b, s), s)
 	_model.global_transform = xf
+
+
+## A rotation blend that keeps the basis's scale (the world model is scaled to the figure).
+static func _blend(a: Basis, b: Basis, w: float) -> Basis:
+	var sc := a.get_scale().lerp(b.get_scale(), w)
+	return Basis(a.get_rotation_quaternion().slerp(b.get_rotation_quaternion(), w)) * Basis.from_scale(sc)
 
 
 ## The figure whose `carry` is [member carry]: the first ancestor holding it.
@@ -349,6 +367,7 @@ func _magazine_cue(drop: bool) -> void:
 	var well: Vector3 = ZzWeaponArt.socket_points(weapon_id).get("magazine", Vector3.ZERO)
 	var size := _mag_size()
 	if drop:
-		ZzShotFx.magazine(self, to_global(well), size)
+		var out := -global_basis.z.slide(Vector3.UP).normalized() + global_basis.x.slide(Vector3.UP).normalized()
+		ZzShotFx.magazine(self, to_global(well), size, out.normalized() * MAG_THROW_SPEED if out.is_finite() else Vector3.ZERO)
 	else:
 		ZzShotFx.magazine_insert(self, well, 0.24, size)

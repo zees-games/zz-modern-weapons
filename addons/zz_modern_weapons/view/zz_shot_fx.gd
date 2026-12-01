@@ -152,7 +152,9 @@ static func _brass() -> StandardMaterial3D:
 
 
 ## A spent magazine let go at [param from]: it falls under gravity, tumbling, and is gone after [constant MAG_SECONDS].
-static func magazine(world: Node, from: Vector3, size: Vector3 = Vector3(0.026, 0.11, 0.04)) -> Node3D:
+## [param throw] is its starting velocity (m/s): a watcher's magazine thrown clear of the body falls beside the legs instead of
+## sliding down the thigh, where it read as a dark rod from the gun to the knee (judged zz_m4).
+static func magazine(world: Node, from: Vector3, size: Vector3 = Vector3(0.026, 0.11, 0.04), throw: Vector3 = Vector3.ZERO) -> Node3D:
 	if world == null or not world.is_inside_tree():
 		return null
 	var mi := _mag_mesh(size)
@@ -161,7 +163,7 @@ static func magazine(world: Node, from: Vector3, size: Vector3 = Vector3(0.026, 
 	mi.top_level = true
 	mi.global_position = from
 	var tw := mi.create_tween()
-	tw.tween_method(func(t: float) -> void: mi.global_position = from + Vector3.DOWN * 4.9 * t * t, 0.0, MAG_SECONDS, MAG_SECONDS)
+	tw.tween_method(func(t: float) -> void: mi.global_position = from + throw * t + Vector3.DOWN * 4.9 * t * t, 0.0, MAG_SECONDS, MAG_SECONDS)
 	tw.parallel().tween_property(mi, "rotation", Vector3(1.2, 0.0, 0.4), MAG_SECONDS)
 	_expire(mi, MAG_SECONDS)
 	return mi
