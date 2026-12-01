@@ -44,6 +44,8 @@ func _clips(item: String) -> PackedStringArray:
 func _build() -> void:
 	build_stage()
 	first_person.cull_mask = 0xFFFFF & ~BODY_LAYER
+	# The game's view camera has a tight near plane; the stage default clips the upper arm into an orange blob.
+	first_person.near = 0.01
 	_view = ZzViewModel.new()
 	_view.auto_process = false
 	first_person.add_child(_view)

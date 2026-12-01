@@ -31,6 +31,8 @@ func _init() -> void:
 	name = "ViewArms"
 	rig.name = "Rig"
 	add_child(rig)
+	# Hidden until the rig has fitted its first pose, so frame 0 never shows the unposed figure.
+	rig.hide_until_fitted = true
 	rig.build(GSHumanoidLook.stock(0), 1.8)
 	# Fatal Contact's tuned values for a two-hand gun held near the eye: the support elbow down under the fore-end and the
 	# support forearm slimmed, or its sleeve fills a corner of the view and hides the handguard.
