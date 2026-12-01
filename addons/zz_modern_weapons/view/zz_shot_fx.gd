@@ -154,13 +154,17 @@ static func _shell_mesh() -> CylinderMesh:
 	return _case_mesh
 
 
-## Lit, metallic brass: an unshaded colour read as a flat orange card (judged zz_m4).
+## Lit brass: an unshaded colour read as a flat orange card, and metallic 0.9 tinted the case by what it reflected (the
+## grass), so it read olive (judged zz_m4 r18). Half metallic, a warmer base and a faint warm glow keep it brass anywhere.
 static func _brass() -> StandardMaterial3D:
 	if _case_material == null:
 		_case_material = StandardMaterial3D.new()
-		_case_material.albedo_color = Color(0.78, 0.6, 0.3)
-		_case_material.metallic = 0.9
-		_case_material.roughness = 0.3
+		_case_material.albedo_color = Color(0.88, 0.66, 0.28)
+		_case_material.metallic = 0.55
+		_case_material.roughness = 0.35
+		_case_material.emission_enabled = true
+		_case_material.emission = Color(0.88, 0.62, 0.22)
+		_case_material.emission_energy_multiplier = 0.18
 	return _case_material
 
 

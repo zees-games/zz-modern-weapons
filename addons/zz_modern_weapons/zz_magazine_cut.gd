@@ -10,7 +10,8 @@ extends RefCounted
 ## same transform), so a reload can pull the real magazine out instead of leaving it seated under a substitute. The
 ## connected parts whose middle lies in the measured magazine box ([method ZzWeaponArt.magazine_of]) go, or, when the magazine is not a
 ## part of its own, the triangles whose centre does; surface by surface (a glb with a material per part, zz_m4's three,
-## cuts like a one-surface one). Null for a gun with no magazine, a mesh with an unindexed surface, or a box that holds nothing.
+## cuts like a one-surface one). Null for a gun with no magazine, a mesh with an unindexed surface, a box that holds nothing,
+## or a cut that is no magazine's shape ([method plausible]).
 static func split_magazine(model: Node3D, id: StringName) -> MeshInstance3D:
 	var mag := ZzWeaponArt.magazine_of(id)
 	if model == null or mag.is_empty():
@@ -40,6 +41,9 @@ static func split_magazine(model: Node3D, id: StringName) -> MeshInstance3D:
 		picks.clear()
 		for arrays in surfaces:
 			picks.append(_magazine_triangles(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_INDEX], to_model, foot, size))
+	# A cut that took the stock or receiver with it is no magazine: the gun keeps it whole and a box stands in.
+	if not plausible(id, _picked_box(surfaces, picks, to_model).size):
+		return null
 	var body := ArrayMesh.new()
 	var clip := ArrayMesh.new()
 	for s in surfaces.size():
@@ -70,6 +74,24 @@ static func split_magazine(model: Node3D, id: StringName) -> MeshInstance3D:
 	node.transform = inst.transform
 	inst.get_parent().add_child(node)
 	return node
+
+
+## The model-frame box of the picked triangles' vertices (the cut keeps the whole gun's vertex arrays, so its mesh's own
+## AABB is the gun's).
+static func _picked_box(surfaces: Array[Array], picks: Array[PackedByteArray], to_model: Transform3D) -> AABB:
+	var box := AABB()
+	var seen := false
+	for s in surfaces.size():
+		var verts: PackedVector3Array = surfaces[s][Mesh.ARRAY_VERTEX]
+		var idx: PackedInt32Array = surfaces[s][Mesh.ARRAY_INDEX]
+		for t in picks[s].size():
+			if picks[s][t] != 1:
+				continue
+			for k in 3:
+				var p := to_model * verts[idx[t * 3 + k]]
+				box = box.expand(p) if seen else AABB(p, Vector3.ZERO)
+				seen = true
+	return box
 
 
 ## The parts of a surface's format that [method ArrayMesh.add_surface_from_arrays] needs told again: the custom channels'
@@ -153,7 +175,8 @@ static var _loose_mags: Dictionary = {}
 
 
 ## The real magazine of [param id] as a loose prop's mesh: cut once from a fresh model ([method split_magazine]), carried
-## into the model's frame and centred on its own middle, then cached. Null when the model has none to cut (a box stands in).
+## into the model's frame and centred on its own middle, then cached. Null when the model has none to cut, or the cut is
+## no magazine's shape ([method plausible]); a box stands in.
 static func loose_magazine(id: StringName) -> Mesh:
 	if _loose_mags.has(id):
 		return _loose_mags[id]
@@ -166,6 +189,21 @@ static func loose_magazine(id: StringName) -> Mesh:
 		model.free()
 	_loose_mags[id] = out
 	return out
+
+
+## Whether a cut of [param size] can be [param id]'s magazine: within a few times the measured box on every side. A cut
+## that took a stock or a receiver with it (the MP5's 23 cm deep one, the LMG's 11 cm wide one, judged zz_m4 r18) is not.
+static func plausible(id: StringName, size: Vector3) -> bool:
+	var mag := ZzWeaponArt.magazine_of(id)
+	if mag.is_empty():
+		return false
+	var limit: Vector3 = mag["size"] * PLAUSIBLE_SIDES
+	return size.x <= limit.x and size.y <= limit.y and size.z <= limit.z
+
+
+## How many times the measured magazine box ([method ZzWeaponArt.magazine_of]) a loose cut may be, per side: a curved
+## or drum magazine is deeper than the box, never three times as wide.
+const PLAUSIBLE_SIDES := Vector3(3.0, 2.5, 4.0)
 
 
 ## [param mesh]'s surfaces with only the vertices each uses (the cut keeps the whole gun's vertex arrays), carried by

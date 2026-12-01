@@ -29,14 +29,19 @@ func _ready() -> void:
 			shot = args[i + 1]
 		elif args[i] == "--fit" and i + 1 < args.size():
 			_fit = args[i + 1].split(",", false)
+	# Not a suite: headless never emits frame_post_draw (the first _snap would wait forever), and without --shot
+	# nothing would quit, so either idles until the queue's cap.
+	if DisplayServer.get_name() == "headless" or shot == "":
+		push_error("zz_view: a render target for tools/screenshot.sh, not a suite: needs a GPU display and --shot <png>")
+		get_tree().quit(2)
+		return
 	_scenery()
 	if world:
 		await _world_sheet(id)
 	else:
 		await _view_sheet(id)
-	if shot != "":
-		_save_sheet(shot)
-		get_tree().quit()
+	_save_sheet(shot)
+	get_tree().quit()
 
 
 func _scenery() -> void:

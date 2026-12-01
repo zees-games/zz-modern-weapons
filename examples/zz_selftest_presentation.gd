@@ -328,13 +328,13 @@ func _net_and_world() -> void:
 	_check("a carried world model leaves the draw to the body", held.pose.body_keys and held.transform.origin.length() < 0.05)
 	net.net_fire_seq = 3
 	held.apply_net(net, ZzWeaponIds.M4)
-	_check("a shot from the low ready holds its flash until the body raises the gun", held.muzzle().get_node_or_null("MuzzleFlash") == null)
-	_check("and its kick, so the gun does not jump at the floor", held.pose.kick_amount() == 0.0)
+	_check("a shot from the low ready flashes at once, in step with the shooter's own view", held.muzzle().get_node_or_null("MuzzleFlash") != null)
+	_check("but holds its kick until the body raises the gun, so it does not jump at the floor", held.pose.kick_amount() == 0.0)
 	held.step(0.02)
 	_check("and snaps the gun up faster than the body's own ease", low.aim >= 0.02 * ZzWorldModel.SHOT_RAISE_RATE)
 	low.aim = 1.0
 	held.step(0.02)
-	_check("and shows it once raised", held.muzzle().get_node_or_null("MuzzleFlash") != null)
+	_check("and lets the kick and tracer go once raised", held._shot_wait < 0.0)
 	low.switching = true
 	low.swap = 1.0
 	held.step(0.02)
@@ -402,6 +402,14 @@ func _world_carry() -> void:
 	var loose := ZzMagazineCut.loose_magazine(wm.weapon_id)
 	_check("and it is the model's own magazine, cut out and centred, not a box", dropped != null and loose != null
 			and dropped.mesh == loose and loose.get_aabb().get_center().length() < 0.01 and loose.get_aabb().size.y > 0.05)
+	var odd: Array[StringName] = []
+	for id in ZzWeaponIds.all():
+		var cut := ZzMagazineCut.loose_magazine(id)
+		if cut != null and not ZzMagazineCut.plausible(id, cut.get_aabb().size):
+			odd.append(id)
+	_check("no weapon drops a cut magazine bigger than a magazine (MP5, LMG judged r18): %s" % [odd], odd.is_empty())
+	_check("a launcher loaded a round at a time has no magazine to drop", ZzWeaponArt.magazine_of(&"zz_m79").is_empty()
+			and ZzWeaponArt.magazine_of(&"zz_rpg").is_empty() and ZzMagazineCut.loose_magazine(&"zz_m79") == null)
 	for _i in 22:
 		wm.step(1.0 / 60.0)
 	var mag := wm.get_node_or_null("ReloadMag") as Node3D

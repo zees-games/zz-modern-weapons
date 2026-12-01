@@ -458,12 +458,17 @@ static func _aim_cache(id: StringName) -> Vector3:
 
 
 ## Which reload a gun plays: the class its handling belongs to (rifle-like `gun` unless listed). A profile may set
-## `extra: view: reload: <revolver|smg|tube|bolt|pistol|dmr|gun>` to change it, layered like every other view key.
+## `extra: view: reload: <revolver|smg|tube|bolt|pistol|dmr|breech|gun>` to change it, layered like every other view key.
+## `breech` (a launcher loaded a round at a time) plays the gun's keys but has no magazine to drop.
 const RELOAD_CLASS := {
 	&"zz_revolver": &"revolver", &"zz_smg": &"smg", &"zz_mp5": &"smg", &"zz_p90": &"smg",
 	&"zz_shotgun": &"tube", &"zz_spas": &"tube", &"zz_aa12": &"tube", &"zz_sniper": &"bolt", &"zz_hunting": &"bolt",
 	&"zz_pistol": &"pistol", &"zz_glock": &"pistol", &"zz_deagle": &"pistol", &"zz_dmr": &"dmr",
+	&"zz_m79": &"breech", &"zz_rpg": &"breech",
 }
+## The reload classes fed without a detachable magazine: no cut-out, no dropped or inserted magazine (judged zz_m4 r18:
+## the M79 dropped a box magazine it never had).
+const NO_MAGAZINE: Array[StringName] = [&"revolver", &"tube", &"bolt", &"breech"]
 static var _reload_classes: Dictionary = {}
 
 
@@ -590,9 +595,9 @@ static func _eject_of(verts: PackedVector3Array, m: float) -> Variant:
 
 
 ## The detachable magazine a reload swaps: `{well: where its top seats, size: its box}` in the model frame, measured from the
-## mesh (the socket is the magazine's lowest point, so the top is one length above it); empty for a gun with none (revolver, tube, bolt).
+## mesh (the socket is the magazine's lowest point, so the top is one length above it); empty for a gun with none ([constant NO_MAGAZINE]).
 static func magazine_of(id: StringName) -> Dictionary:
-	if not TABLE.has(id) or reload_class_of(id) in [&"revolver", &"tube", &"bolt"]:
+	if not TABLE.has(id) or reload_class_of(id) in NO_MAGAZINE:
 		return {}
 	var foot: Vector3 = socket_points(id).get("magazine", Vector3.ZERO)
 	if foot == Vector3.ZERO:

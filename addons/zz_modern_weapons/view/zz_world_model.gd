@@ -180,8 +180,8 @@ func apply_net(source: Object, id: StringName) -> void:
 
 
 ## One use seen from outside: the kick or swing, the flash, the sound. With a bound carry still at the low ready, the
-## kick, flash, tracer and case wait (up to [constant SHOT_WAIT_SECONDS]) while it snaps the gun up; the sound does not.
-## Uses seen during the wait are one shot.
+## kick, tracer and case wait (up to [constant SHOT_WAIT_SECONDS]) while it snaps the gun up; the sound and the flash do
+## not (a held flash showed 7 frames after the shooter's own, judged zz_m4 r18). Uses seen during the wait are one shot.
 func play_use() -> void:
 	if carry != null:
 		carry.fired()
@@ -192,17 +192,23 @@ func play_use() -> void:
 	if carry != null and carry.aim < SHOT_RAISED_AT:
 		if _shot_wait < 0.0:
 			_shot_wait = SHOT_WAIT_SECONDS
+			_flash()
 		return
+	_flash()
 	_shot_effects()
 
 
+func _flash() -> void:
+	ZzShotFx.flash(_muzzle, 0.15 if _quiet or ZzWeaponArt.is_suppressed(weapon_id) else 0.35, weapon_id, false, _quiet)
+
+
+## The kick, tracer and case of a shot (its flash is [method _flash], shown when the use is seen).
 func _shot_effects() -> void:
 	_shot_wait = -1.0
 	pose.fire(1.0)
 	if carry != null:
 		carry.fired()
 	if is_inside_tree():
-		ZzShotFx.flash(_muzzle, 0.15 if _quiet or ZzWeaponArt.is_suppressed(weapon_id) else 0.35, weapon_id, false, _quiet)
 		var from := _muzzle.global_position
 		var axis := -_muzzle.global_basis.z
 		var far := from + axis * 60.0
@@ -346,8 +352,7 @@ func _skeleton() -> Skeleton3D:
 
 
 func _box_magazine() -> bool:
-	return ZzWeaponArt.reload_class_of(weapon_id) not in [&"revolver", &"tube", &"bolt"] \
-		and ZzWeaponArt.socket_points(weapon_id).get("magazine", Vector3.ZERO) != Vector3.ZERO
+	return not ZzWeaponArt.magazine_of(weapon_id).is_empty()
 
 
 func _mag_size() -> Vector3:
