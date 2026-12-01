@@ -5,7 +5,7 @@ const MEASURES := {
 	&"zz_aa12": {
 		"model": "zz_aa12.glb",
 		"tip": Vector3(-0.013142782, 0.04030966, -0.6693),
-		"sight": Vector3(-0.013824643, 0.06749237, -0.19373305),
+		"sight": Vector3(-0.013824643, 0.032492373, -0.19373305),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.18472454, -0.19792154),
 			"optic": Vector3(0.0, 0.09249237, -0.10035),
@@ -16,7 +16,7 @@ const MEASURES := {
 	&"zz_ak": {
 		"model": "zz_ak.glb",
 		"tip": Vector3(0.011540953, 0.029586062, -0.52799994),
-		"sight": Vector3(0.004671997, 0.075381204, -0.021366611),
+		"sight": Vector3(0.004671997, 0.040381204, -0.021366611),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.16377985, -0.09381559),
 			"optic": Vector3(0.0, 0.1003812, -0.0795),
@@ -27,7 +27,7 @@ const MEASURES := {
 	&"zz_axe": {
 		"model": "zz_axe.glb",
 		"tip": Vector3(-0.00017340295, 0.020271424, -0.06784986),
-		"sight": Vector3(-0.00015825592, 0.5592047, 0.13965498),
+		"sight": Vector3(-0.00015825592, 0.5242047, 0.13965498),
 		"sockets": {
 			"side": Vector3(0.025091294, 0.22656304, 0.0),
 			"underbarrel": Vector3(0.0, -0.118495636, 0.0),
@@ -36,7 +36,7 @@ const MEASURES := {
 	&"zz_bat": {
 		"model": "zz_bat.glb",
 		"tip": Vector3(-0.0011377633, 0.31580514, -0.032087043),
-		"sight": Vector3(-0.0047800466, 0.7481988, 0.006826412),
+		"sight": Vector3(-0.0047800466, 0.7131988, 0.006826412),
 		"sockets": {
 			"side": Vector3(0.031411093, 0.3165994, 0.0),
 			"underbarrel": Vector3(0.0, -0.14, 0.0),
@@ -45,7 +45,7 @@ const MEASURES := {
 	&"zz_bren": {
 		"model": "zz_bren.glb",
 		"tip": Vector3(-0.009310737, 0.093973055, -0.48749998),
-		"sight": Vector3(-0.02862378, 0.19159342, -0.12151851),
+		"sight": Vector3(-0.02862378, 0.15659343, -0.12151851),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.17914852, -0.13752098),
 			"optic": Vector3(0.0, 0.21659343, -0.07305),
@@ -56,7 +56,7 @@ const MEASURES := {
 	&"zz_crowbar": {
 		"model": "zz_crowbar.glb",
 		"tip": Vector3(5.8533624e-05, 0.35396707, -0.055338077),
-		"sight": Vector3(-0.018126894, 0.38036376, 0.063746594),
+		"sight": Vector3(-0.018126894, 0.34536377, 0.063746594),
 		"sockets": {
 			"side": Vector3(0.015866183, 0.13683838, 0.0),
 			"underbarrel": Vector3(0.0, -0.13085654, 0.0),
@@ -65,7 +65,7 @@ const MEASURES := {
 	&"zz_deagle": {
 		"model": "zz_deagle.glb",
 		"tip": Vector3(0.0, 0.036620155, -0.189),
-		"sight": Vector3(-0.00852847, 0.03633327, 0.030877575),
+		"sight": Vector3(-0.00852847, 0.0013332688, 0.030877575),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.0922038, -0.0022114627),
 			"optic": Vector3(0.0, 0.05580765, -0.02835),
@@ -76,7 +76,7 @@ const MEASURES := {
 	&"zz_dmr": {
 		"model": "zz_dmr.glb",
 		"tip": Vector3(-0.008288595, 0.08068326, -0.7728),
-		"sight": Vector3(-0.008287732, 0.0842844, -0.01831752),
+		"sight": Vector3(-0.008287732, 0.049284402, -0.01831752),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.07863604, -0.08695864),
 			"optic": Vector3(0.0, 0.1092844, -0.1155),
@@ -87,7 +87,7 @@ const MEASURES := {
 	&"zz_frag": {
 		"model": "zz_frag.glb",
 		"tip": Vector3(0.0011259224, 0.0026881117, -0.042223968),
-		"sight": Vector3(-0.0038528368, 0.041, 0.012123726),
+		"sight": Vector3(-0.0038528368, 0.0059999996, 0.012123726),
 		"sockets": {
 			"side": Vector3(0.03764658, 0.011000002, 0.0),
 			"underbarrel": Vector3(0.0, -0.043999996, 0.0),
@@ -96,7 +96,7 @@ const MEASURES := {
 	&"zz_glock": {
 		"model": "zz_glock.glb",
 		"tip": Vector3(0.003306895, 0.030508459, -0.133),
-		"sight": Vector3(0.0024889745, 0.019663526, -0.0636392),
+		"sight": Vector3(0.0024889745, -0.0153364735, -0.0636392),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.07270001, 0.00078712404),
 			"optic": Vector3(0.0, 0.044515617, -0.01995),
@@ -107,7 +107,7 @@ const MEASURES := {
 	&"zz_hunting": {
 		"model": "zz_hunting.glb",
 		"tip": Vector3(0.0004923558, 0.057678007, -0.83097494),
-		"sight": Vector3(-6.886199e-06, 0.07725646, -0.078919135),
+		"sight": Vector3(-6.886199e-06, 0.042256463, -0.078919135),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.050220095, -0.0695681),
 			"optic": Vector3(0.0, 0.10225646, -0.1245),
@@ -116,7 +116,7 @@ const MEASURES := {
 	&"zz_knife": {
 		"model": "zz_knife.glb",
 		"tip": Vector3(-0.0074365577, -0.024525072, -0.019781904),
-		"sight": Vector3(0.002852235, 0.185, 0.013090437),
+		"sight": Vector3(0.002852235, 0.15, 0.013090437),
 		"sockets": {
 			"side": Vector3(0.030359127, 0.06, 0.0),
 			"underbarrel": Vector3(0.0, -0.09000001, 0.0),
@@ -125,7 +125,7 @@ const MEASURES := {
 	&"zz_lmg": {
 		"model": "zz_lmg.glb",
 		"tip": Vector3(-1.5124679e-06, 0.1119366, -0.68),
-		"sight": Vector3(-0.0056256503, 0.21690485, 0.0020782948),
+		"sight": Vector3(-0.0056256503, 0.18190485, 0.0020782948),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.05987011, -0.16175783),
 			"optic": Vector3(0.0, 0.24190485, -0.102),
@@ -136,7 +136,7 @@ const MEASURES := {
 	&"zz_m4": {
 		"model": "zz_m4.glb",
 		"tip": Vector3(-0.006209152, 0.023692533, -0.50000024),
-		"sight": Vector3(-0.007434098, 0.13977225, -0.124251395),
+		"sight": Vector3(-0.007434098, 0.104772255, -0.124251395),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.13547982, -0.0726507),
 			"optic": Vector3(0.0, 0.16477226, -0.075),
@@ -147,7 +147,7 @@ const MEASURES := {
 	&"zz_m79": {
 		"model": "zz_m79.glb",
 		"tip": Vector3(0.0018542204, -0.022347078, -0.4056),
-		"sight": Vector3(0.029212486, 0.1441834, -0.19341052),
+		"sight": Vector3(0.029212486, 0.1091834, -0.19341052),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.10779715, -0.03260207),
 			"optic": Vector3(0.0, -0.0067730173, -0.06),
@@ -158,7 +158,7 @@ const MEASURES := {
 	&"zz_machete": {
 		"model": "zz_machete.glb",
 		"tip": Vector3(-3.3713877e-07, 0.26542404, -0.03036306),
-		"sight": Vector3(-6.762147e-05, 0.566311, 0.0006166678),
+		"sight": Vector3(-6.762147e-05, 0.531311, 0.0006166678),
 		"sockets": {
 			"side": Vector3(0.022047289, 0.26250002, 0.0),
 			"underbarrel": Vector3(0.0, -0.112500004, 0.0),
@@ -167,7 +167,7 @@ const MEASURES := {
 	&"zz_mp5": {
 		"model": "zz_mp5.glb",
 		"tip": Vector3(8.613709e-05, 0.09317508, -0.3432),
-		"sight": Vector3(0.012339004, 0.16155894, -0.101950385),
+		"sight": Vector3(0.012339004, 0.12655894, -0.101950385),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.015098905, -0.088655345),
 			"optic": Vector3(0.0, 0.18655895, -0.051),
@@ -178,7 +178,7 @@ const MEASURES := {
 	&"zz_p90": {
 		"model": "zz_p90.glb",
 		"tip": Vector3(1.5000813e-05, 0.051051922, -0.2),
-		"sight": Vector3(-0.007217251, 0.10695728, -0.008839998),
+		"sight": Vector3(-0.007217251, 0.071957275, -0.008839998),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.043985758, -0.05782475),
 			"optic": Vector3(0.0, 0.13195728, -0.03),
@@ -189,7 +189,7 @@ const MEASURES := {
 	&"zz_pistol": {
 		"model": "zz_pistol.glb",
 		"tip": Vector3(0.0005175448, 0.059705228, -0.16498435),
-		"sight": Vector3(-0.0039443895, 0.054373488, -0.002121523),
+		"sight": Vector3(-0.0039443895, 0.019373486, -0.002121523),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.052915655, -0.02373141),
 			"optic": Vector3(0.0, 0.07937349, -0.02475),
@@ -200,7 +200,7 @@ const MEASURES := {
 	&"zz_revolver": {
 		"model": "zz_revolver.glb",
 		"tip": Vector3(0.016686847, 0.057622857, -0.238),
-		"sight": Vector3(0.01729922, 0.051857196, -0.049696967),
+		"sight": Vector3(0.01729922, 0.016857194, -0.049696967),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.051238135, 0.013053626),
 			"optic": Vector3(0.0, 0.076857194, -0.036),
@@ -211,7 +211,7 @@ const MEASURES := {
 	&"zz_rpg": {
 		"model": "zz_rpg.glb",
 		"tip": Vector3(6.9476664e-05, 0.015362296, -0.5225),
-		"sight": Vector3(-0.0070582256, 0.050517038, -0.060466677),
+		"sight": Vector3(-0.0070582256, 0.015517036, -0.060466677),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.03360474, -0.07107782),
 			"optic": Vector3(0.0, 0.075517036, -0.078),
@@ -222,7 +222,7 @@ const MEASURES := {
 	&"zz_scar": {
 		"model": "zz_scar.glb",
 		"tip": Vector3(-0.0064163217, -0.06487653, -0.5565576),
-		"sight": Vector3(0.018362816, 0.072140075, -0.042464137),
+		"sight": Vector3(0.018362816, 0.037140075, -0.042464137),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.09150765, -0.14555345),
 			"optic": Vector3(0.0, 0.097140074, -0.084),
@@ -233,7 +233,7 @@ const MEASURES := {
 	&"zz_shotgun": {
 		"model": "zz_shotgun.glb",
 		"tip": Vector3(-0.068917245, -0.06582788, -0.68259084),
-		"sight": Vector3(0.11761899, 0.09307615, 0.32213652),
+		"sight": Vector3(0.11761899, 0.058076147, 0.32213652),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.082636185, -0.20082614),
 			"optic": Vector3(0.0, 0.091879055, -0.102),
@@ -244,7 +244,7 @@ const MEASURES := {
 	&"zz_sledge": {
 		"model": "zz_sledge.glb",
 		"tip": Vector3(-0.00041607767, 0.66036165, -0.04523844),
-		"sight": Vector3(-0.07277015, 0.6806212, 0.022625979),
+		"sight": Vector3(-0.07277015, 0.6456212, 0.022625979),
 		"sockets": {
 			"side": Vector3(0.103827424, 0.20281059, 0.0),
 			"underbarrel": Vector3(0.0, -0.3, 0.0),
@@ -253,7 +253,7 @@ const MEASURES := {
 	&"zz_smg": {
 		"model": "zz_smg.glb",
 		"tip": Vector3(-0.0029261224, 0.07352839, -0.45260003),
-		"sight": Vector3(-0.0013486948, 0.14597975, -0.21186334),
+		"sight": Vector3(-0.0013486948, 0.11097975, -0.21186334),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.09206602, -0.079699054),
 			"optic": Vector3(0.0, 0.16806808, -0.0675),
@@ -263,7 +263,7 @@ const MEASURES := {
 	&"zz_sniper": {
 		"model": "zz_sniper.glb",
 		"tip": Vector3(-0.010437874, 0.023430161, -0.75000006),
-		"sight": Vector3(-0.011634544, 0.09027975, -0.014765412),
+		"sight": Vector3(-0.011634544, 0.05527975, -0.014765412),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.02362281, -0.152646),
 			"optic": Vector3(0.0, 0.11527975, -0.1125),
@@ -272,7 +272,7 @@ const MEASURES := {
 	&"zz_spas": {
 		"model": "zz_spas.glb",
 		"tip": Vector3(0.004279171, 0.13470274, -0.9),
-		"sight": Vector3(0.0023659766, 0.15493518, -0.25290477),
+		"sight": Vector3(0.0023659766, 0.119935185, -0.25290477),
 		"sockets": {
 			"magazine": Vector3(0.0, 0.046046287, -0.075234294),
 			"optic": Vector3(0.0, 0.17993519, -0.135),
@@ -283,7 +283,7 @@ const MEASURES := {
 	&"zz_vss": {
 		"model": "zz_vss.glb",
 		"tip": Vector3(0.0048230533, -0.056968905, -0.56988305),
-		"sight": Vector3(-0.00022299588, 0.08030806, 0.15856463),
+		"sight": Vector3(-0.00022299588, 0.045308057, 0.15856463),
 		"sockets": {
 			"magazine": Vector3(0.0, -0.13841163, -0.057997346),
 			"optic": Vector3(0.0, 0.09725258, -0.0855),

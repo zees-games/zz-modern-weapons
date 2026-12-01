@@ -9,6 +9,11 @@ const FIRE_SEQ_BITS := 4
 const FIRE_SEQ_WRAP := 1 << FIRE_SEQ_BITS
 const FIRE_KIND_BITS := 3
 
+const POSE_BITS := 2
+const POSE_NONE := 0
+const POSE_AIM := 1
+const POSE_INSPECT := 2
+
 const KIND_NONE := 0
 const KIND_SHOT := 1
 const KIND_SWING := 2
@@ -23,6 +28,7 @@ static func specs() -> Array[Dictionary]:
 		{"property": &"net_fire_kind", "type": "UINT", "bits": FIRE_KIND_BITS, "owner_only": false, "interpolated": false},
 		{"property": &"net_reloading", "type": "BOOL", "bits": 1, "owner_only": false, "interpolated": false},
 		{"property": &"net_switching", "type": "BOOL", "bits": 1, "owner_only": false, "interpolated": false},
+		{"property": &"net_pose", "type": "UINT", "bits": POSE_BITS, "owner_only": false, "interpolated": false},
 	]
 
 
@@ -42,16 +48,18 @@ static func properties() -> Array[StringName]:
 
 
 static func estimated_bits() -> int:
-	return GSWeaponNetSync.estimated_bits() + FIRE_SEQ_BITS + FIRE_KIND_BITS + 2
+	return GSWeaponNetSync.estimated_bits() + FIRE_SEQ_BITS + FIRE_KIND_BITS + 2 + POSE_BITS
 
 
 ## Authority side, once per tick after the arsenal has simulated.
-static func pull(arsenal: GSWeaponArsenal, tracker: ZzFireTracker, target: Object) -> void:
+## [param pose] is POSE_AIM while the carrier aims down sights, POSE_INSPECT while it inspects (the arsenal knows neither).
+static func pull(arsenal: GSWeaponArsenal, tracker: ZzFireTracker, target: Object, pose: int = 0) -> void:
 	if arsenal == null or target == null:
 		return
 	GSWeaponNetSync.pull(arsenal, target)
 	target.set(&"net_reloading", arsenal.is_reloading())
 	target.set(&"net_switching", arsenal.is_switching())
+	target.set(&"net_pose", pose)
 	if tracker != null:
 		target.set(&"net_fire_seq", tracker.seq % FIRE_SEQ_WRAP)
 		target.set(&"net_fire_kind", tracker.kind)
@@ -64,6 +72,7 @@ static func read(source: Object) -> Dictionary:
 		"kind": int(source.get(&"net_fire_kind")),
 		"reloading": bool(source.get(&"net_reloading")),
 		"switching": bool(source.get(&"net_switching")),
+		"pose": int(source.get(&"net_pose")) if &"net_pose" in source else POSE_NONE,
 	}
 
 

@@ -277,7 +277,10 @@ func _apply() -> void:
 	if pose.profile.is_empty():
 		return
 	var off := pose.offset()
-	var rest := Transform3D(Basis.IDENTITY, pose.hold())
+	# The gun rests turned a little in and canted (the style's "rot", degrees yaw and roll) so the firing hand and the
+	# fore-end are not hidden behind the receiver; aiming squares it up.
+	var rot: Vector3 = pose.profile.get("rot", Vector3.ZERO) * (1.0 - pose.aim_amount())
+	var rest := Transform3D(Basis.from_euler(Vector3(deg_to_rad(rot.x), deg_to_rad(rot.y), deg_to_rad(rot.z))), pose.hold())
 	# A rotation about the grip, not about the camera: the origin is the grip, so applying the
 	# offset in the weapon's own frame turns the gun in the hand instead of swinging it across the
 	# screen.

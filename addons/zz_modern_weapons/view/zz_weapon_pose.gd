@@ -264,6 +264,11 @@ func fov_scale() -> float:
 	return lerpf(1.0, float(profile.get("zoom", 1.0)), _aim)
 
 
+## 0 while holstered, 1 once drawn.
+func draw_amount() -> float:
+	return _draw
+
+
 func is_drawing() -> bool:
 	return _draw < 1.0
 

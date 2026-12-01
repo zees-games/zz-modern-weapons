@@ -393,6 +393,7 @@ class FakeNet:
 	var net_fire_kind := 0
 	var net_reloading := false
 	var net_switching := false
+	var net_pose := 0
 
 
 func _pose() -> void:
@@ -633,9 +634,9 @@ func _view_model() -> void:
 func _net_and_world() -> void:
 	_begin("replicated fields and the world model")
 	var props := ZzWeaponNet.properties()
-	for p in [&"net_fire_seq", &"net_fire_kind", &"net_reloading", &"net_switching"]:
+	for p in [&"net_fire_seq", &"net_fire_kind", &"net_reloading", &"net_switching", &"net_pose"]:
 		_check_quiet("%s is replicated" % p, props.has(p))
-	_check("gs-weapon's fields come first", props.size() > 4 and props[props.size() - 4] == &"net_fire_seq")
+	_check("gs-weapon's fields come first", props.size() > 5 and props[props.size() - 5] == &"net_fire_seq")
 	for spec in ZzWeaponNet.specs():
 		_check_quiet("%s is public" % spec["property"], spec["owner_only"] == false)
 	_check("the counter wraps: 15 to 1 is two uses", ZzWeaponNet.uses_between(15, 1) == 2)

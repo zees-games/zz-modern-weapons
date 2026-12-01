@@ -21,6 +21,7 @@ var _muzzle := Node3D.new()
 var _last_seq: int = -1
 var _was_reloading: bool = false
 var _was_switching: bool = false
+var _was_pose: int = 0
 var _quiet: bool = false
 var _reload_seen: float = -1.0
 
@@ -94,6 +95,12 @@ func apply_net(source: Object, id: StringName) -> void:
 		pose.draw(deploy_seconds)
 		sound_requested.emit(ZzWeaponSound.DRAW, weapon_id, global_position)
 	_was_switching = switching
+	var pose_now: int = state["pose"]
+	if pose_now != _was_pose:
+		pose.set_aim(pose_now == ZzWeaponNet.POSE_AIM)
+		if pose_now == ZzWeaponNet.POSE_INSPECT:
+			pose.inspect()
+	_was_pose = pose_now
 
 
 ## One use seen from outside: the kick or swing, the flash, the sound.
@@ -120,6 +127,8 @@ func step(delta: float) -> void:
 	pose.advance(delta, 0.0)
 	_watch_magazine()
 	transform = Transform3D(Basis.IDENTITY, Vector3.ZERO) * pose.offset()
+	# A holstered gun is stowed, not held low in the hand.
+	visible = not (_was_switching and pose.draw_amount() <= 0.02)
 
 
 ## Where the off hand goes, in world space, for [method GSPlayerFigure.set_support_grip] (call it every frame after [method step]):

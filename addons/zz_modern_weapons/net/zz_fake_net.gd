@@ -8,3 +8,4 @@ var net_fire_seq: int = 0
 var net_fire_kind: int = 1
 var net_reloading: bool = false
 var net_switching: bool = false
+var net_pose: int = 0

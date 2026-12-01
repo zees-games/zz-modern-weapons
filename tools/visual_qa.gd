@@ -149,13 +149,19 @@ func _drive(_item: String, clip: String, t: float, frame: int) -> void:
 		"aim":
 			if _once("aim", 0.2, t):
 				_view.aim(true)
+				_net.net_pose = ZzWeaponNet.POSE_AIM
+				_world.apply_net(_net, _id)
 			if _once("shot", 1.2, t):
 				_fire()
 			if _once("unaim", 1.9, t):
 				_view.aim(false)
+				_net.net_pose = ZzWeaponNet.POSE_NONE
+				_world.apply_net(_net, _id)
 		"inspect":
 			if _once("inspect", 0.2, t):
 				_view.inspect()
+				_net.net_pose = ZzWeaponNet.POSE_INSPECT
+				_world.apply_net(_net, _id)
 		"holster":
 			if _once("holster", 0.2, t):
 				_view.holster()
