@@ -27,6 +27,13 @@ var _was_switching: bool = false
 var _was_pose: int = 0
 var _quiet: bool = false
 var _reload_seen: float = -1.0
+## Outside shot effects waiting for the carrier's body to bring the gun up (seconds left, or -1 for none).
+var _shot_wait: float = -1.0
+
+## How far the carry must have raised the gun before a shot's flash and tracer show, and the longest they wait for it:
+## from the low ready the muzzle points at the floor, and a tracer from there would leave the barrel sideways.
+const SHOT_RAISED_AT := 0.9
+const SHOT_WAIT_SECONDS := 0.25
 
 
 func _init() -> void:
@@ -77,6 +84,7 @@ static func carry_class(id: StringName) -> Variant:
 ## Drives [param c] (a figure's carry) from this model's state from now on.
 func bind_carry(c: GSHumanoidCarryPose) -> void:
 	carry = c
+	pose.body_keys = carry != null
 	if carry != null:
 		carry.set_class(carry_class(weapon_id))
 
@@ -131,12 +139,24 @@ func apply_net(source: Object, id: StringName) -> void:
 		carry.switching = switching
 
 
-## One use seen from outside: the kick or swing, the flash, the sound.
+## One use seen from outside: the kick or swing, the flash, the sound. With a bound carry still at the low ready, the
+## flash, tracer and case wait (up to [constant SHOT_WAIT_SECONDS]) until it has brought the gun up; the sound does not.
 func play_use() -> void:
 	pose.fire(1.0)
 	if carry != null:
 		carry.fired()
-	if pose.motion == &"gun" and is_inside_tree():
+	if pose.motion != &"gun" or not is_inside_tree():
+		return
+	sound_requested.emit(ZzWeaponSound.FIRE, weapon_id, _muzzle.global_position)
+	if carry != null and carry.aim < SHOT_RAISED_AT:
+		_shot_wait = SHOT_WAIT_SECONDS
+		return
+	_shot_effects()
+
+
+func _shot_effects() -> void:
+	_shot_wait = -1.0
+	if is_inside_tree():
 		ZzShotFx.flash(_muzzle, 0.15 if _quiet or ZzWeaponArt.is_suppressed(weapon_id) else 0.35, weapon_id, false, _quiet)
 		var from := _muzzle.global_position
 		var axis := -_muzzle.global_basis.z
@@ -145,7 +165,6 @@ func play_use() -> void:
 		var _t := ZzShotFx.tracer(self, from, hit["position"] if not hit.is_empty() else far)
 		if ZzWeaponArt.ejects(weapon_id):
 			var _s := ZzShotFx.shell(self, to_global(ZzWeaponArt.ejection_point(weapon_id)), global_basis.x)
-		sound_requested.emit(ZzWeaponSound.FIRE, weapon_id, _muzzle.global_position)
 
 
 func _process(delta: float) -> void:
@@ -156,6 +175,10 @@ func step(delta: float) -> void:
 	pose.advance(delta, 0.0)
 	_watch_magazine()
 	transform = Transform3D(Basis.IDENTITY, Vector3.ZERO) * pose.offset()
+	if _shot_wait >= 0.0:
+		_shot_wait -= delta
+		if _shot_wait < 0.0 or carry == null or carry.aim >= SHOT_RAISED_AT:
+			_shot_effects()
 
 
 ## Where the off hand goes, in world space, for [method GSPlayerFigure.set_support_grip] (call it every frame after [method step]):

@@ -7,16 +7,18 @@ extends RefCounted
 
 const DRAW_KEYS: Array = [
 	[0.0, Vector3(0.05, -0.70, 0.04), Vector3(-25.0, 12.0, 0.0)],
-	[0.6, Vector3(0.0, -0.06, 0.03), Vector3(-8.0, 3.0, 0.0)],
+	[0.35, Vector3(0.03, -0.36, 0.04), Vector3(-17.0, 8.0, 0.0)],
+	[0.7, Vector3(0.01, -0.08, 0.03), Vector3(-7.0, 3.0, 0.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 const RELOAD_KEYS_GUN: Array = [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.15, Vector3(-0.04, 0.03, 0.04), Vector3(10.0, 0.0, 35.0)],
-	[0.30, Vector3(-0.05, 0.02, 0.05), Vector3(14.0, 6.0, 55.0)],
-	[0.60, Vector3(-0.05, 0.02, 0.05), Vector3(14.0, 6.0, 55.0)],
-	[0.72, Vector3(-0.03, 0.04, 0.03), Vector3(18.0, 2.0, 30.0)],
-	[0.88, Vector3(0.0, -0.02, 0.02), Vector3(-3.0, 0.0, 6.0)],
+	[0.15, Vector3(-0.05, 0.04, 0.03), Vector3(12.0, 4.0, 22.0)],
+	[0.30, Vector3(-0.07, 0.05, 0.04), Vector3(16.0, 8.0, 31.0)],
+	[0.45, Vector3(-0.07, 0.04, 0.04), Vector3(14.0, 9.0, 32.0)],
+	[0.60, Vector3(-0.07, 0.05, 0.04), Vector3(17.0, 7.0, 30.0)],
+	[0.72, Vector3(-0.05, 0.06, 0.03), Vector3(20.0, 3.0, 16.0)],
+	[0.88, Vector3(0.0, -0.02, 0.02), Vector3(-3.0, 0.0, 4.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 const RELOAD_KEYS_BOLT: Array = [
@@ -139,7 +141,11 @@ var profile: Dictionary = {}
 var motion: StringName = &"gun"
 ## Scales every distance (the world model is the same motion at the size of a person's hand).
 var scale_factor: float = 1.0
-var aim_time: float = 0.14
+## Seconds to ease fully in or out of the aim (smoothstepped, so the sight settles instead of snapping).
+var aim_time: float = 0.24
+## A carrier's body plays the draw and the reload itself (its carry stance swaps and reloads with the gun):
+## [method offset] then leaves out the draw and reload keys, so the two motions do not add up.
+var body_keys: bool = false
 ## Spring stiffness multiplier: a gun that fires faster, or recovers faster, settles faster
 ## ([method follow_weapon]), so a burst's kicks ride the pattern instead of smearing together.
 var settle: float = 1.0
@@ -256,12 +262,17 @@ func set_aim(held: bool) -> void:
 
 
 func aim_amount() -> float:
-	return _aim
+	return aim_eased()
+
+
+## The aim eased (smoothstep of the linear ramp): slow out of the hip, slow into the sight.
+func aim_eased() -> float:
+	return smoothstep(0.0, 1.0, _aim)
 
 
 ## Field-of-view scale a camera should apply (1 at the hip).
 func fov_scale() -> float:
-	return lerpf(1.0, float(profile.get("zoom", 1.0)), _aim)
+	return lerpf(1.0, float(profile.get("zoom", 1.0)), aim_eased())
 
 
 ## 0 while holstered, 1 once drawn.
@@ -334,10 +345,11 @@ func offset() -> Transform3D:
 	pos += Vector3(sin(_clock * 4.5) * 0.008, bob * bob * 0.010, 0.0) * _walk * steady
 	pos += Vector3(sin(_clock * 1.3) * 0.002, sin(_clock * 1.9) * 0.0025, 0.0) * steady
 	rot += Vector3(sin(_clock * 1.9) * 0.4, sin(_clock * 1.3) * 0.3, 0.0) * steady
-	var d := _sample(DRAW_KEYS, _draw)
-	pos += d[0]
-	rot += d[1]
-	if _reload >= 0.0:
+	if not body_keys:
+		var d := _sample(DRAW_KEYS, _draw)
+		pos += d[0]
+		rot += d[1]
+	if _reload >= 0.0 and not body_keys:
 		var k := _sample(_reload_keys, _reload)
 		pos += k[0]
 		rot += k[1]
@@ -365,7 +377,7 @@ func slide_back() -> float:
 func hold() -> Vector3:
 	if profile.is_empty():
 		return Vector3.ZERO
-	return (profile["hold"] as Vector3).lerp(profile["aim"] as Vector3, _aim) * scale_factor
+	return (profile["hold"] as Vector3).lerp(profile["aim"] as Vector3, aim_eased()) * scale_factor
 
 
 ## Position and rotation of keys at [param t], eased (smoothstep between neighbours, so the

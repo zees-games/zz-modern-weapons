@@ -80,16 +80,20 @@ static func _pooled_key(id: StringName, quiet: bool) -> String:
 
 
 static func _pooled_for(muzzle: Node3D, id: StringName, quiet: bool) -> Node3D:
-	return muzzle.get_meta(_pooled_key(id, quiet))
+	return muzzle.get_meta(_pooled_key(id, quiet), null)
 
 
 ## Plays gs-fx's pooled flash on [param muzzle], built once and kept on it. False when gs-fx draws
 ## nothing here (not linked, headless, suppressed), and the procedural flash below is used.
 static func _pooled_flash(muzzle: Node3D, id: StringName, first_person: bool, quiet: bool) -> bool:
 	var key := _pooled_key(id, quiet)
+	# set_meta(key, null) removes the key, so a muzzle gs-fx does not draw on stores false and is not asked again.
 	if not muzzle.has_meta(key):
-		muzzle.set_meta(key, GSWeaponMuzzle.attach(muzzle, ZzWeaponArt.flash_category(id), null, first_person, quiet))
-	var pooled: Variant = muzzle.get_meta(key)
+		var made: Variant = GSWeaponMuzzle.attach(muzzle, ZzWeaponArt.flash_category(id), null, first_person, quiet)
+		muzzle.set_meta(key, made if made != null else false)
+	var pooled: Variant = muzzle.get_meta(key, null)
+	if not pooled is Object:
+		return false
 	return pooled != null and is_instance_valid(pooled) and GSWeaponMuzzle.fire(pooled)
 
 
@@ -200,7 +204,8 @@ static func tracer(world: Node, from: Vector3, to: Vector3) -> Node3D:
 	mi.top_level = true
 	var dir := to - from
 	var up := Vector3.UP if absf(dir.normalized().dot(Vector3.UP)) < 0.99 else Vector3.RIGHT
-	mi.global_transform = Transform3D(Basis.looking_at(dir, up).scaled(Vector3(1, 1, dir.length())), (from + to) * 0.5)
+	# Stretch along the beam's own z (Basis.scaled would stretch along world z and skew the streak off the shot line).
+	mi.global_transform = Transform3D(Basis.looking_at(dir, up) * Basis.from_scale(Vector3(1, 1, dir.length())), (from + to) * 0.5)
 	_expire(mi, TRACER_SECONDS)
 	return mi
 

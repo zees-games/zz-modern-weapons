@@ -100,10 +100,15 @@ func _stage(item: String, _clip: String) -> GSResult:
 	_world.bind_carry(_figure.carry)
 	_world.apply_net(_net, _id)
 	_view.show_weapon(_id, false)
-	# Let the arms settle into the hold before frame 0, as they have in the game by the time anyone looks.
-	for _i in 40:
+	# Let the arms and the body settle into the hold before frame 0, as they have in the game by the time anyone looks. The figure
+	# is reused across clips, so its carry must also run out the last clip's fire hold and come back to the low ready, or the
+	# clip ends in a different pose than it started in.
+	for _i in 120:
 		_view.step(1.0 / 60.0)
 		_world.step(1.0 / 60.0)
+		_figure.aim(0.0)
+		_figure.set_support_grip(_world.support_grip())
+		_figure.animate(0.0, 1.0 / 60.0)
 	_done.clear()
 	_primed = false
 	return GSResult.success(0)
