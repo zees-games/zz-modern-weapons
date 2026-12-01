@@ -167,6 +167,7 @@ func _drive(_item: String, clip: String, t: float, frame: int) -> void:
 				_world.apply_net(_net, _id)
 	_view.step(dt)
 	_world.step(dt)
+	_figure.aim(0.0)
 	_figure.set_support_grip(_world.support_grip())
 	_figure.animate(0.0, dt)
 

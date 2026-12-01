@@ -6,7 +6,7 @@ extends RefCounted
 ## adds a node to [param world] that frees itself, and returns it so a test can look at it.
 
 const FLASH_SECONDS := 0.05
-const TRACER_SECONDS := 0.07
+const TRACER_SECONDS := 0.12
 const SMOKE_SECONDS := 0.25
 const SHELL_SECONDS := 0.5
 const MAG_SECONDS := 0.8
