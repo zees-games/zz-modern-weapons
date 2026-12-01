@@ -6,7 +6,7 @@ extends RefCounted
 ## closed-form critically damped spring, because explicit Euler adds energy and a 10 fps frame breaks a semi-implicit one.
 
 const DRAW_KEYS: Array = [
-	[0.0, Vector3(0.0, -0.32, 0.12), Vector3(-40.0, 12.0, 0.0)],
+	[0.0, Vector3(0.05, -0.70, 0.04), Vector3(-25.0, 12.0, 0.0)],
 	[0.6, Vector3(0.0, -0.06, 0.03), Vector3(-8.0, 3.0, 0.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
