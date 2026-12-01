@@ -314,6 +314,10 @@ func _net_and_world() -> void:
 	_check("a watcher's tracer is a top-level child of its world model (it shares the model's layers)", streak != null and streak.top_level)
 	var beam := streak.global_basis.z if streak != null else Vector3.ZERO
 	_check("the tracer is stretched along the shot, not along world z", beam.length() > 1.0 and absf(beam.normalized().dot(wm.muzzle().global_basis.z)) > 0.99)
+	_check("the tracer is a short streak that flies, not a beam drawn the whole way", beam.length() <= ZzShotFx.TRACER_LENGTH + 0.01)
+	wm.scale = Vector3.ONE * 1.5
+	wm.step(0.02)
+	_check("a host's world-model scale survives the pose step (the third-person size)", wm.scale.is_equal_approx(Vector3.ONE * 1.5))
 	var held := ZzWorldModel.new()
 	add_child(held)
 	held.apply_net(net, ZzWeaponIds.M4)
@@ -394,6 +398,10 @@ func _world_carry() -> void:
 	for _i in 12:
 		wm.step(1.0 / 60.0)
 	_check("the old magazine drops once the off hand reaches the magwell", wm.get_node_or_null("DroppedMag") != null)
+	var dropped := wm.get_node_or_null("DroppedMag") as MeshInstance3D
+	var loose := ZzWeaponArt.loose_magazine(wm.weapon_id)
+	_check("and it is the model's own magazine, cut out and centred, not a box", dropped != null and loose != null
+			and dropped.mesh == loose and loose.get_aabb().get_center().length() < 0.01 and loose.get_aabb().size.y > 0.05)
 	for _i in 22:
 		wm.step(1.0 / 60.0)
 	var mag := wm.get_node_or_null("ReloadMag") as Node3D

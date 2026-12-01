@@ -8,7 +8,10 @@ extends RefCounted
 ## model's visibility and layers (the owner's view-model tracer is not drawn to watchers, and back).
 
 const FLASH_SECONDS := 0.05
-const TRACER_SECONDS := 0.12
+## The tracer streak's length (m) and flight speed (m/s); a close hit still shows for TRACER_MIN_SECONDS.
+const TRACER_LENGTH := 1.5
+const TRACER_SPEED := 400.0
+const TRACER_MIN_SECONDS := 0.03
 const SMOKE_SECONDS := 0.25
 const SHELL_SECONDS := 0.5
 ## A spent case's throw, metres a second: out of the port's side, and up.
@@ -166,10 +169,10 @@ static func _brass() -> StandardMaterial3D:
 ## [param throw] is its starting velocity (m/s): a watcher's magazine thrown clear of the body falls beside the legs instead of
 ## sliding down the thigh, where it read as a dark rod from the gun to the knee (judged zz_m4).
 static func magazine(world: Node, from: Vector3, size: Vector3 = Vector3(0.026, 0.11, 0.04), throw: Vector3 = Vector3.ZERO,
-		floor_y: float = -INF) -> Node3D:
+		floor_y: float = -INF, look: Mesh = null) -> Node3D:
 	if world == null or not world.is_inside_tree():
 		return null
-	var mi := _mag_mesh(size)
+	var mi := _mag_mesh(size, look)
 	mi.name = "DroppedMag"
 	world.add_child(mi)
 	mi.top_level = true
@@ -204,16 +207,21 @@ static func magazine_local(holder: Node3D, from: Vector3, size: Vector3 = Vector
 	return mi
 
 
-## A magazine box of [param size] for a first-person reload to carry (not parented).
-static func magazine_prop(size: Vector3) -> MeshInstance3D:
-	var mi := _mag_mesh(size)
+## A magazine of [param size] for a reload to carry (not parented): [param look] when given, else a box.
+static func magazine_prop(size: Vector3, look: Mesh = null) -> MeshInstance3D:
+	var mi := _mag_mesh(size, look)
 	mi.name = "ReloadMag"
 	return mi
 
 
-## A fresh magazine for the insert: a box to place at the well and slide up into it.
-static func _mag_mesh(size: Vector3) -> MeshInstance3D:
+## A magazine to drop, carry or insert: the weapon's own cut-out magazine [param look] ([method ZzWeaponArt.loose_magazine]),
+## or a grey box of [param size] for a model with none (a box on the floor was judged primitive, zz_m4).
+static func _mag_mesh(size: Vector3, look: Mesh = null) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if look != null:
+		mi.mesh = look
+		return mi
 	var box := BoxMesh.new()
 	box.size = size
 	mi.mesh = box
@@ -222,16 +230,16 @@ static func _mag_mesh(size: Vector3) -> MeshInstance3D:
 	m.roughness = 0.55
 	m.metallic = 0.4
 	mi.material_override = m
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mi
 
 
 ## The magazine of the reload's insert, parented to [param holder] and sliding into [param well] (the weapon's magazine point): it starts [param rise] metres
 ## below and slides up into the well over [constant MAG_INSERT_SECONDS], then is gone (the model's own magazine is there).
-static func magazine_insert(holder: Node3D, well: Vector3, rise: float = 0.24, size: Vector3 = Vector3(0.026, 0.11, 0.04)) -> Node3D:
+static func magazine_insert(holder: Node3D, well: Vector3, rise: float = 0.24, size: Vector3 = Vector3(0.026, 0.11, 0.04),
+		look: Mesh = null) -> Node3D:
 	if holder == null or not holder.is_inside_tree():
 		return null
-	var mi := _mag_mesh(size)
+	var mi := _mag_mesh(size, look)
 	mi.name = "InsertMag"
 	holder.add_child(mi)
 	mi.position = well + Vector3(0.0, -rise, 0.0)
@@ -241,10 +249,11 @@ static func magazine_insert(holder: Node3D, well: Vector3, rise: float = 0.24, s
 	return mi
 
 
-## A streak from [param from] to [param to] in world space. A tracer is a stretched, unshaded
-## box; a sphere-sweep would be dearer for something visible for four frames.
+## A streak flying from [param from] to [param to] in world space: a short unshaded box of [constant TRACER_LENGTH] that travels
+## at [constant TRACER_SPEED] and is gone on arrival. Drawn whole from muzzle to target it hung as a still beam (judged zz_m4).
 static func tracer(world: Node, from: Vector3, to: Vector3) -> Node3D:
-	if world == null or not world.is_inside_tree() or from.distance_to(to) < 0.05:
+	var dist := from.distance_to(to)
+	if world == null or not world.is_inside_tree() or dist < 0.05:
 		return null
 	var mi := MeshInstance3D.new()
 	mi.name = "Tracer"
@@ -255,11 +264,18 @@ static func tracer(world: Node, from: Vector3, to: Vector3) -> Node3D:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world.add_child(mi)
 	mi.top_level = true
-	var dir := to - from
-	var up := Vector3.UP if absf(dir.normalized().dot(Vector3.UP)) < 0.99 else Vector3.RIGHT
+	var dir := (to - from) / dist
+	var up := Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.99 else Vector3.RIGHT
+	var look := Basis.looking_at(dir, up)
+	var seconds := maxf(dist / TRACER_SPEED, TRACER_MIN_SECONDS)
 	# Stretch along the beam's own z (Basis.scaled would stretch along world z and skew the streak off the shot line).
-	mi.global_transform = Transform3D(Basis.looking_at(dir, up) * Basis.from_scale(Vector3(1, 1, dir.length())), (from + to) * 0.5)
-	_expire(mi, TRACER_SECONDS)
+	var fly := func(t: float) -> void:
+		var head := dist * t
+		var tail := maxf(head - TRACER_LENGTH, 0.0)
+		mi.global_transform = Transform3D(look * Basis.from_scale(Vector3(1, 1, maxf(head - tail, 0.01))), from + dir * (head + tail) * 0.5)
+	fly.call(minf(TRACER_LENGTH / dist, 1.0))
+	mi.create_tween().tween_method(fly, minf(TRACER_LENGTH / dist, 1.0), 1.0, seconds)
+	_expire(mi, seconds)
 	return mi
 
 

@@ -218,7 +218,10 @@ func _process(delta: float) -> void:
 
 func step(delta: float) -> void:
 	pose.advance(delta, 0.0)
-	transform = Transform3D(Basis.IDENTITY, Vector3.ZERO) * pose.offset()
+	# Keep the host's scale (ZzWeaponArt.third_person_scale): replacing the whole transform reset every
+	# world model to 1.0, so no third-person size ever reached the screen (judged toy-sized, zz_m4).
+	var off := pose.offset()
+	transform = Transform3D(off.basis * Basis.from_scale(scale), off.origin)
 	if _model != null:
 		_stow()
 	if not _carried_reload(delta):
@@ -328,7 +331,7 @@ func _hold_mag(at: Vector3) -> void:
 			_held_mag.visible = false
 		return
 	if _held_mag == null or not is_instance_valid(_held_mag):
-		_held_mag = ZzShotFx.magazine_prop(_mag_size())
+		_held_mag = ZzShotFx.magazine_prop(_mag_size(), ZzWeaponArt.loose_magazine(weapon_id))
 		add_child(_held_mag)
 	_held_mag.visible = true
 	_held_mag.global_position = at
@@ -367,10 +370,17 @@ func _magazine_cue(drop: bool) -> void:
 	if _model == null or not is_inside_tree() or not _box_magazine():
 		return
 	var well: Vector3 = ZzWeaponArt.socket_points(weapon_id).get("magazine", Vector3.ZERO)
-	var size := _mag_size()
+	var look := ZzWeaponArt.loose_magazine(weapon_id)
+	var size := look.get_aabb().size if look != null else _mag_size()
 	if drop:
+		# The dropped magazine is top-level, so it takes the world model's size itself.
+		var grow := global_basis.get_scale().x
 		var out := -global_basis.z.slide(Vector3.UP).normalized() + global_basis.x.slide(Vector3.UP).normalized()
-		ZzShotFx.magazine(self, to_global(well), size, out.normalized() * MAG_THROW_SPEED if out.is_finite() else Vector3.ZERO,
-				_carrier().global_position.y if _carrier() != null else -INF)
+		var mag := ZzShotFx.magazine(self, to_global(well), size * grow,
+				out.normalized() * MAG_THROW_SPEED if out.is_finite() else Vector3.ZERO,
+				_carrier().global_position.y if _carrier() != null else -INF, look)
+		# The box is already built at size * grow; only the model-space cut-out needs the scale (else the box grew twice).
+		if mag != null and look != null:
+			mag.scale = Vector3.ONE * grow
 	else:
-		ZzShotFx.magazine_insert(self, well, 0.24, size)
+		ZzShotFx.magazine_insert(self, well, 0.24, size, look)

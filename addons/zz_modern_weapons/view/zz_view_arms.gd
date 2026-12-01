@@ -30,6 +30,9 @@ const GLOVE := Color(0.62, 0.52, 0.36)
 ## The support palm under the handguard's underside ([method support_point]), and its offset to the left of the bore.
 const SUPPORT_BELOW := 0.022
 const SUPPORT_SIDE := -0.02
+## Where the swapped magazine goes, from the well (the anchor's space): the shared reach (0.3 down) took the hand and both
+## magazines off the bottom of the screen, so the reload never showed one (judged zz_m4 r11-r15).
+const RELOAD_AWAY := Vector3(-0.08, -0.14, 0.05)
 
 var rig := GSPlayerViewArms.new()
 var _grip: GSViewGrip = null
@@ -111,6 +114,7 @@ func reload(id: StringName, progress: float, mag_part: MeshInstance3D = null) ->
 				_grip.anchor.add_child(prop)
 				prop.position = (mag["well"] as Vector3) - Vector3(0.0, size.y * 0.5, 0.0)
 			_reload = GSViewReload.for_magazine(mag["well"], size.y, prop)
+			_reload.away = RELOAD_AWAY
 			_real_mag = prop == mag_part
 	if _reload != null:
 		_reload.apply(_grip, progress)
