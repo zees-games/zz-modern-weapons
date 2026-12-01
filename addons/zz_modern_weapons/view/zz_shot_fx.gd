@@ -11,11 +11,19 @@ const FLASH_SECONDS := 0.05
 const TRACER_SECONDS := 0.12
 const SMOKE_SECONDS := 0.25
 const SHELL_SECONDS := 0.5
+## A spent case's throw, metres a second: out of the port's side, and up.
+const SHELL_SIDE := 1.4
+const SHELL_UP := 0.7
+## A case thrown from the first-person gun, against life size: the port is a hand's length from the eye.
+const SHELL_VIEW_SIZE := 0.7
 const MAG_SECONDS := 0.8
 const MAG_INSERT_SECONDS := 0.3
 const IMPACT_SECONDS := 0.25
 const TRACER_COLOR := Color(1.0, 0.85, 0.45)
 const POOLED_META := "zz_pooled_flash_"
+
+static var _case_mesh: CylinderMesh = null
+static var _case_material: StandardMaterial3D = null
 
 
 ## Flash, smoke and light at [param muzzle] (a Node3D at the barrel tip on the weapon, so it follows the
@@ -98,25 +106,49 @@ static func _pooled_flash(muzzle: Node3D, id: StringName, first_person: bool, qu
 
 
 ## A spent case thrown from [param from] along [param right] and up, falling under gravity.
-static func shell(world: Node, from: Vector3, right: Vector3) -> Node3D:
+static func shell(world: Node, from: Vector3, right: Vector3, size: float = 1.0) -> Node3D:
 	if world == null or not world.is_inside_tree():
 		return null
 	var mi := MeshInstance3D.new()
 	mi.name = "Shell"
-	var box := BoxMesh.new()
-	box.size = Vector3(0.012, 0.012, 0.034)
-	mi.mesh = box
-	mi.material_override = _glow(Color(0.85, 0.65, 0.25))
+	mi.mesh = _shell_mesh()
+	mi.material_override = _brass()
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world.add_child(mi)
 	mi.top_level = true
 	mi.global_position = from
-	var v := right.normalized() * 1.6 + Vector3.UP * 1.8
+	# The cylinder's axis is its Y: laid along the barrel, as a case leaves the port.
+	mi.rotation = Vector3(PI * 0.5, 0.0, 0.0)
+	mi.scale = Vector3.ONE * size
+	# Out to the side and only a little up: thrown at 1.8 m/s up it rose above the horizon in first person (judged zz_m4).
+	var v := right.normalized() * SHELL_SIDE + Vector3.UP * SHELL_UP
 	var tw := mi.create_tween()
 	tw.tween_method(func(t: float) -> void: mi.global_position = from + v * t + Vector3.DOWN * 4.9 * t * t, 0.0, SHELL_SECONDS, SHELL_SECONDS)
-	tw.parallel().tween_property(mi, "rotation", Vector3(9.0, 4.0, 0.0), SHELL_SECONDS)
+	tw.parallel().tween_property(mi, "rotation", Vector3(PI * 0.5 + 9.0, 4.0, 0.0), SHELL_SECONDS)
 	_expire(mi, SHELL_SECONDS)
 	return mi
+
+
+## A rifle case: a 9.5 mm by 45 mm brass cylinder, shared by every shell (one mesh, one material for the process).
+static func _shell_mesh() -> CylinderMesh:
+	if _case_mesh == null:
+		_case_mesh = CylinderMesh.new()
+		_case_mesh.top_radius = 0.0048
+		_case_mesh.bottom_radius = 0.0048
+		_case_mesh.height = 0.045
+		_case_mesh.radial_segments = 8
+		_case_mesh.rings = 1
+	return _case_mesh
+
+
+## Lit, metallic brass: an unshaded colour read as a flat orange card (judged zz_m4).
+static func _brass() -> StandardMaterial3D:
+	if _case_material == null:
+		_case_material = StandardMaterial3D.new()
+		_case_material.albedo_color = Color(0.78, 0.6, 0.3)
+		_case_material.metallic = 0.9
+		_case_material.roughness = 0.3
+	return _case_material
 
 
 ## A spent magazine let go at [param from]: it falls under gravity, tumbling, and is gone after [constant MAG_SECONDS].

@@ -268,8 +268,9 @@ func _apply() -> void:
 	_animated.visible = not scoped
 	_arms.visible = show_arms and not scoped
 	var support_z := float(pose.profile["support"])
-	var palm: Vector3 = ZzWeaponArt.socket_points(weapon_id).get("grip", Vector3(0.0, -0.05, 0.03))
-	_arms.hold(_animated, weapon_id, palm, Vector3(-0.02, -0.03, support_z) if support_z != 0.0 else Vector3.INF)
+	var sockets := ZzWeaponArt.socket_points(weapon_id)
+	var palm: Vector3 = sockets.get("grip", Vector3(0.0, -0.05, 0.03))
+	_arms.hold(_animated, weapon_id, palm, ZzViewArms.support_point(sockets, support_z))
 	_arms.reload(weapon_id, pose.reload_progress(), _mag_part)
 
 
@@ -322,7 +323,7 @@ func play_shot(strength: float = 1.0, yaw_dir: float = NAN) -> void:
 		return
 	ZzShotFx.flash(_muzzle, (0.35 if is_quiet() else 1.0) + 0.3 * pose.kick_amount(), weapon_id, true, _quiet)
 	if is_inside_tree() and ZzWeaponArt.ejects(weapon_id):
-		ZzShotFx.shell(self, _holder.to_global(ZzWeaponArt.ejection_point(weapon_id)), _holder.global_basis.x)
+		ZzShotFx.shell(self, _holder.to_global(ZzWeaponArt.ejection_point(weapon_id)), _holder.global_basis.x, ZzShotFx.SHELL_VIEW_SIZE)
 	flashed.emit(weapon_id)
 	_sound(ZzWeaponSound.FIRE)
 	if not show_tracers or not is_inside_tree():

@@ -25,6 +25,11 @@ const HAND_MIN_DEPTH := 0.1
 
 ## The sleeve: dark, so a first-person arm is not a bright tube across the view (the stock look's top is a random bright colour).
 const SLEEVE := Color("2b2f2a")
+## Coyote-tan gloves: the kit's dark olive glove vanished into the black rifle, so no hand read on the gun (judged zz_m4).
+const GLOVE := Color(0.62, 0.52, 0.36)
+## The support palm under the handguard's underside ([method support_point]), and its offset to the left of the bore.
+const SUPPORT_BELOW := 0.022
+const SUPPORT_SIDE := -0.02
 
 var rig := GSPlayerViewArms.new()
 var _grip: GSViewGrip = null
@@ -41,6 +46,9 @@ func _init() -> void:
 	rig.hide_until_fitted = true
 	var look := GSHumanoidLook.stock(0)
 	look.top = SLEEVE
+	# Sleeves to the glove, cloth not bare skin: the short sleeve left a flat orange forearm across the view (judged zz_m4).
+	rig.long_sleeves = true
+	rig.glove_colour = GLOVE
 	rig.build(look, 1.8)
 	# Fatal Contact's tuned values for a two-hand gun held near the eye: the support elbow down under the fore-end and the
 	# support forearm slimmed, or its sleeve fills a corner of the view and hides the handguard.
@@ -48,6 +56,16 @@ func _init() -> void:
 	rig.support_forearm_girth = SUPPORT_FOREARM_GIRTH
 	rig.hand_min_depth = HAND_MIN_DEPTH
 	rig.forearm_scale = FOREARM_SCALE
+
+
+## Where the support hand holds a gun with [param sockets] ([method ZzWeaponArt.socket_points]): under the handguard's measured
+## underside ("underbarrel"), at the style's reach [param support_z]; INF (one hand) when the style has no support reach.
+static func support_point(sockets: Dictionary, support_z: float) -> Vector3:
+	if support_z == 0.0:
+		return Vector3.INF
+	var under: Variant = sockets.get("underbarrel")
+	var y := (under as Vector3).y - SUPPORT_BELOW if under is Vector3 else -0.03
+	return Vector3(SUPPORT_SIDE, y, support_z)
 
 
 ## The hand pose kind for [param id].
