@@ -48,6 +48,9 @@ func _build() -> void:
 	first_person.near = 0.01
 	_view = ZzViewModel.new()
 	_view.auto_process = false
+	# The first-person tracer starts at the eye; in the outside views that reads as a shot from the head. The world model's
+	# own tracer (from its muzzle) is the one a watcher sees.
+	_view.show_tracers = false
 	first_person.add_child(_view)
 	_view.set_process(false)
 	_tune_arms()
@@ -99,8 +102,10 @@ func _stage(item: String, _clip: String) -> GSResult:
 	_net = ZzFakeNet.new()
 	_world.apply_net(_net, _id)
 	_view.show_weapon(_id, false)
-	_view.step(0.0)
-	_world.step(0.0)
+	# Let the arms settle into the hold before frame 0, as they have in the game by the time anyone looks.
+	for _i in 40:
+		_view.step(1.0 / 60.0)
+		_world.step(1.0 / 60.0)
 	_done.clear()
 	_primed = false
 	return GSResult.success(0)
