@@ -100,7 +100,7 @@ func apply_net(source: Object, id: StringName) -> void:
 func play_use() -> void:
 	pose.fire(1.0)
 	if pose.motion == &"gun" and is_inside_tree():
-		ZzShotFx.flash(_muzzle, 0.4 if _quiet or ZzWeaponArt.is_suppressed(weapon_id) else 1.2, weapon_id, false, _quiet)
+		ZzShotFx.flash(_muzzle, 0.25 if _quiet or ZzWeaponArt.is_suppressed(weapon_id) else 0.6, weapon_id, false, _quiet)
 		var world: Node = get_tree().current_scene if get_tree().current_scene != null else get_tree().root
 		var from := _muzzle.global_position
 		var axis := -_muzzle.global_basis.z
@@ -155,4 +155,4 @@ func _magazine_cue(drop: bool) -> void:
 	if drop:
 		ZzShotFx.magazine(get_tree().current_scene if get_tree().current_scene != null else get_tree().root, to_global(well), size)
 	else:
-		ZzShotFx.magazine_insert(self, well, 0.14, size)
+		ZzShotFx.magazine_insert(self, well, 0.24, size)

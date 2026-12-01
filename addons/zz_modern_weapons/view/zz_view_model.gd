@@ -270,7 +270,7 @@ func _magazine_cue(kind: StringName) -> void:
 	if kind == ZzWeaponSound.RELOAD:
 		ZzShotFx.magazine(get_tree().current_scene if get_tree().current_scene != null else get_tree().root, _holder.to_global(well), size)
 	elif kind == ZzWeaponSound.RELOAD_IN:
-		ZzShotFx.magazine_insert(_holder, well, 0.14, size)
+		ZzShotFx.magazine_insert(_holder, well, 0.24, size)
 
 
 func _apply() -> void:

@@ -8,9 +8,9 @@ extends RefCounted
 const FLASH_SECONDS := 0.05
 const TRACER_SECONDS := 0.07
 const SMOKE_SECONDS := 0.25
-const SHELL_SECONDS := 0.35
-const MAG_SECONDS := 0.6
-const MAG_INSERT_SECONDS := 0.16
+const SHELL_SECONDS := 0.5
+const MAG_SECONDS := 0.8
+const MAG_INSERT_SECONDS := 0.3
 const IMPACT_SECONDS := 0.25
 const TRACER_COLOR := Color(1.0, 0.85, 0.45)
 const POOLED_META := "zz_pooled_flash_"
@@ -98,7 +98,7 @@ static func shell(world: Node, from: Vector3, right: Vector3) -> Node3D:
 	var mi := MeshInstance3D.new()
 	mi.name = "Shell"
 	var box := BoxMesh.new()
-	box.size = Vector3(0.008, 0.008, 0.022)
+	box.size = Vector3(0.012, 0.012, 0.034)
 	mi.mesh = box
 	mi.material_override = _glow(Color(0.85, 0.65, 0.25))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -107,6 +107,7 @@ static func shell(world: Node, from: Vector3, right: Vector3) -> Node3D:
 	var v := right.normalized() * 1.6 + Vector3.UP * 1.8
 	var tw := mi.create_tween()
 	tw.tween_method(func(t: float) -> void: mi.global_position = from + v * t + Vector3.DOWN * 4.9 * t * t, 0.0, SHELL_SECONDS, SHELL_SECONDS)
+	tw.parallel().tween_property(mi, "rotation", Vector3(9.0, 4.0, 0.0), SHELL_SECONDS)
 	_expire(mi, SHELL_SECONDS)
 	return mi
 
@@ -133,7 +134,7 @@ static func _mag_mesh(size: Vector3) -> MeshInstance3D:
 	box.size = size
 	mi.mesh = box
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.13, 0.14, 0.15)
+	m.albedo_color = Color(0.24, 0.25, 0.27)
 	m.roughness = 0.55
 	m.metallic = 0.4
 	mi.material_override = m
@@ -143,7 +144,7 @@ static func _mag_mesh(size: Vector3) -> MeshInstance3D:
 
 ## The magazine of the reload's insert, parented to [param holder] and sliding into [param well] (the weapon's magazine point): it starts [param rise] metres
 ## below and slides up into the well over [constant MAG_INSERT_SECONDS], then is gone (the model's own magazine is there).
-static func magazine_insert(holder: Node3D, well: Vector3, rise: float = 0.14, size: Vector3 = Vector3(0.026, 0.11, 0.04)) -> Node3D:
+static func magazine_insert(holder: Node3D, well: Vector3, rise: float = 0.24, size: Vector3 = Vector3(0.026, 0.11, 0.04)) -> Node3D:
 	if holder == null or not holder.is_inside_tree():
 		return null
 	var mi := _mag_mesh(size)
