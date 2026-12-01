@@ -210,7 +210,7 @@ const TABLE := {
 ## support (off hand along the barrel), kick (deg per shot), back (m), zoom (fov scale at full aim), reload (seconds floor).
 ## A real model changes TABLE's row and at most one entry here.
 const STYLES := {
-	"rifle": {"hold": Vector3(0.13, -0.20, -0.46), "aim": Vector3(0.0, -0.095, -0.30), "support": -0.24, "kick": 3.4, "back": 0.055, "zoom": 0.8, "rot": Vector3(0, 7, -6), "scale": 0.8},
+	"rifle": {"hold": Vector3(0.13, -0.20, -0.46), "aim": Vector3(0.0, -0.095, -0.30), "support": -0.24, "kick": 5.0, "back": 0.075, "zoom": 0.8, "rot": Vector3(0, 7, -6), "scale": 0.8},
 	"smg": {"hold": Vector3(0.095, -0.145, -0.34), "aim": Vector3(0.0, -0.12, -0.28), "support": -0.20, "kick": 1.6, "back": 0.025, "zoom": 0.85, "rot": Vector3(0, 7, -6), "scale": 0.85},
 	"sniper": {"hold": Vector3(0.11, -0.16, -0.42), "aim": Vector3(0.0, -0.14, -0.34), "support": -0.40, "kick": 5.0, "back": 0.08, "zoom": 0.3, "scoped": true, "rot": Vector3(0, 6, -5), "scale": 0.7},
 	"pistol": {"hold": Vector3(0.14, -0.13, -0.32), "aim": Vector3(0.0, -0.10, -0.26), "support": 0.0, "kick": 3.5, "back": 0.03, "zoom": 0.9, "rot": Vector3(0, 6, -6), "scale": 1.0},
@@ -219,7 +219,7 @@ const STYLES := {
 }
 
 ## Metres from the camera to the sight when aimed, and from a window's top to its middle.
-const SIGHT_RELIEF := 0.32
+const SIGHT_RELIEF := 0.22
 const SIGHT_DROP := 0.06
 
 const TINTS: Array[Color] = [

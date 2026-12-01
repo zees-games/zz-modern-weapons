@@ -3,7 +3,7 @@ extends "zz_selftest_audit.gd"
 ## The headless suite. Counts sections entered against finished and a total of checks, because a script error
 ## aborts a section after it announced itself. It cannot see how the weapons look: tools/screenshot.sh does.
 
-const CHECKS := 880
+const CHECKS := 882
 
 
 func _ready() -> void:
@@ -679,6 +679,13 @@ func _net_and_world() -> void:
 	low.aim = 1.0
 	held.step(0.02)
 	_check("and shows it once raised", held.muzzle().get_node_or_null("MuzzleFlash") != null)
+	low.switching = true
+	low.swap = 1.0
+	held.step(0.02)
+	_check("a carried gun is put away once the body has lowered it for a switch", not held._model.visible)
+	low.switching = false
+	held.step(0.02)
+	_check("and is in the hand again as the raise starts", held._model.visible)
 	held.free()
 	net.net_reloading = true
 	wm.apply_net(net, ZzWeaponIds.M4)

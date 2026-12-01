@@ -32,8 +32,10 @@ var _shot_wait: float = -1.0
 
 ## How far the carry must have raised the gun before a shot's flash and tracer show, and the longest they wait for it:
 ## from the low ready the muzzle points at the floor, and a tracer from there would leave the barrel sideways.
-const SHOT_RAISED_AT := 0.9
-const SHOT_WAIT_SECONDS := 0.25
+const SHOT_RAISED_AT := 0.5
+const SHOT_WAIT_SECONDS := 0.08
+## How far a bound carry's weapon-change stance must have gone before the gun leaves the hand (it is put away), and back.
+const STOWED_AT := 0.95
 
 
 func _init() -> void:
@@ -175,6 +177,9 @@ func step(delta: float) -> void:
 	pose.advance(delta, 0.0)
 	_watch_magazine()
 	transform = Transform3D(Basis.IDENTITY, Vector3.ZERO) * pose.offset()
+	if _model != null:
+		# A carried gun is put away at the end of the body's lowering and taken out at the start of the raise.
+		_model.visible = carry == null or not (carry.switching and carry.swap >= STOWED_AT)
 	if _shot_wait >= 0.0:
 		_shot_wait -= delta
 		if _shot_wait < 0.0 or carry == null or carry.aim >= SHOT_RAISED_AT:
