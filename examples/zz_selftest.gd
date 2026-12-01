@@ -3,7 +3,7 @@ extends "zz_selftest_presentation.gd"
 ## The headless suite. Counts sections entered against finished and a total of checks, because a script error
 ## aborts a section after it announced itself. It cannot see how the weapons look: tools/screenshot.sh does.
 
-const CHECKS := 893
+const CHECKS := 894
 
 
 func _ready() -> void:

@@ -46,14 +46,18 @@ const SHOT_RAISE_RATE := 8.0
 ## How far a bound carry's weapon-change stance must have gone before a gun with no sling leaves the hand, and back.
 const STOWED_AT := 0.95
 ## A carried long gun is slung on the back for a weapon change instead of vanishing from the hand: from [constant SLING_FROM]
-## of the body's lowering it swings out round the gun side ([constant SLING_SWING] of the height at the middle) to the back,
+## of the body's lowering it turns muzzle-up beside the body ([constant SLING_TURNED_AT]) and goes over the gun-side shoulder
+## (a curve [constant SLING_SWING] of the height out past the hand) to the back,
 ## [constant SLING_UP] of the height up and [constant SLING_OUT] behind, muzzle up and leaning [constant SLING_TILT_DEG]
-## toward the off shoulder; the raise brings it back the same way. A pistol is holstered, which is not drawn: it is hidden.
-const SLING_FROM := 0.55
+## toward the off shoulder (clear of a backpack); the raise brings it back the same way. The blend spans nearly the whole
+## lowering, so the gun never hangs muzzle-down from the lowered hand and never jumps on or off the back in a few frames. A pistol is holstered, which is not drawn: it is hidden.
+const SLING_FROM := 0.05
 const SLING_UP := 0.5
-const SLING_OUT := 0.09
+const SLING_OUT := 0.22
 const SLING_TILT_DEG := 30.0
-const SLING_SWING := 0.25
+const SLING_SWING := 0.15
+## How far through the slinging the gun has turned muzzle-up (it does so beside the body, in sight).
+const SLING_TURNED_AT := 0.55
 const UNSLUNG := [&"pistol"]
 ## Where in a carried reload (shares of [constant GSHumanoidCarryPose.RELOAD_PATH], the body's hand path) the old magazine
 ## drops from the magwell, the hand takes the new one at the belt, and seats it in the magwell.
@@ -222,7 +226,9 @@ func step(delta: float) -> void:
 ## A switch seen from outside: a long gun goes onto the back and comes off it again ([constant SLING_FROM]); a gun with
 ## no sling, or one whose figure is not found, is put away at the end of the body's lowering and taken out as the raise starts.
 func _stow() -> void:
-	var s := smoothstep(SLING_FROM, 1.0, carry.swap) if carry != null else 0.0
+	# Linear in the body's swap (itself linear in time): eased at the ends, the crossing behind the body was crammed into
+	# four frames and read as a teleport (judged zz_m4).
+	var s := clampf((carry.swap - SLING_FROM) / (1.0 - SLING_FROM), 0.0, 1.0) if carry != null else 0.0
 	var fig := _carrier() if s > 0.0 and carry_class(weapon_id) not in UNSLUNG else null
 	if fig == null:
 		_model.transform = _model_rest
@@ -233,8 +239,16 @@ func _stow() -> void:
 	var turn := Basis(Vector3.BACK, deg_to_rad(SLING_TILT_DEG)) * Basis(Vector3.RIGHT, PI * 0.5)
 	var back := fig.global_transform * Transform3D(turn, Vector3(0.0, SLING_UP * h, SLING_OUT * h))
 	back.basis = back.basis.orthonormalized() * Basis.from_scale(global_basis.get_scale())
-	var xf := (global_transform * _model_rest).interpolate_with(back * _model_rest, s)
-	xf.origin += fig.global_basis.x.normalized() * (SLING_SWING * h * sin(PI * s))
+	var from := global_transform * _model_rest
+	var to := back * _model_rest
+	# Turned muzzle-up beside the body first, then over the gun-side shoulder onto the back: a straight blend flipped it end
+	# over end behind the pack, where every camera lost it and saw a teleport (judged zz_m4).
+	var xf := from.interpolate_with(to, smoothstep(0.0, SLING_TURNED_AT, s))
+	var into := fig.global_transform.affine_inverse()
+	var a := into * from.origin
+	var b := into * to.origin
+	var side := Vector3(maxf(a.x, b.x) + SLING_SWING * h, b.y, 0.5 * (a.z + b.z))
+	xf.origin = fig.global_transform * a.lerp(side, s).lerp(side.lerp(b, s), s)
 	_model.global_transform = xf
 
 

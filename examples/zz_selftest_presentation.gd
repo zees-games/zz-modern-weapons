@@ -123,6 +123,21 @@ func _pose_reload(rifle: ZzModernWeaponPose) -> void:
 	ZzWeaponArt._reload_classes[&"zz_ak"] = &"pistol"
 	_check("a reload class override picks the pistol keys", ZzModernWeaponPose.reload_keys_for(&"zz_ak") == kp)
 	ZzWeaponArt._reload_classes.erase(&"zz_ak")
+	var watched := ZzModernWeaponPose.new()
+	watched.set_weapon(ZzWeaponIds.M4)
+	watched.body_keys = true
+	watched.inspect()
+	var turned := 0.0
+	var rolled_w := 0.0
+	var pulled_in := 0.0
+	for i in 140:
+		watched.advance(1.0 / 60.0)
+		var e := watched.offset().basis.get_euler()
+		turned = maxf(turned, absf(e.y))
+		rolled_w = maxf(rolled_w, absf(e.z))
+		pulled_in = maxf(pulled_in, watched.offset().origin.z)
+	_check("a watched inspect turns the gun broadside without rolling it edge-on or pulling it into the chest",
+		turned > 0.5 and rolled_w < 0.1 and pulled_in < 0.01)
 
 
 func _animation_sets() -> void:
@@ -353,9 +368,13 @@ func _world_carry() -> void:
 		and absf(on_back.y - ZzWorldModel.SLING_UP * fig.height) < 0.05)
 	_check("muzzle up", -wm._model.global_basis.z.normalized().y > 0.8)
 	_check("and the off hand lets go of it", not wm.support_grip().is_finite())
-	fig.carry.swap = 0.75
+	fig.carry.swap = 0.0
 	wm.step(0.02)
-	_check("half way it swings out to the gun side", wm._model.global_position.x > 0.3)
+	var in_hand: Vector3 = wm._model.global_position
+	fig.carry.swap = 0.5
+	wm.step(0.02)
+	var mid_x: float = lerpf(in_hand.x, on_back.x, 0.5)
+	_check("half way it swings out to the gun side", wm._model.global_position.x - mid_x > 0.25 * ZzWorldModel.SLING_SWING * fig.height)
 	fig.carry.switching = false
 	fig.carry.swap = 0.0
 	wm.step(0.02)

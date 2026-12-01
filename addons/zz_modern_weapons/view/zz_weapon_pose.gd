@@ -133,6 +133,17 @@ const INSPECT_KEYS: Array = [
 	[0.84, Vector3(-0.05, 0.06, 0.06), Vector3(15.0, -10.0, -37.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
+## Inspect as a watcher sees it ([member body_keys]): the gun stays out in front of the chest (no pull toward the eye, which
+## sinks it into the torso) and turns broadside one way, then the other, with no roll (rolled upright beside the head, its
+## edge reads as a blade).
+const WORLD_INSPECT_KEYS: Array = [
+	[0.0, Vector3.ZERO, Vector3.ZERO],
+	[0.18, Vector3(0.0, 0.03, -0.04), Vector3(6.0, 35.0, 0.0)],
+	[0.44, Vector3(0.0, 0.03, -0.04), Vector3(8.0, 40.0, 0.0)],
+	[0.62, Vector3(0.0, 0.03, -0.04), Vector3(6.0, -30.0, 0.0)],
+	[0.84, Vector3(0.0, 0.03, -0.04), Vector3(6.0, -34.0, 0.0)],
+	[1.0, Vector3.ZERO, Vector3.ZERO],
+]
 const SPRING_OMEGA := 22.0
 const KICK_LIMIT_DEG := 9.0
 ## The share of a kick's travel back and of its pitch that is left at full aim: a gun shouldered on the sight line
@@ -232,7 +243,7 @@ func inspect(seconds: float = 2.2) -> void:
 	if is_drawing() or is_reloading() or is_acting():
 		return
 	_action = 0.0
-	_action_keys = INSPECT_KEYS
+	_action_keys = WORLD_INSPECT_KEYS if body_keys else INSPECT_KEYS
 	_action_seconds = maxf(seconds, 0.3)
 
 
