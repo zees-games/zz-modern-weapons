@@ -77,7 +77,7 @@ func _seconds(_item: String, clip: String) -> float:
 		"inspect":
 			return 3.0
 		"holster":
-			return 2.0
+			return 3.0
 	return 2.4
 
 
@@ -170,7 +170,7 @@ func _drive(_item: String, clip: String, t: float, frame: int) -> void:
 				_view.holster()
 				_net.net_switching = true
 				_world.apply_net(_net, _id)
-			if _once("draw", 1.0, t):
+			if _once("draw", 1.5, t):
 				_view.pose.draw(0.4)
 				_net.net_switching = false
 				_world.apply_net(_net, _id)

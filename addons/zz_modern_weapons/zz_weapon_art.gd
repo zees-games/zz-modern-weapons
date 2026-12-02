@@ -30,7 +30,7 @@ static func asset_dir() -> String:
 ## (shape b = box, c = cylinder along Z).
 const TABLE := {
 	&"zz_m4": {
-		"model": "zz_m4.glb", "style": "rifle", "length": 0.84, "muzzle": 0.50,
+		"model": "zz_m4.glb", "style": "rifle", "length": 0.84, "muzzle": 0.50, "finish": {"normal_scale": 0.35},
 		"parts": [
 			[Vector3(0.05, 0.09, 0.30), Vector3(0, 0.02, -0.02), "b", 0],
 			[Vector3(0.025, 0.025, 0.36), Vector3(0, 0.03, -0.33), "c", 0],
@@ -276,15 +276,17 @@ static func instantiate(id: StringName) -> Node3D:
 		var packed := load(path) as PackedScene
 		if packed != null:
 			var model := packed.instantiate() as Node3D
-			_filter_anisotropic(model)
+			_filter_anisotropic(model, entry.get("finish", {}) as Dictionary)
 			return model
 		GSLog.warn(CHANNEL, "model %s will not load; drawing the placeholder" % path)
 	return _placeholder(id)
 
 
 ## Samples every textured surface of [param model] anisotropically. A handguard seen edge-on from the shoulder
-## speckled under plain mipmapping (its normal and metal maps alias at that angle; judged zz_m4 inspect).
-static func _filter_anisotropic(model: Node3D) -> void:
+## speckled under plain mipmapping (its normal and metal maps alias at that angle; judged zz_m4 inspect). A row's
+## `finish` softens a fine normal map (`normal_scale`): still read as grey speckle at full depth (zz_m4 r6 inspect D7).
+static func _filter_anisotropic(model: Node3D, finish: Dictionary) -> void:
+	var bumps := float(finish.get("normal_scale", 1.0))
 	for node in model.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		if mi.mesh == null:
@@ -293,6 +295,8 @@ static func _filter_anisotropic(model: Node3D) -> void:
 			var mat := mi.mesh.surface_get_material(s) as BaseMaterial3D
 			if mat != null:
 				mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+				if mat.normal_enabled:
+					mat.normal_scale = bumps
 
 
 ## Travel of the slide part in metres (0 when the weapon has none).
@@ -453,8 +457,9 @@ const THIRD_PERSON_SCALE := {&"zz_pistol": 1.3, &"zz_smg": 1.05}
 ## Third-person size by style where a weapon has no entry, on top of the figure's hand (the stock figure's is 1.7): a
 ## life-size rifle looked a toy in its hands (zz_m4 r11-r15, judged when every value here was a no-op until ZzWorldModel kept
 ## its host's scale), 1.45 is longer than the figure is tall (r16), and 1.15 (a 1.64 m M4 on a 1.8 m figure) dragged its butt
-## at the boots when slung and ran over the cap (r19). 0.9 makes it 1.29 m; sniper and smg keep their old ratio to it, unjudged.
-const THIRD_PERSON_STYLE_SCALE := {"rifle": 0.9, "sniper": 1.05, "smg": 0.94, "pistol": 1.3, "melee": 1.0, "throw": 1.05}
+## at the boots when slung and ran over the cap (r19). 0.9 (1.29 m) read as giant on the stock figure, 70% of its height
+## and twice its torso (r6 inspect D3): 0.7 makes it 1.0 m. Sniper and smg keep their old ratio to it, unjudged.
+const THIRD_PERSON_STYLE_SCALE := {"rifle": 0.7, "sniper": 0.82, "smg": 0.73, "pistol": 1.3, "melee": 1.0, "throw": 1.05}
 
 
 ## The size a host draws [param id] at in a watcher's hand (1.0 when the weapon needs none).

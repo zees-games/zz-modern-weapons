@@ -381,8 +381,16 @@ func _world_carry() -> void:
 	wm.apply_net(net, ZzWeaponIds.M4)
 	wm.bind_carry(fig.carry)
 	fig.carry.switching = true
+	fig.carry.swap = 0.5
+	wm.step(0.02)
+	var in_hand: Vector3 = wm._model.global_position
+	_check("half way through the swap it is still in the hand, which lifts it to the shoulder", wm._model.transform.is_equal_approx(wm._model_rest))
 	fig.carry.swap = 1.0
 	wm.step(0.02)
+	_check("then it starts over the shoulder on its own clock, not in the swap's last frames",
+		wm._sling > 0.0 and wm._sling < 0.1)
+	for _i in 30:
+		wm.step(0.02)
 	var on_back: Vector3 = wm._model.global_position
 	_check("a long gun put away for a switch is slung on the back, not hidden", wm._model.visible and on_back.z > 0.1 \
 		and absf(on_back.y - ZzWorldModel.SLING_UP * fig.height) < 0.05)
@@ -395,20 +403,6 @@ func _world_carry() -> void:
 	var ends := ZzSlingStrap.swivels(wm.weapon_id)
 	_check("on a strap from its front swivel around the body to its rear one", strap != null and strap.visible
 		and (strap.get_child(0) as Node3D).global_position.distance_to(wm._model.global_transform * wm._model_rest.affine_inverse() * ends[0]) < 0.3)
-	fig.carry.swap = 0.0
-	wm.step(0.02)
-	var in_hand: Vector3 = wm._model.global_position
-	var over := fig.global_transform.affine_inverse() * (strap.get_child(2) as Node3D).global_position
-	_check("in the hands its strap goes over the off shoulder, not to the pack behind the gun side", over.x < -0.05 * fig.height)
-	fig.carry.swap = 0.5
-	wm.step(0.02)
-	_check("half way it is still in the hand, which lifts it to the shoulder", wm._model.transform.is_equal_approx(wm._model_rest))
-	fig.carry.swap = 0.8
-	wm.step(0.02)
-	var u := smoothstep(ZzWorldModel.SLING_TURNED_AT, 1.0, (0.8 - ZzWorldModel.SLING_FROM) / (1.0 - ZzWorldModel.SLING_FROM))
-	var mid_x: float = lerpf(in_hand.x, on_back.x, u)
-	_check("then it swings out to the gun side over the shoulder", wm._model.global_position.x - mid_x > 0.25 * ZzWorldModel.SLING_SWING * fig.height)
-	fig.carry.swap = 1.0
 	for _i in 30:
 		wm.step(0.02)
 	_check("slung, the gun hand lets go of the strap and hangs by the side",
@@ -416,11 +410,20 @@ func _world_carry() -> void:
 	fig.carry.switching = false
 	wm.step(0.2)
 	_check("and is back at the strap early in the draw", fig.carry.style.swap_grip.is_equal_approx(ZzWorldModel.SLING_HAND_GRIP))
-	fig.carry.switching = true
-	fig.carry.switching = false
+	wm.step(0.02)
+	_check("the body holds the gun hand at the shoulder while the gun comes off the back", fig.carry.switching and wm._sling < 1.0)
+	while wm._sling > 0.5:
+		wm.step(0.02)
+	var mid_x: float = lerpf(in_hand.x, on_back.x, smoothstep(0.0, 1.0, wm._sling))
+	_check("it swings out to the gun side over the shoulder", wm._model.global_position.x - mid_x > 0.25 * ZzWorldModel.SLING_SWING * fig.height)
+	for _i in 30:
+		wm.step(0.02)
+	_check("and lets the body lower it once it is in the hand", not fig.carry.switching)
 	fig.carry.swap = 0.0
 	wm.step(0.02)
 	_check("and is back in the hand when the raise ends", wm._model.transform.is_equal_approx(wm._model_rest))
+	var over := fig.global_transform.affine_inverse() * (strap.get_child(2) as Node3D).global_position
+	_check("in the hands its strap goes over the off shoulder, not to the pack behind the gun side", over.x < -0.05 * fig.height)
 	var link := strap.get_child(0) as Node3D if strap != null else null
 	_check("still on its strap from the front swivel, which never pops off in the hand", link != null and strap.visible
 		and (link.global_position - 0.5 * link.global_basis.z).distance_to(wm._model.global_transform * wm._model_rest.affine_inverse() * ends[0]) < 0.01)

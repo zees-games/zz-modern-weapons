@@ -127,12 +127,13 @@ const THROW_KEYS: Array = [
 ## Inspect: bring the weapon in, turn its right side to the eye, roll it over to show the left, settle back. The roll
 ## stays shallow and the gun close: rolled further, the foregrip swings up and out of the support arm's reach. Rolled 22 degrees to
 ## the left, the support palm lay flat on the handguard's side with its fingers straight up (judged zz_m4 r6 inspect D2): 12.
+## The return takes the last 30% (0.66 s), one eased segment: from 0.84 it rolled back in 8-12 frames (r6 inspect D6).
 const INSPECT_KEYS: Array = [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
 	[0.18, Vector3(-0.07, 0.05, 0.07), Vector3(8.0, 38.0, 22.0)],
-	[0.44, Vector3(-0.07, 0.055, 0.07), Vector3(10.0, 42.0, 26.0)],
-	[0.62, Vector3(-0.06, 0.04, 0.09), Vector3(12.0, -6.0, -12.0)],
-	[0.84, Vector3(-0.06, 0.04, 0.09), Vector3(13.0, -8.0, -13.0)],
+	[0.42, Vector3(-0.07, 0.055, 0.07), Vector3(10.0, 42.0, 26.0)],
+	[0.56, Vector3(-0.06, 0.04, 0.09), Vector3(12.0, -6.0, -12.0)],
+	[0.7, Vector3(-0.06, 0.04, 0.09), Vector3(13.0, -8.0, -13.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 ## Inspect as a watcher sees it ([member body_keys]): the gun stays out in front of the chest (no pull toward the eye, which
@@ -140,12 +141,13 @@ const INSPECT_KEYS: Array = [
 ## the head, its edge reads as a blade). It stays on the one side: turned back through the rest to the other side, the muzzle
 ## swung ~70 degrees through the watcher's line in a quarter second and stood end-on at the chest (judged zz_m4 inspect f79-f83).
 ## Held 3 cm up and 4 cm out, the optic rose into the chin and beard (judged zz_m4 r6 inspect D1): it is 3 cm down and 9 cm out.
+## Turned 40 degrees, its stock swung into the gun-side upper arm (r6 inspect D4): 30, and 4 cm toward the off side.
 const WORLD_INSPECT_KEYS: Array = [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.22, Vector3(0.0, -0.03, -0.09), Vector3(4.0, 35.0, 0.0)],
-	[0.5, Vector3(0.0, -0.03, -0.09), Vector3(6.0, 40.0, 0.0)],
-	[0.72, Vector3(0.0, -0.025, -0.09), Vector3(12.0, 24.0, 0.0)],
-	[0.86, Vector3(0.0, -0.03, -0.09), Vector3(10.0, 22.0, 0.0)],
+	[0.22, Vector3(-0.04, -0.03, -0.11), Vector3(4.0, 26.0, 0.0)],
+	[0.48, Vector3(-0.04, -0.03, -0.11), Vector3(6.0, 30.0, 0.0)],
+	[0.64, Vector3(-0.04, -0.025, -0.11), Vector3(12.0, 18.0, 0.0)],
+	[0.76, Vector3(-0.04, -0.03, -0.11), Vector3(10.0, 16.0, 0.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 ## Spring stiffness (rad/s) of the recoil and the largest kick it will hold, so a held trigger
