@@ -60,13 +60,14 @@ const STOWED_AT := 0.95
 ## toward the off shoulder, it crossed behind the head on the way and its grip sank into the pack (judged zz_m4 f28/f64). The blend spans nearly the whole
 ## lowering, so the gun never hangs muzzle-down from the lowered hand and never jumps on or off the back in a few frames. A pistol is holstered, which is not drawn: it is hidden.
 const SLING_FROM := 0.05
-const SLING_UP := 0.5
+const SLING_UP := 0.44
 ## 0.28 left the receiver and stock inside the pack with only the optic on its face (judged zz_m4 holster); side-on, 0.40 is
 ## the least that clears the bedroll; 0.43 still read as lying in it, the bedroll vanishing under it (r20).
 const SLING_OUT := 0.47
 ## Toward the gun side, so the muzzle clears the head: 0.05 left it over the cap and the stock out left of the waist (r20).
-const SLING_ACROSS := 0.10
-const SLING_TILT_DEG := 35.0
+const SLING_ACROSS := 0.14
+## 35 deg at 0.5 up stood the muzzle beside the cap, read as over the head from the front (judged zz_m4 holster).
+const SLING_TILT_DEG := 50.0
 ## 0.15 brought the barrel across the cheek mid-swing (judged zz_m4 r20 f14-16).
 const SLING_SWING := 0.22
 ## How far through the slinging the gun has turned muzzle-up (it does so beside the body, in sight).
@@ -79,6 +80,12 @@ const SIDE_ON := Basis(Vector3(0, 0, 1), Vector3(-1, 0, 0), Vector3(0, -1, 0))
 ## The dropped magazine's throw (m/s), forward and out to the gun side, so it falls clear of the legs.
 const MAG_THROW_SPEED := 1.2
 const UNSLUNG := [&"pistol"]
+## A slung gun's change of weapon, for the gun hand: up to the strap at the front of the gun-side shoulder (a 1.8 m
+## figure's frame, metres), muzzle up, so the hand lifts the gun beside the body and stays on the strap while it is on
+## the back. The stock swap drops the hand to the hip, so the gun rose to the shoulder in no hand and the empty hands
+## stayed in a carry pose round no gun (judged zz_m4 holster D1, D2).
+const SLING_HAND_GRIP := Vector3(0.17, 0.88, -0.15)
+const SLING_HAND_TURN := Vector3(70.0, -15.0, 0.0)
 ## Where in a carried reload (shares of [constant GSHumanoidCarryPose.RELOAD_PATH], the body's hand path) the old magazine
 ## drops from the magwell, the hand takes the new one at the belt, and seats it in the magwell.
 const MAG_DROP_AT := 0.15
@@ -105,7 +112,7 @@ func set_weapon(id: StringName) -> void:
 	pose.scale_factor = motion_scale
 	pose.set_weapon(id)
 	if carry != null:
-		carry.set_class(carry_class(id))
+		carry.set_class(carry_style(id))
 	_model = ZzWeaponArt.instantiate(id)
 	if _model == null:
 		return
@@ -132,13 +139,25 @@ static func carry_class(id: StringName) -> Variant:
 	return kind
 
 
+## [method carry_class]'s stance, with a slung gun's change of weapon ([constant SLING_HAND_GRIP]); null as there.
+static func carry_style(id: StringName) -> GSHumanoidCarry:
+	var kind: Variant = carry_class(id)
+	if kind == null:
+		return null
+	var style := GSHumanoidCarry.for_class(kind)
+	if style != null and kind not in UNSLUNG:
+		style.swap_grip = SLING_HAND_GRIP
+		style.swap_turn = SLING_HAND_TURN
+	return style
+
+
 ## Drives [param c] (a figure's carry) from this model's state from now on.
 func bind_carry(c: GSHumanoidCarryPose) -> void:
 	carry = c
 	_figure = null
 	pose.body_keys = carry != null
 	if carry != null:
-		carry.set_class(carry_class(weapon_id))
+		carry.set_class(carry_style(weapon_id))
 
 
 ## Shows [param with]'s attachments from [param catalogue] on the model (a fitting for another weapon shows none).

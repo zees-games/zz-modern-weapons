@@ -275,9 +275,24 @@ static func instantiate(id: StringName) -> Node3D:
 		var path := asset_dir().path_join(String(entry["model"]))
 		var packed := load(path) as PackedScene
 		if packed != null:
-			return packed.instantiate() as Node3D
+			var model := packed.instantiate() as Node3D
+			_filter_anisotropic(model)
+			return model
 		GSLog.warn(CHANNEL, "model %s will not load; drawing the placeholder" % path)
 	return _placeholder(id)
+
+
+## Samples every textured surface of [param model] anisotropically. A handguard seen edge-on from the shoulder
+## speckled under plain mipmapping (its normal and metal maps alias at that angle; judged zz_m4 inspect).
+static func _filter_anisotropic(model: Node3D) -> void:
+	for node in model.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(s) as BaseMaterial3D
+			if mat != null:
+				mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 
 
 ## Travel of the slide part in metres (0 when the weapon has none).

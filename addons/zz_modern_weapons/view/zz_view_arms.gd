@@ -22,6 +22,8 @@ const SUPPORT_FOREARM_GIRTH := 0.5
 ## A longer forearm takes the elbow below the view: at 1.0 its flat end hung in the corner as a disc (judged, zz_m4).
 const FOREARM_SCALE := 1.5
 const HAND_MIN_DEPTH := 0.1
+## The forearm's girth at the wrist against the elbow's: an even sleeve drew the support arm as a flat tube ending in a mitten (judged zz_m4).
+const FOREARM_TAPER := 0.7
 
 ## The support palm under the handguard's underside ([method support_point]), and its offset to the left of the bore.
 const SUPPORT_BELOW := 0.022
@@ -46,6 +48,7 @@ func _init() -> void:
 	# Sleeves to the glove, cloth not bare skin: the short sleeve left a flat orange forearm across the view (judged zz_m4).
 	# The dark sleeve and tan glove are gs-player-char's defaults (API 57: sleeve_colour, glove_colour).
 	rig.long_sleeves = true
+	rig.forearm_taper = FOREARM_TAPER
 	rig.build(GSHumanoidLook.stock(0), 1.8)
 	# Fatal Contact's tuned values for a two-hand gun held near the eye: the support elbow down under the fore-end and the
 	# support forearm slimmed, or its sleeve fills a corner of the view and hides the handguard.

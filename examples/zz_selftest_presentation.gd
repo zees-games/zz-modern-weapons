@@ -130,14 +130,22 @@ func _pose_reload(rifle: ZzModernWeaponPose) -> void:
 	var turned := 0.0
 	var rolled_w := 0.0
 	var pulled_in := 0.0
+	var step_w := 0.0
+	var crossed := false
+	var was := watched.offset().basis
 	for i in 140:
 		watched.advance(1.0 / 60.0)
 		var e := watched.offset().basis.get_euler()
+		step_w = maxf(step_w, rad_to_deg((was.inverse() * watched.offset().basis).get_rotation_quaternion().get_angle()))
+		was = watched.offset().basis
+		crossed = crossed or e.y < -0.05
 		turned = maxf(turned, absf(e.y))
 		rolled_w = maxf(rolled_w, absf(e.z))
 		pulled_in = maxf(pulled_in, watched.offset().origin.z)
 	_check("a watched inspect turns the gun broadside without rolling it edge-on or pulling it into the chest",
 		turned > 0.5 and rolled_w < 0.1 and pulled_in < 0.01)
+	_check("a watched inspect turns under 2.5 degrees a frame at 60 fps and never swings through the watcher's line (%.2f)" % step_w,
+		step_w < 2.5 and not crossed)
 
 
 func _animation_sets() -> void:
@@ -378,10 +386,11 @@ func _world_carry() -> void:
 	var on_back: Vector3 = wm._model.global_position
 	_check("a long gun put away for a switch is slung on the back, not hidden", wm._model.visible and on_back.z > 0.1 \
 		and absf(on_back.y - ZzWorldModel.SLING_UP * fig.height) < 0.05)
-	_check("muzzle up", -wm._model.global_basis.z.normalized().y > 0.8)
+	var leans := cos(deg_to_rad(ZzWorldModel.SLING_TILT_DEG)) - 0.1
+	_check("muzzle up, leaning only by the sling's tilt", -wm._model.global_basis.z.normalized().y > leans)
 	_check("and the off hand lets go of it", not wm.support_grip().is_finite())
 	_check("side-on, its sights to the off side, so the receiver lies flat on the pack instead of in it",
-		wm._model.global_basis.y.normalized().x < -0.7)
+		wm._model.global_basis.y.normalized().x < -leans)
 	var strap := wm.get_node_or_null("SlingStrap") as ZzSlingStrap
 	var ends := ZzSlingStrap.swivels(wm.weapon_id)
 	_check("on a strap from its front swivel around the body to its rear one", strap != null and strap.visible

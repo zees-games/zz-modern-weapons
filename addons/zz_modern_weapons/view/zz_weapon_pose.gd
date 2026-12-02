@@ -135,14 +135,15 @@ const INSPECT_KEYS: Array = [
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 ## Inspect as a watcher sees it ([member body_keys]): the gun stays out in front of the chest (no pull toward the eye, which
-## sinks it into the torso) and turns broadside one way, then the other, with no roll (rolled upright beside the head, its
-## edge reads as a blade).
+## sinks it into the torso) and turns broadside, then tips its muzzle up to show the top, with no roll (rolled upright beside
+## the head, its edge reads as a blade). It stays on the one side: turned back through the rest to the other side, the muzzle
+## swung ~70 degrees through the watcher's line in a quarter second and stood end-on at the chest (judged zz_m4 inspect f79-f83).
 const WORLD_INSPECT_KEYS: Array = [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.18, Vector3(0.0, 0.03, -0.04), Vector3(6.0, 35.0, 0.0)],
-	[0.44, Vector3(0.0, 0.03, -0.04), Vector3(8.0, 40.0, 0.0)],
-	[0.62, Vector3(0.0, 0.03, -0.04), Vector3(6.0, -30.0, 0.0)],
-	[0.84, Vector3(0.0, 0.03, -0.04), Vector3(6.0, -34.0, 0.0)],
+	[0.22, Vector3(0.0, 0.03, -0.04), Vector3(6.0, 35.0, 0.0)],
+	[0.5, Vector3(0.0, 0.03, -0.04), Vector3(8.0, 40.0, 0.0)],
+	[0.72, Vector3(0.0, 0.035, -0.04), Vector3(16.0, 24.0, 0.0)],
+	[0.86, Vector3(0.0, 0.03, -0.04), Vector3(14.0, 22.0, 0.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 ## Spring stiffness (rad/s) of the recoil and the largest kick it will hold, so a held trigger
