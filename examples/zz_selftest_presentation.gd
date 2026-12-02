@@ -424,6 +424,13 @@ func _world_carry() -> void:
 	var link := strap.get_child(0) as Node3D if strap != null else null
 	_check("still on its strap from the front swivel, which never pops off in the hand", link != null and strap.visible
 		and (link.global_position - 0.5 * link.global_basis.z).distance_to(wm._model.global_transform * wm._model_rest.affine_inverse() * ends[0]) < 0.01)
+	_world_carry_reload(fig, wm, skeleton)
+	fig.free()
+	_end()
+
+
+## The reload seen from outside, on [method _world_carry]'s figure: the off hand takes the old magazine out and the new one in.
+func _world_carry_reload(fig: FakeFigure, wm: ZzWorldModel, skeleton: Skeleton3D) -> void:
 	fig.carry.reloading = true
 	fig.carry.reload = 1.0
 	fig.carry.support_grip = Vector3(0.1, 1.1, -0.1)
@@ -451,5 +458,3 @@ func _world_carry() -> void:
 	for _i in 20:
 		wm.step(1.0 / 60.0)
 	_check("and is gone once seated", mag != null and not mag.visible)
-	fig.free()
-	_end()
