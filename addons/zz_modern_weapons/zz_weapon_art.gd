@@ -30,7 +30,7 @@ static func asset_dir() -> String:
 ## (shape b = box, c = cylinder along Z).
 const TABLE := {
 	&"zz_m4": {
-		"model": "zz_m4.glb", "style": "rifle", "length": 0.84, "muzzle": 0.50, "finish": {"normal_scale": 0.35},
+		"model": "zz_m4.glb", "style": "rifle", "length": 0.84, "muzzle": 0.50, "finish": {"normal_scale": 0.2, "roughness": 0.62, "metallic": 0.45},
 		"parts": [
 			[Vector3(0.05, 0.09, 0.30), Vector3(0, 0.02, -0.02), "b", 0],
 			[Vector3(0.025, 0.025, 0.36), Vector3(0, 0.03, -0.33), "c", 0],
@@ -297,6 +297,13 @@ static func _filter_anisotropic(model: Node3D, finish: Dictionary) -> void:
 				mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 				if mat.normal_enabled:
 					mat.normal_scale = bumps
+				# A flat roughness and metal on a busy handguard: its per-texel maps glittered at range (zz_m4 r7 inspect D5).
+				if finish.has("roughness"):
+					mat.roughness_texture = null
+					mat.roughness = float(finish["roughness"])
+				if finish.has("metallic"):
+					mat.metallic_texture = null
+					mat.metallic = float(finish["metallic"])
 
 
 ## Travel of the slide part in metres (0 when the weapon has none).
@@ -458,8 +465,8 @@ const THIRD_PERSON_SCALE := {&"zz_pistol": 1.3, &"zz_smg": 1.05}
 ## life-size rifle looked a toy in its hands (zz_m4 r11-r15, judged when every value here was a no-op until ZzWorldModel kept
 ## its host's scale), 1.45 is longer than the figure is tall (r16), and 1.15 (a 1.64 m M4 on a 1.8 m figure) dragged its butt
 ## at the boots when slung and ran over the cap (r19). 0.9 (1.29 m) read as giant on the stock figure, 70% of its height
-## and twice its torso (r6 inspect D3): 0.7 makes it 1.0 m. Sniper and smg keep their old ratio to it, unjudged.
-const THIRD_PERSON_STYLE_SCALE := {"rifle": 0.7, "sniper": 0.82, "smg": 0.73, "pistol": 1.3, "melee": 1.0, "throw": 1.05}
+## and twice its torso (r6 inspect D3); 0.7 (1.0 m) read as a stub from behind (r7 inspect D2): 0.8 makes it 1.15 m. Sniper and smg keep their old ratio to it, unjudged.
+const THIRD_PERSON_STYLE_SCALE := {"rifle": 0.8, "sniper": 0.93, "smg": 0.83, "pistol": 1.3, "melee": 1.0, "throw": 1.05}
 
 
 ## The size a host draws [param id] at in a watcher's hand (1.0 when the weapon needs none).

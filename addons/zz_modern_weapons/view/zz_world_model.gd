@@ -78,6 +78,8 @@ const SLING_SWING := 0.22
 ## The swing over the shoulder, after the hand has lifted the gun there: on the body's 0.35 s swap it took four
 ## frames, read as a teleport both ways (judged zz_m4 r6 holster f24-28, f62-63).
 const SLING_OVER_SECONDS := 0.45
+## Off the back on a draw: quicker, so the watcher's draw ends near the first person's 0.4 s one (zz_m4 r7 holster D1).
+const SLING_OFF_SECONDS := 0.25
 ## The slung gun's turn before its tilt: muzzle up, sights to the off side, its flat against the back.
 const SIDE_ON := Basis(Vector3(0, 0, 1), Vector3(-1, 0, 0), Vector3(0, -1, 0))
 ## The dropped magazine's throw (m/s), forward and out to the gun side, so it falls clear of the legs.
@@ -97,7 +99,7 @@ const SLING_HAND_TURN := Vector3(70.0, -15.0, 0.0)
 const RELAXED_GRIP := Vector3(0.24, 0.56, -0.04)
 const RELAXED_TURN := Vector3(-70.0, 0.0, 0.0)
 const RELAX_SECONDS := 0.3
-const REACH_SECONDS := 0.18
+const REACH_SECONDS := 0.12
 ## Where in a carried reload (shares of [constant GSHumanoidCarryPose.RELOAD_PATH], the body's hand path) the old magazine
 ## drops from the magwell, the hand takes the new one at the belt, and seats it in the magwell.
 const MAG_DROP_AT := 0.15
@@ -302,7 +304,7 @@ func _sling_step(delta: float) -> void:
 	if back and carry.swap >= 1.0:
 		_sling = move_toward(_sling, 1.0, delta / SLING_OVER_SECONDS)
 	elif not back and _relax <= 0.0:
-		_sling = move_toward(_sling, 0.0, delta / SLING_OVER_SECONDS)
+		_sling = move_toward(_sling, 0.0, delta / SLING_OFF_SECONDS)
 	if _sling > 0.0 and not back:
 		_holding = true
 		carry.switching = true

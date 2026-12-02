@@ -131,8 +131,8 @@ const THROW_KEYS: Array = [
 const INSPECT_KEYS: Array = [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
 	[0.18, Vector3(-0.07, 0.05, 0.07), Vector3(8.0, 38.0, 22.0)],
-	[0.42, Vector3(-0.07, 0.055, 0.07), Vector3(10.0, 42.0, 26.0)],
-	[0.56, Vector3(-0.06, 0.04, 0.09), Vector3(12.0, -6.0, -12.0)],
+	[0.38, Vector3(-0.07, 0.055, 0.07), Vector3(10.0, 42.0, 26.0)],
+	[0.6, Vector3(-0.06, 0.04, 0.09), Vector3(12.0, -6.0, -12.0)],
 	[0.7, Vector3(-0.06, 0.04, 0.09), Vector3(13.0, -8.0, -13.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
