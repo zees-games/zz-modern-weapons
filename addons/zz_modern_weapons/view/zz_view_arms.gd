@@ -24,6 +24,10 @@ const FOREARM_SCALE := 1.5
 const HAND_MIN_DEPTH := 0.1
 ## The forearm's girth at the wrist against the elbow's: an even sleeve drew the support arm as a flat tube ending in a mitten (judged zz_m4).
 const FOREARM_TAPER := 0.7
+## Where the eye sits on the held body (from the head bone): 5 cm higher than the rig's default, so the body sits lower. The
+## figure's idle lifts the shoulder about 3 cm and at the default the upper arm rose into the bottom-left as a dark dome
+## (judged zz_m4 r6 holster D3, inspect D3).
+const HELD_EYE := Vector3(0.0, 0.23, 0.06)
 
 ## The support palm under the handguard's underside ([method support_point]), and its offset to the left of the bore.
 const SUPPORT_BELOW := 0.022
@@ -56,6 +60,7 @@ func _init() -> void:
 	rig.support_forearm_girth = SUPPORT_FOREARM_GIRTH
 	rig.hand_min_depth = HAND_MIN_DEPTH
 	rig.forearm_scale = FOREARM_SCALE
+	rig.held_eye_from_head = HELD_EYE
 
 
 ## Where the support hand holds a gun with [param sockets] ([method ZzWeaponArt.socket_points]): under the handguard's measured
