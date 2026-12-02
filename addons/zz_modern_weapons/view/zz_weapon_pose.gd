@@ -124,15 +124,14 @@ const THROW_KEYS: Array = [
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 
-## Spring stiffness (rad/s) of the recoil and the largest kick it will hold, so a held trigger
-## settles instead of climbing without end.
-## Inspect: bring the weapon in, turn its right side to the eye, roll it over to show the left, settle back.
+## Inspect: bring the weapon in, turn its right side to the eye, roll it over to show the left, settle back. The roll
+## stays shallow and the gun close: rolled further, the foregrip swings up and out of the support arm's reach.
 const INSPECT_KEYS: Array = [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
 	[0.18, Vector3(-0.07, 0.05, 0.07), Vector3(8.0, 38.0, 22.0)],
 	[0.44, Vector3(-0.07, 0.055, 0.07), Vector3(10.0, 42.0, 26.0)],
-	[0.62, Vector3(-0.05, 0.06, 0.06), Vector3(14.0, -8.0, -34.0)],
-	[0.84, Vector3(-0.05, 0.06, 0.06), Vector3(15.0, -10.0, -37.0)],
+	[0.62, Vector3(-0.06, 0.04, 0.09), Vector3(12.0, -6.0, -22.0)],
+	[0.84, Vector3(-0.06, 0.04, 0.09), Vector3(13.0, -8.0, -24.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 ## Inspect as a watcher sees it ([member body_keys]): the gun stays out in front of the chest (no pull toward the eye, which
@@ -146,6 +145,8 @@ const WORLD_INSPECT_KEYS: Array = [
 	[0.84, Vector3(0.0, 0.03, -0.04), Vector3(6.0, -34.0, 0.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
+## Spring stiffness (rad/s) of the recoil and the largest kick it will hold, so a held trigger
+## settles instead of climbing without end.
 const SPRING_OMEGA := 22.0
 const KICK_LIMIT_DEG := 9.0
 ## The share of a kick's travel back and of its pitch that is left at full aim: a gun shouldered on the sight line
