@@ -39,6 +39,8 @@ var _held_mag: MeshInstance3D = null
 ## The strap shown whenever a figure carries a long gun (made on first use): grown in only as the gun settled on the back,
 ## the gun sat there with no strap for half a second (judged zz_m4 r19 f30).
 var _strap: ZzSlingStrap = null
+## How far the gun hand has let go of the strap with the gun slung (0 holding, 1 hanging; [constant RELAXED_GRIP]).
+var _relax := 0.0
 
 ## How far the carry must have raised the gun before a shot's flash and tracer show, and the longest they wait for it:
 ## from the low ready the muzzle points at the floor, and a tracer from there would leave the barrel sideways.
@@ -49,9 +51,8 @@ const SHOT_RAISE_RATE := 2.5
 ## How far a bound carry's weapon-change stance must have gone before a gun with no sling leaves the hand, and back.
 const STOWED_AT := 0.95
 ## A carried long gun is slung on the back for a weapon change instead of vanishing from the hand: from [constant SLING_FROM]
-## of the body's lowering it turns muzzle-up beside the body, leaning [constant SLING_LEAN_OUT_DEG] away from the head
-## ([constant SLING_TURNED_AT]), and goes over the gun-side shoulder (a curve [constant SLING_SWING] of the height out past
-## the hand) to the back, rolling over to its lean only once the grip is behind the body,
+## of the body's lowering the gun hand lifts it muzzle-up in front of the gun-side shoulder ([constant SLING_HAND_GRIP]); from
+## [constant SLING_TURNED_AT] it goes over that shoulder (a curve [constant SLING_SWING] of the height out past the hand) to the back,
 ## [constant SLING_UP] of the height up and [constant SLING_OUT] behind (on a backpack's face, not in it), muzzle up over the
 ## gun-side shoulder and leaning [constant SLING_TILT_DEG] out from the head, carried side-on (the receiver's flat against the
 ## pack, [constant SLING_ACROSS] toward the gun side), with a [ZzSlingStrap] from its swivels around the body; the raise brings
@@ -70,11 +71,8 @@ const SLING_ACROSS := 0.14
 const SLING_TILT_DEG := 50.0
 ## 0.15 brought the barrel across the cheek mid-swing (judged zz_m4 r20 f14-16).
 const SLING_SWING := 0.22
-## How far through the slinging the gun has turned muzzle-up (it does so beside the body, in sight).
+## How far through the slinging the gun leaves the hand, at the shoulder, for the back.
 const SLING_TURNED_AT := 0.55
-## The outward lean while it stands beside the body: turned straight to the off-shoulder lean there, the muzzle ran through
-## the head and only the stock showed, hanging at the leg, until it popped out behind (judged zz_m4).
-const SLING_LEAN_OUT_DEG := 22.0
 ## The slung gun's turn before its tilt: muzzle up, sights to the off side, its flat against the back.
 const SIDE_ON := Basis(Vector3(0, 0, 1), Vector3(-1, 0, 0), Vector3(0, -1, 0))
 ## The dropped magazine's throw (m/s), forward and out to the gun side, so it falls clear of the legs.
@@ -84,8 +82,17 @@ const UNSLUNG := [&"pistol"]
 ## figure's frame, metres), muzzle up, so the hand lifts the gun beside the body and stays on the strap while it is on
 ## the back. The stock swap drops the hand to the hip, so the gun rose to the shoulder in no hand and the empty hands
 ## stayed in a carry pose round no gun (judged zz_m4 holster D1, D2).
-const SLING_HAND_GRIP := Vector3(0.17, 0.88, -0.15)
+## 0.88 up held the hand at the chin, and the gun swung out to the shoulder away from it (judged zz_m4 r6 holster D1):
+## the gun now stays in this hand until [constant SLING_TURNED_AT], in front of the gun-side shoulder.
+const SLING_HAND_GRIP := Vector3(0.24, 0.80, -0.10)
 const SLING_HAND_TURN := Vector3(70.0, -15.0, 0.0)
+## Once the gun is on the back the gun hand lets go of the strap and hangs by the side over [constant RELAX_SECONDS],
+## and is back at the strap [constant REACH_SECONDS] into the draw: held at the strap the whole time, the empty hand
+## stayed at the chin in a carry pose round no gun (judged zz_m4 r6 holster D2).
+const RELAXED_GRIP := Vector3(0.24, 0.56, -0.04)
+const RELAXED_TURN := Vector3(-70.0, 0.0, 0.0)
+const RELAX_SECONDS := 0.3
+const REACH_SECONDS := 0.12
 ## Where in a carried reload (shares of [constant GSHumanoidCarryPose.RELOAD_PATH], the body's hand path) the old magazine
 ## drops from the magwell, the hand takes the new one at the belt, and seats it in the magwell.
 const MAG_DROP_AT := 0.15
@@ -260,6 +267,7 @@ func step(delta: float) -> void:
 	var off := pose.offset()
 	transform = Transform3D(off.basis * Basis.from_scale(scale), off.origin)
 	if _model != null:
+		_relax_hand(delta)
 		_stow()
 	if not _carried_reload(delta):
 		_watch_magazine()
@@ -269,6 +277,22 @@ func step(delta: float) -> void:
 			carry.aim = move_toward(carry.aim, 1.0, delta * SHOT_RAISE_RATE)
 		if _shot_wait < 0.0 or carry == null or carry.aim >= SHOT_RAISED_AT:
 			_shot_effects()
+
+
+## The gun hand's change-of-weapon grip: at the strap while the gun goes onto the back or comes off it, hanging by the
+## side while it is there ([member _relax]). Rewrites the carry's style only while it moves.
+func _relax_hand(delta: float) -> void:
+	if carry == null or carry.style == null or not carry.explicit or carry_class(weapon_id) in UNSLUNG:
+		return
+	var slung := carry.switching and carry.swap >= 1.0
+	var r := move_toward(_relax, 1.0 if slung else 0.0, delta / (RELAX_SECONDS if slung else REACH_SECONDS))
+	if r == _relax:
+		return
+	_relax = r
+	var e := smoothstep(0.0, 1.0, r)
+	carry.style.swap_grip = SLING_HAND_GRIP.lerp(RELAXED_GRIP, e)
+	carry.style.swap_turn = SLING_HAND_TURN.lerp(RELAXED_TURN, e)
+	carry.set_class(carry.style)
 
 
 ## A switch seen from outside: a long gun goes onto the back and comes off it again ([constant SLING_FROM]); a gun with
@@ -295,20 +319,18 @@ func _stow() -> void:
 	back.basis = back.basis.orthonormalized() * Basis.from_scale(global_basis.get_scale())
 	var from := global_transform * _model_rest
 	var to := back * _model_rest
-	# Turned muzzle-up beside the body first, then over the gun-side shoulder onto the back: a straight blend flipped it end
-	# over end behind the pack, where every camera lost it and saw a teleport (judged zz_m4).
-	var beside := fig.global_basis * Basis(Vector3.BACK, -deg_to_rad(SLING_LEAN_OUT_DEG)) * Basis(Vector3.RIGHT, PI * 0.5)
-	beside = (beside.orthonormalized() * Basis.from_scale(global_basis.get_scale())) * _model_rest.basis
+	# In the hand (which lifts it muzzle-up to the gun-side shoulder, SLING_HAND_GRIP) until SLING_TURNED_AT, then over that
+	# shoulder onto the back: moved on its own from the lowering's start, it rose beside the body in no hand while the hands
+	# stayed on the chest (judged zz_m4 r6 holster D1).
 	var xf := from
-	if s < SLING_TURNED_AT:
-		xf.basis = _blend(from.basis, beside, smoothstep(0.0, SLING_TURNED_AT, s))
-	else:
-		xf.basis = _blend(beside, to.basis, smoothstep(SLING_TURNED_AT, 1.0, s))
-	var into := fig.global_transform.affine_inverse()
-	var a := into * from.origin
-	var b := into * to.origin
-	var side := Vector3(maxf(a.x, b.x) + SLING_SWING * h, b.y, 0.5 * (a.z + b.z))
-	xf.origin = fig.global_transform * a.lerp(side, s).lerp(side.lerp(b, s), s)
+	if s > SLING_TURNED_AT:
+		var u := smoothstep(SLING_TURNED_AT, 1.0, s)
+		xf.basis = _blend(from.basis, to.basis, u)
+		var into := fig.global_transform.affine_inverse()
+		var a := into * from.origin
+		var b := into * to.origin
+		var side := Vector3(maxf(a.x, b.x) + SLING_SWING * h, maxf(a.y, b.y), 0.5 * (a.z + b.z))
+		xf.origin = fig.global_transform * a.lerp(side, u).lerp(side.lerp(b, u), u)
 	_model.global_transform = xf
 	_place_strap(fig, h)
 

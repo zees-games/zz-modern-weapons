@@ -138,12 +138,13 @@ const INSPECT_KEYS: Array = [
 ## sinks it into the torso) and turns broadside, then tips its muzzle up to show the top, with no roll (rolled upright beside
 ## the head, its edge reads as a blade). It stays on the one side: turned back through the rest to the other side, the muzzle
 ## swung ~70 degrees through the watcher's line in a quarter second and stood end-on at the chest (judged zz_m4 inspect f79-f83).
+## Held 3 cm up and 4 cm out, the optic rose into the chin and beard (judged zz_m4 r6 inspect D1): it is 3 cm down and 9 cm out.
 const WORLD_INSPECT_KEYS: Array = [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
-	[0.22, Vector3(0.0, 0.03, -0.04), Vector3(6.0, 35.0, 0.0)],
-	[0.5, Vector3(0.0, 0.03, -0.04), Vector3(8.0, 40.0, 0.0)],
-	[0.72, Vector3(0.0, 0.035, -0.04), Vector3(16.0, 24.0, 0.0)],
-	[0.86, Vector3(0.0, 0.03, -0.04), Vector3(14.0, 22.0, 0.0)],
+	[0.22, Vector3(0.0, -0.03, -0.09), Vector3(4.0, 35.0, 0.0)],
+	[0.5, Vector3(0.0, -0.03, -0.09), Vector3(6.0, 40.0, 0.0)],
+	[0.72, Vector3(0.0, -0.025, -0.09), Vector3(12.0, 24.0, 0.0)],
+	[0.86, Vector3(0.0, -0.03, -0.09), Vector3(10.0, 22.0, 0.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 ## Spring stiffness (rad/s) of the recoil and the largest kick it will hold, so a held trigger

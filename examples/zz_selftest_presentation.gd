@@ -400,8 +400,21 @@ func _world_carry() -> void:
 	var in_hand: Vector3 = wm._model.global_position
 	fig.carry.swap = 0.5
 	wm.step(0.02)
-	var mid_x: float = lerpf(in_hand.x, on_back.x, 0.5)
-	_check("half way it swings out to the gun side", wm._model.global_position.x - mid_x > 0.25 * ZzWorldModel.SLING_SWING * fig.height)
+	_check("half way it is still in the hand, which lifts it to the shoulder", wm._model.transform.is_equal_approx(wm._model_rest))
+	fig.carry.swap = 0.8
+	wm.step(0.02)
+	var u := smoothstep(ZzWorldModel.SLING_TURNED_AT, 1.0, (0.8 - ZzWorldModel.SLING_FROM) / (1.0 - ZzWorldModel.SLING_FROM))
+	var mid_x: float = lerpf(in_hand.x, on_back.x, u)
+	_check("then it swings out to the gun side over the shoulder", wm._model.global_position.x - mid_x > 0.25 * ZzWorldModel.SLING_SWING * fig.height)
+	fig.carry.swap = 1.0
+	for _i in 30:
+		wm.step(0.02)
+	_check("slung, the gun hand lets go of the strap and hangs by the side",
+		fig.carry.style.swap_grip.is_equal_approx(ZzWorldModel.RELAXED_GRIP))
+	fig.carry.switching = false
+	wm.step(0.2)
+	_check("and is back at the strap early in the draw", fig.carry.style.swap_grip.is_equal_approx(ZzWorldModel.SLING_HAND_GRIP))
+	fig.carry.switching = true
 	fig.carry.switching = false
 	fig.carry.swap = 0.0
 	wm.step(0.02)
