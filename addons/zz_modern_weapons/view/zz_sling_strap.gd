@@ -14,6 +14,13 @@ const PATH := [
 	Vector3(0.30, 1.00, 0.62), Vector3(0.28, 1.02, 0.40), Vector3(0.27, 1.02, 0.15), Vector3(0.25, 0.98, -0.10),
 	Vector3(0.02, 0.76, -0.10), Vector3(-0.25, 0.55, -0.07), Vector3(-0.33, 0.50, 0.20),
 ]
+## The same strap while the gun is in the hands: from the front swivel to the chest, over the off shoulder, across the back
+## (under the pack), under the gun arm and to the rear swivel at the chest. Laid on [constant PATH] in hand, it ran straight from
+## the bedroll behind the gun-side shoulder to the gun in front, a rigid band in the air (judged zz_m4 r6 inspect D4).
+const PATH_HELD := [
+	Vector3(0.02, 0.80, -0.15), Vector3(-0.16, 0.93, -0.12), Vector3(-0.24, 1.02, 0.0), Vector3(-0.20, 1.00, 0.17),
+	Vector3(0.05, 0.85, 0.20), Vector3(0.28, 0.74, 0.08), Vector3(0.22, 0.84, -0.13),
+]
 const PATH_HEIGHT := 1.8
 ## Webbing width and thickness (m, at [constant PATH_HEIGHT]).
 const WIDTH := 0.032
@@ -58,15 +65,18 @@ static func swivels(id: StringName) -> PackedVector3Array:
 
 
 ## Lays the strap from [param front] to [param rear] (world space) around [param fig] ([param height] tall); [param amount]
-## (0..1) is how far it has come out, scaling its width, 0 hides it.
-func place(fig: Transform3D, height: float, front: Vector3, rear: Vector3, amount: float) -> void:
+## (0..1) is how far it has come out, scaling its width, 0 hides it; [param slung] (0..1) blends the path in the hands
+## ([constant PATH_HELD]) to the one on the back ([constant PATH]).
+func place(fig: Transform3D, height: float, front: Vector3, rear: Vector3, amount: float, slung: float = 1.0) -> void:
 	visible = amount > 0.0
 	if not visible:
 		return
 	var k := height / PATH_HEIGHT
 	var points := PackedVector3Array([front])
-	for p: Vector3 in PATH:
-		points.append(fig * (p * k))
+	for i in PATH.size():
+		var held: Vector3 = PATH_HELD[i]
+		var back: Vector3 = PATH[i]
+		points.append(fig * (held.lerp(back, slung) * k))
 	points.append(rear)
 	var wide := WIDTH * k * amount
 	var thick := THICKNESS * k

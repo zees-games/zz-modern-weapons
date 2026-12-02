@@ -398,6 +398,8 @@ func _world_carry() -> void:
 	fig.carry.swap = 0.0
 	wm.step(0.02)
 	var in_hand: Vector3 = wm._model.global_position
+	var over := fig.global_transform.affine_inverse() * (strap.get_child(2) as Node3D).global_position
+	_check("in the hands its strap goes over the off shoulder, not to the pack behind the gun side", over.x < -0.05 * fig.height)
 	fig.carry.swap = 0.5
 	wm.step(0.02)
 	_check("half way it is still in the hand, which lifts it to the shoulder", wm._model.transform.is_equal_approx(wm._model_rest))

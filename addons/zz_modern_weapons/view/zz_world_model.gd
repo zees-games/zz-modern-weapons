@@ -307,7 +307,7 @@ func _stow() -> void:
 		_model.transform = _model_rest
 		_model.visible = carry == null or not (carry.switching and carry.swap >= STOWED_AT)
 		if holder != null and _model.visible:
-			_place_strap(holder, _height_of(holder))
+			_place_strap(holder, _height_of(holder), 0.0)
 		elif _strap != null:
 			_strap.visible = false
 		return
@@ -323,8 +323,9 @@ func _stow() -> void:
 	# shoulder onto the back: moved on its own from the lowering's start, it rose beside the body in no hand while the hands
 	# stayed on the chest (judged zz_m4 r6 holster D1).
 	var xf := from
+	var u := 0.0
 	if s > SLING_TURNED_AT:
-		var u := smoothstep(SLING_TURNED_AT, 1.0, s)
+		u = smoothstep(SLING_TURNED_AT, 1.0, s)
 		xf.basis = _blend(from.basis, to.basis, u)
 		var into := fig.global_transform.affine_inverse()
 		var a := into * from.origin
@@ -332,7 +333,7 @@ func _stow() -> void:
 		var side := Vector3(maxf(a.x, b.x) + SLING_SWING * h, maxf(a.y, b.y), 0.5 * (a.z + b.z))
 		xf.origin = fig.global_transform * a.lerp(side, u).lerp(side.lerp(b, u), u)
 	_model.global_transform = xf
-	_place_strap(fig, h)
+	_place_strap(fig, h, u)
 
 
 static func _height_of(fig: Node3D) -> float:
@@ -340,15 +341,15 @@ static func _height_of(fig: Node3D) -> float:
 
 
 ## The strap from the gun's swivels around [param fig], in the hand as on the back: one that showed only while slung popped
-## in and out in a frame (judged zz_m4 r21 f14, f80).
-func _place_strap(fig: Node3D, h: float) -> void:
+## in and out in a frame (judged zz_m4 r21 f14, f80). [param slung] is how far the gun has gone over the shoulder.
+func _place_strap(fig: Node3D, h: float, slung: float) -> void:
 	var amount := 1.0
 	if _strap == null:
 		_strap = ZzSlingStrap.new()
 		add_child(_strap)
 	var ends := ZzSlingStrap.swivels(weapon_id)
 	var at := _model.global_transform * _model_rest.affine_inverse()
-	_strap.place(fig.global_transform, h, at * ends[0], at * ends[1], amount)
+	_strap.place(fig.global_transform, h, at * ends[0], at * ends[1], amount, slung)
 
 
 ## A rotation blend that keeps the basis's scale (the world model is scaled to the figure).

@@ -125,13 +125,14 @@ const THROW_KEYS: Array = [
 ]
 
 ## Inspect: bring the weapon in, turn its right side to the eye, roll it over to show the left, settle back. The roll
-## stays shallow and the gun close: rolled further, the foregrip swings up and out of the support arm's reach.
+## stays shallow and the gun close: rolled further, the foregrip swings up and out of the support arm's reach. Rolled 22 degrees to
+## the left, the support palm lay flat on the handguard's side with its fingers straight up (judged zz_m4 r6 inspect D2): 12.
 const INSPECT_KEYS: Array = [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
 	[0.18, Vector3(-0.07, 0.05, 0.07), Vector3(8.0, 38.0, 22.0)],
 	[0.44, Vector3(-0.07, 0.055, 0.07), Vector3(10.0, 42.0, 26.0)],
-	[0.62, Vector3(-0.06, 0.04, 0.09), Vector3(12.0, -6.0, -22.0)],
-	[0.84, Vector3(-0.06, 0.04, 0.09), Vector3(13.0, -8.0, -24.0)],
+	[0.62, Vector3(-0.06, 0.04, 0.09), Vector3(12.0, -6.0, -12.0)],
+	[0.84, Vector3(-0.06, 0.04, 0.09), Vector3(13.0, -8.0, -13.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 ## Inspect as a watcher sees it ([member body_keys]): the gun stays out in front of the chest (no pull toward the eye, which
