@@ -397,7 +397,9 @@ func _world_carry() -> void:
 	fig.carry.swap = 0.0
 	wm.step(0.02)
 	_check("and is back in the hand when the raise ends", wm._model.transform.is_equal_approx(wm._model_rest))
-	_check("with no strap showing", strap != null and not strap.visible)
+	var link := strap.get_child(0) as Node3D if strap != null else null
+	_check("still on its strap from the front swivel, which never pops off in the hand", link != null and strap.visible
+		and (link.global_position - 0.5 * link.global_basis.z).distance_to(wm._model.global_transform * wm._model_rest.affine_inverse() * ends[0]) < 0.01)
 	fig.carry.reloading = true
 	fig.carry.reload = 1.0
 	fig.carry.support_grip = Vector3(0.1, 1.1, -0.1)

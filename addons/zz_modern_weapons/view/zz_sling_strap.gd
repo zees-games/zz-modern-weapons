@@ -6,18 +6,21 @@ extends Node3D
 ## holster). A chain of flat boxes moved every frame it shows; no mesh is rebuilt. Hidden whenever the gun is not on the back.
 
 ## The strap's path between the swivels, in the figure's frame for a figure [constant PATH_HEIGHT] tall (scaled to the
-## figure's height): behind the gun-side shoulder, down the flank, across the chest, under the off arm, up the back. Each
-## point clears the stock figure's skin by at least 2.5 cm with the gun at [constant ZzWorldModel.SLING_OUT].
+## figure's height): behind the gun-side shoulder, over it, down across the chest, under the off arm, up the back. The
+## first two once sat at 1.20 and 1.10, chin height on the stock figure, and the strap ended in the air beside the jaw
+## (judged zz_m4 r21); they now hug the shoulder top.
 const PATH := [
-	Vector3(0.30, 1.20, 0.48), Vector3(0.27, 1.10, 0.22), Vector3(0.25, 0.98, -0.10),
+	Vector3(0.28, 1.02, 0.40), Vector3(0.27, 1.02, 0.15), Vector3(0.25, 0.98, -0.10),
 	Vector3(0.02, 0.76, -0.10), Vector3(-0.25, 0.55, -0.07), Vector3(-0.33, 0.50, 0.20),
 ]
 const PATH_HEIGHT := 1.8
 ## Webbing width and thickness (m, at [constant PATH_HEIGHT]).
 const WIDTH := 0.032
 const THICKNESS := 0.006
-## The swivels on the gun, in the model's frame: the front one under the barrel ([code]underbarrel[/code] socket, a little
-## below it), the rear one this far toward the butt from the grip, under the stock line.
+## The swivels on the gun, in the model's frame: the front one under the handguard, [constant FRONT_ALONG] of the way from the
+## grip to the [code]underbarrel[/code] socket and a little below it (at the socket itself, high on the slung gun, the strap ran
+## from it past the cheek into the air, judged zz_m4 r20), the rear one this far toward the butt from the grip.
+const FRONT_ALONG := 0.4
 const FRONT_DROP := 0.03
 const REAR_FROM_GRIP := 0.25
 const REAR_DROP := 0.06
@@ -48,7 +51,8 @@ static func swivels(id: StringName) -> PackedVector3Array:
 	var sockets := ZzWeaponArt.socket_points(id)
 	var front: Vector3 = sockets.get("underbarrel", ZzWeaponArt.muzzle_point(id) * 0.6)
 	var grip: Vector3 = sockets.get("grip", Vector3.ZERO)
-	return PackedVector3Array([front + Vector3(0.0, -FRONT_DROP, 0.0),
+	front = Vector3(0.0, front.y - FRONT_DROP, lerpf(grip.z, front.z, FRONT_ALONG))
+	return PackedVector3Array([front,
 		Vector3(0.0, grip.y + REAR_DROP, grip.z + REAR_FROM_GRIP)])
 
 
