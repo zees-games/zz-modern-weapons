@@ -380,6 +380,12 @@ func _world_carry() -> void:
 		and absf(on_back.y - ZzWorldModel.SLING_UP * fig.height) < 0.05)
 	_check("muzzle up", -wm._model.global_basis.z.normalized().y > 0.8)
 	_check("and the off hand lets go of it", not wm.support_grip().is_finite())
+	_check("side-on, its sights to the off side, so the receiver lies flat on the pack instead of in it",
+		wm._model.global_basis.y.normalized().x < -0.7)
+	var strap := wm.get_node_or_null("SlingStrap") as ZzSlingStrap
+	var ends := ZzSlingStrap.swivels(wm.weapon_id)
+	_check("on a strap from its front swivel around the body to its rear one", strap != null and strap.visible
+		and (strap.get_child(0) as Node3D).global_position.distance_to(wm._model.global_transform * wm._model_rest.affine_inverse() * ends[0]) < 0.3)
 	fig.carry.swap = 0.0
 	wm.step(0.02)
 	var in_hand: Vector3 = wm._model.global_position
@@ -391,6 +397,7 @@ func _world_carry() -> void:
 	fig.carry.swap = 0.0
 	wm.step(0.02)
 	_check("and is back in the hand when the raise ends", wm._model.transform.is_equal_approx(wm._model_rest))
+	_check("with no strap showing", strap != null and not strap.visible)
 	fig.carry.reloading = true
 	fig.carry.reload = 1.0
 	fig.carry.support_grip = Vector3(0.1, 1.1, -0.1)

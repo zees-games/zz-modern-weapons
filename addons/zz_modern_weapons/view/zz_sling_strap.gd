@@ -1,0 +1,83 @@
+class_name ZzSlingStrap
+extends Node3D
+
+## The strap of a long gun slung on a figure's back ([ZzWorldModel]): flat webbing from the front swivel, around the gun-side
+## flank, across the chest to the off hip and back to the rear swivel. Without it the slung gun hung on nothing (judged zz_m4
+## holster). A chain of flat boxes moved every frame it shows; no mesh is rebuilt. Hidden whenever the gun is not on the back.
+
+## The strap's path between the swivels, in the figure's frame for a figure [constant PATH_HEIGHT] tall (scaled to the
+## figure's height): behind the gun-side shoulder, down the flank, across the chest, under the off arm, up the back. Each
+## point clears the stock figure's skin by at least 2.5 cm with the gun at [constant ZzWorldModel.SLING_OUT].
+const PATH := [
+	Vector3(0.30, 1.20, 0.48), Vector3(0.27, 1.10, 0.22), Vector3(0.25, 0.98, -0.10),
+	Vector3(0.02, 0.76, -0.10), Vector3(-0.25, 0.55, -0.07), Vector3(-0.33, 0.50, 0.20),
+]
+const PATH_HEIGHT := 1.8
+## Webbing width and thickness (m, at [constant PATH_HEIGHT]).
+const WIDTH := 0.032
+const THICKNESS := 0.006
+## The swivels on the gun, in the model's frame: the front one under the barrel ([code]underbarrel[/code] socket, a little
+## below it), the rear one this far toward the butt from the grip, under the stock line.
+const FRONT_DROP := 0.03
+const REAR_FROM_GRIP := 0.25
+const REAR_DROP := 0.06
+const COLOUR := Color(0.11, 0.11, 0.09)
+
+var _links: Array[MeshInstance3D] = []
+
+
+func _init() -> void:
+	name = "SlingStrap"
+	top_level = true
+	visible = false
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = COLOUR
+	mat.roughness = 0.9
+	box.material = mat
+	for i in PATH.size() + 1:
+		var link := MeshInstance3D.new()
+		link.mesh = box
+		add_child(link)
+		_links.append(link)
+
+
+## The front and rear swivels of [param id] in its model's frame.
+static func swivels(id: StringName) -> PackedVector3Array:
+	var sockets := ZzWeaponArt.socket_points(id)
+	var front: Vector3 = sockets.get("underbarrel", ZzWeaponArt.muzzle_point(id) * 0.6)
+	var grip: Vector3 = sockets.get("grip", Vector3.ZERO)
+	return PackedVector3Array([front + Vector3(0.0, -FRONT_DROP, 0.0),
+		Vector3(0.0, grip.y + REAR_DROP, grip.z + REAR_FROM_GRIP)])
+
+
+## Lays the strap from [param front] to [param rear] (world space) around [param fig] ([param height] tall); [param amount]
+## (0..1) is how far it has come out, scaling its width, 0 hides it.
+func place(fig: Transform3D, height: float, front: Vector3, rear: Vector3, amount: float) -> void:
+	visible = amount > 0.0
+	if not visible:
+		return
+	var k := height / PATH_HEIGHT
+	var points := PackedVector3Array([front])
+	for p: Vector3 in PATH:
+		points.append(fig * (p * k))
+	points.append(rear)
+	var wide := WIDTH * k * amount
+	var thick := THICKNESS * k
+	for i in _links.size():
+		var a := points[i]
+		var b := points[i + 1]
+		var along := b - a
+		var length := along.length()
+		if length < 0.0001:
+			_links[i].visible = false
+			continue
+		_links[i].visible = true
+		# Flat against the body: the wide side faces away from the figure's spine.
+		var out := (0.5 * (a + b) - fig.origin)
+		out.y = 0.0
+		var dir := along / length
+		var side := dir.cross(out).normalized() if dir.cross(out).length_squared() > 1e-8 else dir.cross(Vector3.UP).normalized()
+		var normal := side.cross(dir).normalized()
+		_links[i].global_transform = Transform3D(Basis(side * wide, normal * thick, dir * length), 0.5 * (a + b))

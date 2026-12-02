@@ -36,6 +36,9 @@ var _figure: Node3D = null
 ## Seconds into a carried reload (-1 for none), on the same clock as the body's hand path, and the magazine held in the hand.
 var _reload_clock: float = -1.0
 var _held_mag: MeshInstance3D = null
+## The strap shown while the gun is slung (made on first slinging), full width from the first frame it leaves the hand: grown
+## in only as the gun settled, the gun sat on the back with no strap for half a second (judged zz_m4 r19 f30).
+var _strap: ZzSlingStrap = null
 
 ## How far the carry must have raised the gun before a shot's flash and tracer show, and the longest they wait for it:
 ## from the low ready the muzzle points at the floor, and a tracer from there would leave the barrel sideways.
@@ -50,13 +53,19 @@ const STOWED_AT := 0.95
 ## ([constant SLING_TURNED_AT]), and goes over the gun-side shoulder (a curve [constant SLING_SWING] of the height out past
 ## the hand) to the back, rolling over to its lean only once the grip is behind the body,
 ## [constant SLING_UP] of the height up and [constant SLING_OUT] behind (on a backpack's face, not in it), muzzle up over the
-## gun-side shoulder and leaning [constant SLING_TILT_DEG] out from the head; the raise brings it back the same way. Leaning
+## gun-side shoulder and leaning [constant SLING_TILT_DEG] out from the head, carried side-on (the receiver's flat against the
+## pack, [constant SLING_ACROSS] toward the gun side), with a [ZzSlingStrap] from its swivels around the body; the raise brings
+## it back the same way. Lying flat (the sights to the back), its magazine, grip and stock went 25 cm into the bedroll at any
+## distance that kept the optic out (judged zz_m4 holster; 930 sampled rifle points inside the body, 0 side-on). Leaning
 ## toward the off shoulder, it crossed behind the head on the way and its grip sank into the pack (judged zz_m4 f28/f64). The blend spans nearly the whole
 ## lowering, so the gun never hangs muzzle-down from the lowered hand and never jumps on or off the back in a few frames. A pistol is holstered, which is not drawn: it is hidden.
 const SLING_FROM := 0.05
 const SLING_UP := 0.5
-## 0.28 left the receiver and stock inside the pack with only the optic on its face (judged zz_m4 holster).
-const SLING_OUT := 0.32
+## 0.28 left the receiver and stock inside the pack with only the optic on its face (judged zz_m4 holster); side-on, 0.40 is
+## the least that clears the bedroll.
+const SLING_OUT := 0.43
+## Toward the gun side, so the muzzle clears the head.
+const SLING_ACROSS := 0.05
 const SLING_TILT_DEG := 35.0
 const SLING_SWING := 0.15
 ## How far through the slinging the gun has turned muzzle-up (it does so beside the body, in sight).
@@ -64,6 +73,8 @@ const SLING_TURNED_AT := 0.55
 ## The outward lean while it stands beside the body: turned straight to the off-shoulder lean there, the muzzle ran through
 ## the head and only the stock showed, hanging at the leg, until it popped out behind (judged zz_m4).
 const SLING_LEAN_OUT_DEG := 15.0
+## The slung gun's turn before its tilt: muzzle up, sights to the off side, its flat against the back.
+const SIDE_ON := Basis(Vector3(0, 0, 1), Vector3(-1, 0, 0), Vector3(0, -1, 0))
 ## The dropped magazine's throw (m/s), forward and out to the gun side, so it falls clear of the legs.
 const MAG_THROW_SPEED := 1.2
 const UNSLUNG := [&"pistol"]
@@ -250,11 +261,14 @@ func _stow() -> void:
 	if fig == null:
 		_model.transform = _model_rest
 		_model.visible = carry == null or not (carry.switching and carry.swap >= STOWED_AT)
+		if _strap != null:
+			_strap.visible = false
 		return
 	_model.visible = true
 	var h := float(fig.get(&"height")) if fig.get(&"height") != null else 1.8
-	var turn := Basis(Vector3.BACK, -deg_to_rad(SLING_TILT_DEG)) * Basis(Vector3.RIGHT, PI * 0.5)
-	var back := fig.global_transform * Transform3D(turn, Vector3(0.0, SLING_UP * h, SLING_OUT * h))
+	# Side-on: muzzle up (model -Z to the figure's +Y), sights to the off side (+Y to -X), the receiver flat on the pack.
+	var turn := Basis(Vector3.BACK, -deg_to_rad(SLING_TILT_DEG)) * SIDE_ON
+	var back := fig.global_transform * Transform3D(turn, Vector3(SLING_ACROSS * h, SLING_UP * h, SLING_OUT * h))
 	back.basis = back.basis.orthonormalized() * Basis.from_scale(global_basis.get_scale())
 	var from := global_transform * _model_rest
 	var to := back * _model_rest
@@ -273,6 +287,20 @@ func _stow() -> void:
 	var side := Vector3(maxf(a.x, b.x) + SLING_SWING * h, b.y, 0.5 * (a.z + b.z))
 	xf.origin = fig.global_transform * a.lerp(side, s).lerp(side.lerp(b, s), s)
 	_model.global_transform = xf
+	_place_strap(fig, h, s)
+
+
+## The strap from the gun's swivels around [param fig], whenever the slinging [param s] has begun.
+func _place_strap(fig: Node3D, h: float, s: float) -> void:
+	var amount := 1.0 if s > 0.0 else 0.0
+	if amount <= 0.0 and _strap == null:
+		return
+	if _strap == null:
+		_strap = ZzSlingStrap.new()
+		add_child(_strap)
+	var ends := ZzSlingStrap.swivels(weapon_id)
+	var at := _model.global_transform * _model_rest.affine_inverse()
+	_strap.place(fig.global_transform, h, at * ends[0], at * ends[1], amount)
 
 
 ## A rotation blend that keeps the basis's scale (the world model is scaled to the figure).

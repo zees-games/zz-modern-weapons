@@ -435,10 +435,11 @@ static func view_profile(id: StringName) -> Dictionary:
 
 ## Third-person size of a small gun, which a hand hides at life size; the first-person hands keep life size (`hands_life`).
 const THIRD_PERSON_SCALE := {&"zz_pistol": 1.3, &"zz_smg": 1.05}
-## Third-person size by style where a weapon has no entry: the stock figure is stocky, so a life-size rifle looks a toy in its
-## hands (zz_m4 r11-r15, judged at life size: every value here was a no-op until ZzWorldModel kept its host's scale) and 1.45
-## is longer than the figure is tall (r16). The rifle sits between; the other styles keep their old ratio to it, unjudged.
-const THIRD_PERSON_STYLE_SCALE := {"rifle": 1.15, "sniper": 1.35, "smg": 1.2, "pistol": 1.3, "melee": 1.0, "throw": 1.05}
+## Third-person size by style where a weapon has no entry, on top of the figure's hand (the stock figure's is 1.7): a
+## life-size rifle looked a toy in its hands (zz_m4 r11-r15, judged when every value here was a no-op until ZzWorldModel kept
+## its host's scale), 1.45 is longer than the figure is tall (r16), and 1.15 (a 1.64 m M4 on a 1.8 m figure) dragged its butt
+## at the boots when slung and ran over the cap (r19). 0.9 makes it 1.29 m; sniper and smg keep their old ratio to it, unjudged.
+const THIRD_PERSON_STYLE_SCALE := {"rifle": 0.9, "sniper": 1.05, "smg": 0.94, "pistol": 1.3, "melee": 1.0, "throw": 1.05}
 
 
 ## The size a host draws [param id] at in a watcher's hand (1.0 when the weapon needs none).
