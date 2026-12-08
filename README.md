@@ -687,3 +687,11 @@ Only CC0 and CC BY models are used. Each was decimated and re-textured for this 
 | `zz_axe` | Wooden Axe 02 | Ulan Cabanilla | CC0 1.0 | [link](https://polyhaven.com/a/wooden_axe_02) |
 | `zz_sledge` | Sledgehammer 01 | Dylan Guzman | CC0 1.0 | [link](https://polyhaven.com/a/sledgehammer_01) |
 | `zz_hunting` | Bolt Action Rifle 7.62 | Mateusz Sadek | CC0 1.0 | [link](https://polyhaven.com/a/bolt_action_rifle_7_62) |
+
+## Status: work in progress
+
+This repository is still a big work in progress and in active development. A lot already works, but it is not ready for general release or use yet: expect rough edges, crashes and breaking changes. No dates are promised.
+
+- Weapons are added and converted progressively and quality keeps improving; see the quality note above.
+- It is meant for games built on GameSpice (see [gs-bootstrap](https://github.com/gamespice-platform/bootstrap)) and is one part of a very large codebase: many addons and many games, which is a big part of why things take time to finish and polish.
+- Report problems on the [issue tracker](https://github.com/zees-games/zz-modern-weapons/issues).
