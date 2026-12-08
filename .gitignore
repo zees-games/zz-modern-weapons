@@ -42,6 +42,12 @@ art-src/reference/
 /addons/gs_bot_record
 /addons/gs_sim
 /addons/gs_sql
+/addons/gs_fx
+/addons/gs_game
+/addons/gs_player_char
+/addons/gs_player
+/addons/gs_server
+/addons/gs_animation
 /.gs-pack
 
 # CDN source pack: restored by ./fetch-source.sh (source.lock.json), not tracked
