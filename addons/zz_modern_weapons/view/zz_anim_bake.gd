@@ -1,10 +1,9 @@
 class_name ZzAnimBake
 extends RefCounted
 
-## Samples a weapon's procedural first-person motion into keyframed tracks, from the code the game runs: a real [ZzViewModel] is driven through each
-## clip (fire or swing, reload, reload_empty, draw, holster, inspect, idle) at 60 fps and the weapon's transform is read back each frame; no number is copied.
-## Used by tools/export_anim_tracks.gd (Nightly's asset viewer plays the sidecar next to the model) and the suite.
-## Space: the view model's own (the camera's frame, no hands lens), metres, -Z forward. The sidecar format is Nightly's version 1 (lib/anim-sample.mjs).
+## Samples a weapon's procedural first-person motion into keyframed tracks from the code the game runs: a real [ZzViewModel] is driven through each clip (fire or swing, reload, reload_empty, draw, holster, inspect, idle) at 60 fps and the weapon's transform read back each frame; no number is copied.
+## Used by tools/export_anim_tracks.gd (Nightly's asset viewer plays the sidecar) and the suite.
+## Space: the view model's own (the camera's frame, no hands lens), metres, -Z forward. Sidecar format: Nightly's version 1 (lib/anim-sample.mjs).
 
 const Sidecar := preload("res://addons/gs_weapon/view/gs_weapon_anim_sidecar.gd")
 const FPS := Sidecar.FPS

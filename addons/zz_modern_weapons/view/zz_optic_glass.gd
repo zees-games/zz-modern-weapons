@@ -1,12 +1,9 @@
 class_name ZzOpticGlass
 extends RefCounted
 
-## See-through glass for a model's built-in optic, and a reticle dot on its sight line. A downloaded model paints its
-## lenses into the optic's texture, so aimed down sights the eye looks into an opaque disc (judged zz_m4: a solid
-## dark-brown plate at the aim point). Generic, measured from the mesh: in every surface whose material or surface name
-## names an optic ([constant WORDS]), the faces that look along the bore (their normal within [constant FACING] of Z)
-## and sit within [constant LENS_RADIUS] of the sight line move to a tinted transparent surface. A dot then marks the
-## sight line at the front glass. Presentation only; a model with no such faces is left as it was.
+## See-through glass for a model's built-in optic, and a reticle dot on its sight line. A downloaded model paints its lenses into the optic's texture, so aimed down sights the eye looks into an opaque disc (judged zz_m4).
+## Generic, measured from the mesh: in every surface whose material or surface name names an optic ([constant WORDS]), the faces that look along the bore (normal within [constant FACING] of Z) and sit within [constant LENS_RADIUS] of the sight line move to a tinted transparent surface.
+## A dot then marks the sight line at the front glass. Presentation only; a model with no such faces is left as it was.
 
 const WORDS: Array[String] = ["scope", "lens", "glass", "optic", "sight"]
 ## |normal.z| at or above this is a face looking along the bore.

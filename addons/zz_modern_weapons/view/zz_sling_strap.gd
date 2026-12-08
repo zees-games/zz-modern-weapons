@@ -5,11 +5,9 @@ extends Node3D
 ## flank, across the chest to the off hip and back to the rear swivel. Without it the slung gun hung on nothing (judged zz_m4
 ## holster). A chain of flat boxes moved every frame it shows; no mesh is rebuilt. Hidden whenever the gun is not on the back.
 
-## The strap's path between the swivels, in the figure's frame for a figure [constant PATH_HEIGHT] tall (scaled to the
-## figure's height): behind the gun-side shoulder, over it, down across the chest, under the off arm, up the back. The
-## first two once sat at 1.20 and 1.10, chin height on the stock figure, and the strap ended in the air beside the jaw
-## (judged zz_m4 r21); they now hug the shoulder top. The first lies on the bedroll: from the swivel straight to the
-## shoulder the strap stood out in the air behind the pack (judged zz_m4 holster).
+## The strap's path between the swivels, in the figure's frame for a figure [constant PATH_HEIGHT] tall (scaled to the figure's height): behind the gun-side shoulder, over it, down across the chest, under the off arm, up the back.
+## The first two hug the shoulder top (at chin height the strap ended in the air beside the jaw, judged zz_m4 r21). The first lies on the bedroll: straight from the swivel to the shoulder
+## the strap stood out in the air behind the pack (judged zz_m4 holster).
 const PATH := [
 	Vector3(0.30, 1.00, 0.62), Vector3(0.28, 1.02, 0.40), Vector3(0.27, 1.02, 0.15), Vector3(0.25, 0.98, -0.10),
 	Vector3(0.02, 0.76, -0.10), Vector3(-0.25, 0.55, -0.07), Vector3(-0.33, 0.50, 0.20),

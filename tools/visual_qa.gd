@@ -1,9 +1,6 @@
 extends GSGameVisualQaCapture
 
-## The visual QA capture of the modern weapons, on gs-game's shared tool (gs-game docs/visual-qa.md): each weapon's clips from the
-## first-person camera (the [ZzViewModel] and its arms), behind-right and an opponent in front (a plain person holding the same
-## weapon as a [ZzWorldModel], as everybody else sees it). Run through tools/visual_qa_shot.sh.
-##
+## The visual QA capture of the modern weapons, on gs-game's shared tool (gs-game docs/visual-qa.md): each weapon's clips from the first-person camera (the [ZzViewModel] and its arms), behind-right and an opponent in front (a plain person holding the same weapon as a [ZzWorldModel]). Run through tools/visual_qa_shot.sh.
 ## Layers: the view model draws on 1 << 17 (hidden from the outside cameras by the shared views), the person and its weapon on
 ## BODY_LAYER, which the first-person camera does not draw.
 

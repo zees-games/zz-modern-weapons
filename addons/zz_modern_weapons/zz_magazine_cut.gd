@@ -6,12 +6,9 @@ extends RefCounted
 ## measures where the magazine is ([method ZzWeaponArt.magazine_of], the `magazine` socket).
 
 
-## Cuts the detachable magazine out of the model's first mesh into its own `Magazine` node (a sibling of the mesh, the
-## same transform), so a reload can pull the real magazine out instead of leaving it seated under a substitute. The
-## connected parts whose middle lies in the measured magazine box ([method ZzWeaponArt.magazine_of]) go, or, when the magazine is not a
-## part of its own, the triangles whose centre does; surface by surface (a glb with a material per part, zz_m4's three,
-## cuts like a one-surface one). Null for a gun with no magazine, a mesh with an unindexed surface, a box that holds nothing,
-## or a cut that is no magazine's shape ([method plausible]).
+## Cuts the detachable magazine out of the model's first mesh into its own `Magazine` node (a sibling of the mesh, the same transform), so a reload can pull the real magazine out instead of leaving it seated under a substitute.
+## The connected parts whose middle lies in the measured magazine box ([method ZzWeaponArt.magazine_of]) go, or, when the magazine is not a part of its own, the triangles whose centre does; surface by surface (a glb with a material per part cuts like a one-surface one).
+## Null for a gun with no magazine, a mesh with an unindexed surface, a box that holds nothing, or a cut that is no magazine's shape ([method plausible]).
 static func split_magazine(model: Node3D, id: StringName) -> MeshInstance3D:
 	var mag := ZzWeaponArt.magazine_of(id)
 	if model == null or mag.is_empty():

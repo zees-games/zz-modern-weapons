@@ -1,10 +1,8 @@
 class_name ZzShotFx
 extends RefCounted
 
-## Muzzle flash, tracer and impact, built in code (no art file to vendor) and gone in a fraction
-## of a second. All presentation: a shot's real origin and hit are the server's. Each function
-## adds a node to [param world] that frees itself, and returns it so a test can look at it. Pass the model
-## that fired as [param world]: the node is top-level there, so it moves in world space but shares the
+## Muzzle flash, tracer and impact, built in code (no art file to vendor) and gone in a fraction of a second. All presentation: a shot's real origin and hit are the server's.
+## Each function adds a self-freeing node to [param world] and returns it so a test can look at it. Pass the model that fired as [param world]: the node is top-level there, so it moves in world space but shares the
 ## model's visibility and layers (the owner's view-model tracer is not drawn to watchers, and back).
 
 const FLASH_SECONDS := 0.05
@@ -32,10 +30,8 @@ static var _case_mesh: CylinderMesh = null
 static var _case_material: StandardMaterial3D = null
 
 
-## Flash, smoke and light at [param muzzle] (a Node3D at the barrel tip on the weapon, so it follows the
-## kick), pointing along -Z. [param size] scales it; a suppressed gun passes about a third.
-## [param quiet] marks a fitted suppressor on a gun whose own art has none. [param aimed] (down the sights) gives gs-weapon's
-## flash its aimed form, larger and lifted, so the optic does not hide it.
+## Flash, smoke and light at [param muzzle] (a Node3D at the barrel tip, so it follows the kick), pointing along -Z. [param size] scales it; a suppressed gun passes about a third.
+## [param quiet] marks a fitted suppressor on a gun whose own art has none. [param aimed] (down the sights) gives gs-weapon's flash its aimed form, larger and lifted, so the optic does not hide it.
 static func flash(
 	muzzle: Node3D, size: float = 1.0, weapon_id: StringName = &"", first_person: bool = false, quiet: bool = false,
 	aimed: bool = false
@@ -168,10 +164,8 @@ static func _brass() -> StandardMaterial3D:
 	return _case_material
 
 
-## A spent magazine let go at [param from]: it falls under gravity, tumbling, lands and lies there
-## until [constant MAG_REST_SECONDS].
-## [param throw] is its starting velocity (m/s): a watcher's magazine thrown clear of the body falls beside the legs instead of
-## sliding down the thigh, where it read as a dark rod from the gun to the knee (judged zz_m4).
+## A spent magazine let go at [param from]: it falls under gravity, tumbling, lands and lies there until [constant MAG_REST_SECONDS].
+## [param throw] is its starting velocity (m/s): a watcher's magazine thrown clear of the body falls beside the legs instead of sliding down the thigh (judged zz_m4).
 static func magazine(world: Node, from: Vector3, size: Vector3 = Vector3(0.026, 0.11, 0.04), throw: Vector3 = Vector3.ZERO,
 		floor_y: float = -INF, look: Mesh = null) -> Node3D:
 	if world == null or not world.is_inside_tree():

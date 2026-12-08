@@ -54,16 +54,9 @@ const SHOT_WAIT_SECONDS := 0.25
 const SHOT_RAISE_RATE := 2.5
 ## How far a bound carry's weapon-change stance must have gone before a gun with no sling leaves the hand, and back.
 const STOWED_AT := 0.95
-## A carried long gun is slung on the back for a weapon change instead of vanishing from the hand: over the body's
-## swap the gun hand lifts it muzzle-up in front of the gun-side shoulder ([constant SLING_HAND_GRIP]); then
-## ([constant SLING_OVER_SECONDS]) it goes over that shoulder (a curve [constant SLING_SWING] of the height out past the hand) to the back,
-## [constant SLING_UP] of the height up and [constant SLING_OUT] behind (on a backpack's face, not in it), muzzle up over the
-## gun-side shoulder and leaning [constant SLING_TILT_DEG] out from the head, carried side-on (the receiver's flat against the
-## pack, [constant SLING_ACROSS] toward the gun side), with a [ZzSlingStrap] from its swivels around the body; the raise brings
-## it back the same way. Lying flat (the sights to the back), its magazine, grip and stock went 25 cm into the bedroll at any
-## distance that kept the optic out (judged zz_m4 holster; 930 sampled rifle points inside the body, 0 side-on). Leaning
-## toward the off shoulder, it crossed behind the head on the way and its grip sank into the pack (judged zz_m4 f28/f64).
-## The off hand lets go from [constant SLING_FROM] of the swap. A pistol is holstered, which is not drawn: it is hidden.
+## A carried long gun is slung on the back for a weapon change instead of vanishing from the hand: over the body's swap the gun hand lifts it muzzle-up in front of the gun-side shoulder ([constant SLING_HAND_GRIP]); then ([constant SLING_OVER_SECONDS]) it goes over that shoulder (a curve [constant SLING_SWING] of the height out past the hand) to the back, [constant SLING_UP] of the height up and [constant SLING_OUT] behind (on a backpack's face, not in it), the raise bringing it back the same way.
+## It rides muzzle up over the gun-side shoulder, leaning [constant SLING_TILT_DEG] out from the head and side-on (the receiver's flat against the pack, [constant SLING_ACROSS] toward the gun side), with a [ZzSlingStrap] from its swivels around the body.
+## Lying flat, it went 25 cm into the bedroll; leaning toward the off shoulder it crossed behind the head (judged zz_m4 holster, f28/f64). The off hand lets go from [constant SLING_FROM] of the swap. A pistol is holstered, which is not drawn: it is hidden.
 const SLING_FROM := 0.05
 const SLING_UP := 0.44
 ## 0.28 left the receiver and stock inside the pack with only the optic on its face (judged zz_m4 holster); side-on, 0.40 is
@@ -85,12 +78,9 @@ const SIDE_ON := Basis(Vector3(0, 0, 1), Vector3(-1, 0, 0), Vector3(0, -1, 0))
 ## The dropped magazine's throw (m/s), forward and out to the gun side, so it falls clear of the legs.
 const MAG_THROW_SPEED := 1.2
 const UNSLUNG := [&"pistol"]
-## A slung gun's change of weapon, for the gun hand: up to the strap at the front of the gun-side shoulder (a 1.8 m
-## figure's frame, metres), muzzle up, so the hand lifts the gun beside the body and stays on the strap while it is on
-## the back. The stock swap drops the hand to the hip, so the gun rose to the shoulder in no hand and the empty hands
-## stayed in a carry pose round no gun (judged zz_m4 holster D1, D2).
-## 0.88 up held the hand at the chin, and the gun swung out to the shoulder away from it (judged zz_m4 r6 holster D1):
-## the gun now stays in this hand for the whole swap, in front of the gun-side shoulder.
+## A slung gun's change of weapon, for the gun hand: up to the strap at the front of the gun-side shoulder (a 1.8 m figure's frame, metres), muzzle up, so the hand lifts the gun beside the body and stays on the strap while it is on the back.
+## The stock swap drops the hand to the hip, so the gun rose to the shoulder in no hand (judged zz_m4 holster D1, D2); 0.88 up held the hand at the chin (r6 holster D1).
+## The gun now stays in this hand for the whole swap, in front of the gun-side shoulder.
 const SLING_HAND_GRIP := Vector3(0.24, 0.80, -0.10)
 const SLING_HAND_TURN := Vector3(70.0, -15.0, 0.0)
 ## Once the gun is on the back the gun hand lets go of the strap and hangs by the side over [constant RELAX_SECONDS],

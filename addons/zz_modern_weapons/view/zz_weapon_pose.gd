@@ -124,9 +124,7 @@ const THROW_KEYS: Array = [
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
 
-## Inspect: bring the weapon in, turn its right side to the eye, roll it over to show the left, settle back. The roll
-## stays shallow and the gun close: rolled further, the foregrip swings up and out of the support arm's reach. Rolled 22 degrees to
-## the left, the support palm lay flat on the handguard's side with its fingers straight up (judged zz_m4 r6 inspect D2): 12.
+## Inspect: bring the weapon in, turn its right side to the eye, roll it over to show the left, settle back. The roll stays shallow (12 degrees) and the gun close: rolled further, the foregrip swings out of the support arm's reach (judged zz_m4 r6 inspect D2).
 ## The return takes the last 30% (0.66 s), one eased segment: from 0.84 it rolled back in 8-12 frames (r6 inspect D6).
 const INSPECT_KEYS: Array = [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
@@ -136,12 +134,9 @@ const INSPECT_KEYS: Array = [
 	[0.7, Vector3(-0.06, 0.04, 0.09), Vector3(13.0, -8.0, -13.0)],
 	[1.0, Vector3.ZERO, Vector3.ZERO],
 ]
-## Inspect as a watcher sees it ([member body_keys]): the gun stays out in front of the chest (no pull toward the eye, which
-## sinks it into the torso) and turns broadside, then tips its muzzle up to show the top, with no roll (rolled upright beside
-## the head, its edge reads as a blade). It stays on the one side: turned back through the rest to the other side, the muzzle
-## swung ~70 degrees through the watcher's line in a quarter second and stood end-on at the chest (judged zz_m4 inspect f79-f83).
-## Held 3 cm up and 4 cm out, the optic rose into the chin and beard (judged zz_m4 r6 inspect D1): it is 3 cm down and 9 cm out.
-## Turned 40 degrees, its stock swung into the gun-side upper arm (r6 inspect D4): 30, and 4 cm toward the off side.
+## Inspect as a watcher sees it ([member body_keys]): the gun stays out in front of the chest (no pull toward the eye, which sinks it into the torso) and turns broadside, then tips its muzzle up to show the top, with no roll (rolled upright beside the head, its edge reads as a blade).
+## It stays on the one side: turned back through the rest, the muzzle swung ~70 degrees through the watcher's line in a quarter second (judged zz_m4 inspect f79-f83).
+## Held 3 cm down and 9 cm out (higher, the optic rose into the chin and beard); turned 30 degrees and 4 cm toward the off side (40 swung the stock into the upper arm; r6 inspect D1, D4).
 const WORLD_INSPECT_KEYS: Array = [
 	[0.0, Vector3.ZERO, Vector3.ZERO],
 	[0.22, Vector3(-0.04, -0.03, -0.11), Vector3(4.0, 26.0, 0.0)],
