@@ -2,14 +2,24 @@
 	"format": 1,
 	"mirrors": [],
 	"origin": "https://content.gamespice.net/content",
-	"packs": [
-		{
-			"id": "gamemann/zz-modern-weapons",
-			"into": "assets",
-			"kind": "store",
-			"manifest_sha256": "03a4fc4d9d1a64ed9d0a11ede24fabc59a7fe8641291b64d77002e5b8b0cf759",
-			"optional": false,
-			"version": "0.1.13"
-		}
+	"packs": [],
+	"remove": [
+		"assets/LICENSE",
+		"assets/_imported",
+		"assets/addons",
+		"assets/cfg",
+		"assets/content.lock.json",
+		"assets/fetch-content.ps1",
+		"assets/fetch-content.sh",
+		"assets/fetch-source.sh",
+		"assets/game.conf",
+		"assets/game.sh",
+		"assets/icon.svg.import",
+		"assets/licence.json",
+		"assets/project.godot",
+		"assets/provides.json",
+		"assets/requires.json",
+		"assets/source.lock.json",
+		"assets/weapons"
 	]
 }
