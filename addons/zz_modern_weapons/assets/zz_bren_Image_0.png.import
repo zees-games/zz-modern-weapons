@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://bufa1fwmku6vg"
 path="res://.godot/imported/zz_bren_Image_0.png-c27220ec0f9c2def1897a7fc7a28da25.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0aaa12da80ee5cf90818c90a8c65f3ae"
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/zz_bren_Image_0.png-c27220ec0f9c2def1897a7fc7
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

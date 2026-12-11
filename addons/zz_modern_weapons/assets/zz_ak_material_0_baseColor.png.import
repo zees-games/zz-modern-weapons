@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 uid="uid://dpriye33ibrkg"
 path="res://.godot/imported/zz_ak_material_0_baseColor.png-5d5d3847a2a7c974d5bd55285e997f3f.ctex"
 metadata={
-"vram_texture": false
+"vram_texture": true
 }
 generator_parameters={
 "md5": "56eeb3934bae9ab33e10ad2ec5d70991"
@@ -18,7 +18,7 @@ dest_files=["res://.godot/imported/zz_ak_material_0_baseColor.png-5d5d3847a2a7c9
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0
