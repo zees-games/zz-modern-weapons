@@ -3,8 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bufa1fwmku6vg"
-path="res://.godot/imported/zz_bren_Image_0.png-c27220ec0f9c2def1897a7fc7a28da25.ctex"
+path.s3tc="res://.godot/imported/zz_bren_Image_0.png-c27220ec0f9c2def1897a7fc7a28da25.s3tc.ctex"
 metadata={
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/zz_modern_weapons/assets/zz_bren_Image_0.png"
-dest_files=["res://.godot/imported/zz_bren_Image_0.png-c27220ec0f9c2def1897a7fc7a28da25.ctex"]
+dest_files=["res://.godot/imported/zz_bren_Image_0.png-c27220ec0f9c2def1897a7fc7a28da25.s3tc.ctex"]
 
 [params]
 

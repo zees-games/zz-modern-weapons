@@ -3,8 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpriye33ibrkg"
-path="res://.godot/imported/zz_ak_material_0_baseColor.png-5d5d3847a2a7c974d5bd55285e997f3f.ctex"
+path.s3tc="res://.godot/imported/zz_ak_material_0_baseColor.png-5d5d3847a2a7c974d5bd55285e997f3f.s3tc.ctex"
 metadata={
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/zz_modern_weapons/assets/zz_ak_material_0_baseColor.png"
-dest_files=["res://.godot/imported/zz_ak_material_0_baseColor.png-5d5d3847a2a7c974d5bd55285e997f3f.ctex"]
+dest_files=["res://.godot/imported/zz_ak_material_0_baseColor.png-5d5d3847a2a7c974d5bd55285e997f3f.s3tc.ctex"]
 
 [params]
 

@@ -3,8 +3,9 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://3er7g5bpjo7q"
-path="res://.godot/imported/zz_mp5_Scene_-_Root_baseColor.png-d92f69662c66b8c3e7dc1b7d292451ef.ctex"
+path.s3tc="res://.godot/imported/zz_mp5_Scene_-_Root_baseColor.png-d92f69662c66b8c3e7dc1b7d292451ef.s3tc.ctex"
 metadata={
+"imported_formats": ["s3tc_bptc"],
 "vram_texture": true
 }
 generator_parameters={
@@ -14,7 +15,7 @@ generator_parameters={
 [deps]
 
 source_file="res://addons/zz_modern_weapons/assets/zz_mp5_Scene_-_Root_baseColor.png"
-dest_files=["res://.godot/imported/zz_mp5_Scene_-_Root_baseColor.png-d92f69662c66b8c3e7dc1b7d292451ef.ctex"]
+dest_files=["res://.godot/imported/zz_mp5_Scene_-_Root_baseColor.png-d92f69662c66b8c3e7dc1b7d292451ef.s3tc.ctex"]
 
 [params]
 
