@@ -31,3 +31,4 @@ jobs:
         with:
             pack: true
             pack-owned-addons: true
+            server-compat: false  # ONE-OFF (#21897): remove in the next commit; gs_weapon 78 needs the server lock that follows
