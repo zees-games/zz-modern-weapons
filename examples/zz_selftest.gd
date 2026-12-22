@@ -3,7 +3,7 @@ extends "zz_selftest_presentation.gd"
 ## The headless suite. Counts sections entered against finished and a total of checks, because a script error
 ## aborts a section after it announced itself. It cannot see how the weapons look: tools/screenshot.sh does.
 
-const CHECKS := 911
+const CHECKS := 914
 
 
 func _ready() -> void:
@@ -17,6 +17,7 @@ func _ready() -> void:
 	_packs()
 	_art()
 	_weapon_art_hook()
+	_download_groups()
 	_arsenal_spread()
 	_fire_bloom()
 	_pose()
@@ -50,6 +51,28 @@ func _weapon_art_hook() -> void:
 	for a: Resource in art:
 		ids_ok = ids_ok and paths.get(a.get(&"id"), "") == a.get(&"model_path")
 	_check("every art carries the pack's model for its id", ids_ok)
+	_end()
+
+
+## groups.json splits the pack by weapon for a web player, who fetches only the weapons the game names.
+func _download_groups() -> void:
+	_begin("download groups")
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://groups.json"))
+	var rules: Dictionary = doc if doc is Dictionary else {}
+	var ids := ZzWeaponIds.all()
+	var ungrouped := PackedStringArray()
+	for id in ids:
+		var own: Array = rules.get(String(id), [])
+		if not own.has("_imported/%s-*" % String(ZzSpawnProvider.model_paths().get(id, "")).get_file()):
+			ungrouped.append(String(id))
+	_check("every weapon's model is in the group named after it %s" % ungrouped, ungrouped.is_empty())
+	_check("and no group is named after anything else", rules.keys().all(func(group: String) -> bool: return ids.has(StringName(group))))
+	var strays := PackedStringArray()
+	for group: String in rules:
+		for rule: String in rules[group]:
+			if not rule.begins_with("_imported/%s." % group) and not rule.begins_with("_imported/%s_" % group):
+				strays.append(rule)
+	_check("a group takes only its own weapon's files %s" % strays, strays.is_empty())
 	_end()
 
 
