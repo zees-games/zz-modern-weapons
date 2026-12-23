@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://addons/zz_modern_weapons/assets/zz_shotgun.glb" id="1"]
+
+[node name="zz_shotgun" type="Node3D"]
+
+[node name="Level" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.70595, -0.70825, 0.00256, 0.6803, 0.67708, -0.28065, 0.19704, 0.19987, 0.95981, 0.00293, -0.06385, 0)

@@ -63,7 +63,9 @@ func _download_groups() -> void:
 	var ungrouped := PackedStringArray()
 	for id in ids:
 		var own: Array = rules.get(String(id), [])
-		if not own.has("_imported/%s-*" % String(ZzSpawnProvider.model_paths().get(id, "")).get_file()):
+		# A "<name>_level.tscn" only turns <name>.glb upright, and the group holds the glb's import.
+		var file := String(ZzSpawnProvider.model_paths().get(id, "")).get_file().replace("_level.tscn", ".glb")
+		if not own.has("_imported/%s-*" % file):
 			ungrouped.append(String(id))
 	_check("every weapon's model is in the group named after it %s" % ungrouped, ungrouped.is_empty())
 	_check("and no group is named after anything else", rules.keys().all(func(group: String) -> bool: return ids.has(StringName(group))))

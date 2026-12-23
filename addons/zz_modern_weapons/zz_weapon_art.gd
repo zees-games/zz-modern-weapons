@@ -71,7 +71,7 @@ const TABLE := {
 		],
 	},
 	&"zz_shotgun": {
-		"model": "zz_shotgun.glb", "style": "rifle", "length": 1.05, "muzzle": 0.68,
+		"model": "zz_shotgun_level.tscn", "style": "rifle", "length": 1.05, "muzzle": 0.68,
 		"parts": [
 			[Vector3(0.035, 0.035, 0.62), Vector3(0, 0.04, -0.28), "c", 0],
 			[Vector3(0.04, 0.035, 0.30), Vector3(0, 0.0, -0.20), "c", 1],
