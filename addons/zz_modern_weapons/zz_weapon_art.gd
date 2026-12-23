@@ -96,7 +96,7 @@ const TABLE := {
 		],
 	},
 	&"zz_revolver": {
-		"model": "zz_revolver.glb", "style": "pistol", "length": 0.28, "muzzle": 0.24,
+		"model": "zz_revolver_level.tscn", "style": "pistol", "length": 0.28, "muzzle": 0.24,
 		"view": {"hold": Vector3(0.14, -0.15, -0.34)},
 		"parts": [[Vector3(0.03, 0.04, 0.26), Vector3(0, 0.04, -0.08), "b", 2]],
 	},

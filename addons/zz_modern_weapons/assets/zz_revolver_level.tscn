@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://addons/zz_modern_weapons/assets/zz_revolver.glb" id="1"]
+
+[node name="zz_revolver" type="Node3D"]
+
+[node name="Level" parent="." instance=ExtResource("1")]
+transform = Transform3D(0.93969, -0.34202, 0, 0.34202, 0.93969, 0, 0, 0, 1, 0.00283, 0, 0)
