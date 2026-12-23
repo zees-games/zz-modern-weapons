@@ -3,7 +3,7 @@ extends "zz_selftest_presentation.gd"
 ## The headless suite. Counts sections entered against finished and a total of checks, because a script error
 ## aborts a section after it announced itself. It cannot see how the weapons look: tools/screenshot.sh does.
 
-const CHECKS := 914
+const CHECKS := 915
 
 
 func _ready() -> void:
@@ -55,6 +55,10 @@ func _weapon_art_hook() -> void:
 
 
 ## groups.json splits the pack by weapon for a web player, who fetches only the weapons the game names.
+## The one group that is not a weapon: files the pack carries that no client asks for.
+const UNUSED_GROUP := "unused_textures"
+
+
 func _download_groups() -> void:
 	_begin("download groups")
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://groups.json"))
@@ -68,13 +72,28 @@ func _download_groups() -> void:
 		if not own.has("_imported/%s-*" % file):
 			ungrouped.append(String(id))
 	_check("every weapon's model is in the group named after it %s" % ungrouped, ungrouped.is_empty())
-	_check("and no group is named after anything else", rules.keys().all(func(group: String) -> bool: return ids.has(StringName(group))))
+	_check("and no group is named after anything else", rules.keys().all(func(group: String) -> bool: return group == UNUSED_GROUP or ids.has(StringName(group))))
 	var strays := PackedStringArray()
 	for group: String in rules:
+		if group == UNUSED_GROUP:
+			continue
 		for rule: String in rules[group]:
 			if not rule.begins_with("_imported/%s." % group) and not rule.begins_with("_imported/%s_" % group):
 				strays.append(rule)
 	_check("a group takes only its own weapon's files %s" % strays, strays.is_empty())
+	# The loose textures beside the glbs are not imported but still ship, so they sit in a group no client asks for.
+	var loose := PackedStringArray()
+	var assets := "addons/zz_modern_weapons/assets"
+	for file in DirAccess.get_files_at("res://" + assets):
+		if not file.begins_with("zz_") or not (file.ends_with(".jpg.import") or file.ends_with(".png.import")):
+			continue
+		var path := assets.path_join(file.trim_suffix(".import"))
+		var marker := ConfigFile.new()
+		marker.load("res://%s/%s" % [assets, file])
+		var grouped: bool = rules.get(UNUSED_GROUP, []).any(func(rule: String) -> bool: return path.match(rule))
+		if marker.get_value("remap", "importer", "") != "skip" or not grouped:
+			loose.append(file)
+	_check("every loose texture is skipped by the import and kept from players %s" % loose, loose.is_empty())
 	_end()
 
 
