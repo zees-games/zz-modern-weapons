@@ -6,4 +6,6 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 tool="${GS_BOOTSTRAP:-$HERE/../gs-bootstrap}/tools/fetch_lock.sh"
 [ -x "$tool" ] || { echo "fetch-source: gs-bootstrap is not beside this checkout; clone it or set GS_BOOTSTRAP" >&2; exit 2; }
-exec "$tool" "$HERE/source.lock.json" --root "$HERE" "$@"
+"$tool" "$HERE/source.lock.json" --root "$HERE" "$@"
+# The source pack 0.1.0 still carries the old importing .import files: put the tracked skip markers back.
+git -C "$HERE" checkout -q -- ':(glob)addons/zz_modern_weapons/assets/*.jpg.import' ':(glob)addons/zz_modern_weapons/assets/*.png.import'

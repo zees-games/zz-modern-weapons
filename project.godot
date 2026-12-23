@@ -29,11 +29,14 @@ enabled=PackedStringArray("res://addons/zz_modern_weapons/plugin.cfg")
 [importer_defaults]
 
 texture={
+"compress/mode": 2,
+"mipmaps/generate": true,
 "detect_3d/compress_to": 0
 }
 
 [rendering]
 
+textures/vram_compression/import_etc2_astc=true
 textures/vram_compression/import_s3tc_bptc=true
 
 renderer/rendering_method="gl_compatibility"

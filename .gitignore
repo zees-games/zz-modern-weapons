@@ -294,6 +294,5 @@ art-src/reference/
 /addons/zz_modern_weapons/assets/zz_vss_bake.jpg
 /addons/zz_modern_weapons/assets/zz_vss_metal_roughness.jpg
 
-# Godot writes a .import beside every restored jpg of the CDN source pack; it is regenerated on import, never part of the pack.
-# Keep it out of source.lock.json: delete these files before a --source-lock publish (the raw publisher packs whatever is on disk).
-/addons/zz_modern_weapons/assets/*.jpg.import
+# The restored jpg/png beside the glbs are stale extraction copies (the glbs embed their textures): their tracked
+# .import says importer="skip", so they are never imported (lossless, 140 MiB of the pack before).
