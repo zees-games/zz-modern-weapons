@@ -176,6 +176,8 @@ const TABLE := {
 		"parts": [[Vector3(0.05, 0.1, 0.45), Vector3(0, 0.02, -0.0), "b", 0]],
 		"magazine": {"box": AABB(Vector3(-0.026, 0.06, -0.125), Vector3(0.052, 0.035, 0.278))},
 		"sockets": {"magazine": Vector3(0.0, 0.064, 0.0)},
+		# One untextured blue-grey island filled the aimed view as a blue slab, and the half-metal body mirrored the sky.
+		"finish": {"metallic": 0.2, "roughness": 0.6, "paint": [{"uv": Rect2(0.787, 0.0, 0.082, 0.2168), "fill": Color(0.17, 0.168, 0.18)}]},
 	},
 	&"zz_aa12": {
 		"model": "zz_aa12.glb", "style": "rifle", "length": 0.97, "muzzle": 0.669,
@@ -321,6 +323,7 @@ static func instantiate(id: StringName) -> Node3D:
 ## Samples every textured surface of [param model] anisotropically. A handguard seen edge-on from the shoulder
 ## speckled under plain mipmapping (its normal and metal maps alias at that angle; judged zz_m4 inspect). A row's
 ## `finish` softens a fine normal map (`normal_scale`): still read as grey speckle at full depth (zz_m4 r6 inspect D7). `tint` darkens a named material's base colour (1 is as authored).
+## `paint` repaints UV rects of the base colour texture, `on` one named material or all (see [method _painted]).
 static func _filter_anisotropic(model: Node3D, finish: Dictionary) -> void:
 	var bumps := float(finish.get("normal_scale", 1.0))
 	for node in model.find_children("*", "MeshInstance3D", true, false):
@@ -345,6 +348,44 @@ static func _filter_anisotropic(model: Node3D, finish: Dictionary) -> void:
 				if tint.has(mat.resource_name):
 					var v := float(tint[mat.resource_name])
 					mat.albedo_color = Color(v, v, v)
+				# Once per material: the decompress and the pixel loop are a load cost, not one per instance.
+				if finish.has("paint") and mat.albedo_texture != null and not mat.has_meta(&"zz_painted"):
+					var painted := _painted(mat.albedo_texture, mat.resource_name, finish["paint"] as Array)
+					if painted != null:
+						mat.albedo_texture = painted
+						mat.set_meta(&"zz_painted", true)
+
+
+## A copy of [param texture] with each `uv` rect of [param paint] repainted: `fill` replaces the colour, `cap` scales any
+## brighter texel down to that luminance and leaves the darker ones. Null when nothing is meant for [param material] or the
+## pixels cannot be read.
+static func _painted(texture: Texture2D, material: String, paint: Array) -> ImageTexture:
+	var wanted := paint.filter(func(e: Dictionary) -> bool: return String(e.get("on", material)) == material)
+	if wanted.is_empty():
+		return null
+	var image := texture.get_image()
+	if image == null or (image.is_compressed() and image.decompress() != OK):
+		GSLog.warn(CHANNEL, "cannot repaint %s; left as authored" % texture.resource_path)
+		return null
+	image.clear_mipmaps()
+	var size := Vector2(image.get_size())
+	for entry: Dictionary in wanted:
+		var uv: Rect2 = entry["uv"]
+		var rect := Rect2i(Vector2i((uv.position * size).floor()), Vector2i((uv.size * size).ceil()))
+		rect = rect.intersection(Rect2i(Vector2i.ZERO, image.get_size()))
+		if entry.has("fill"):
+			image.fill_rect(rect, entry["fill"] as Color)
+			continue
+		var cap := float(entry["cap"])
+		for y in range(rect.position.y, rect.end.y):
+			for x in range(rect.position.x, rect.end.x):
+				var texel := image.get_pixel(x, y)
+				var light := texel.get_luminance()
+				if light > cap:
+					var k := cap / light
+					image.set_pixel(x, y, Color(texel.r * k, texel.g * k, texel.b * k, texel.a))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
 
 
 ## Travel of the slide part in metres (0 when the weapon has none).

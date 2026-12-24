@@ -217,6 +217,9 @@ func _pose_reload(rifle: ZzModernWeaponPose) -> void:
 				mirrored += 1
 	pistol.free()
 	_check("the pistol's slide is not a brown mirror", mirrored == 0)
+	# Middle of the blue-grey island on the P90.
+	var slab := _albedo_texel(&"zz_p90", Vector2(0.828, 0.1))
+	_check("the P90 has no blue slab (blue over red %.2f)" % (slab.b - slab.r), slab.a > 0.0 and absf(slab.b - slab.r) < 0.03)
 	_check("pistol and dmr classes resolve", ZzWeaponArt.reload_class_of(&"zz_deagle") == &"pistol" and ZzWeaponArt.reload_class_of(&"zz_dmr") == &"dmr")
 	ZzWeaponArt._reload_classes[&"zz_ak"] = &"pistol"
 	_check("a reload class override picks the pistol keys", ZzModernWeaponPose.reload_keys_for(&"zz_ak") == kp)
@@ -660,3 +663,25 @@ func _world_carry_reload(fig: FakeFigure, wm: ZzWorldModel, skeleton: Skeleton3D
 	for _i in 20:
 		wm.step(1.0 / 60.0)
 	_check("and is gone once seated", mag != null and not mag.visible)
+
+
+## The base colour of [param id]'s first textured surface (of [param material], when named) at [param uv], as the game draws it; clear when there is none.
+func _albedo_texel(id: StringName, uv: Vector2, material := "") -> Color:
+	var model := ZzWeaponArt.instantiate(id)
+	var texel := Color(0, 0, 0, 0)
+	var mat: BaseMaterial3D = null
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count():
+			var found := mi.mesh.surface_get_material(s) as BaseMaterial3D
+			if mat == null and found != null and found.albedo_texture != null and (material == "" or found.resource_name == material):
+				mat = found
+		if mat == null:
+			continue
+		var image := mat.albedo_texture.get_image()
+		if image.is_compressed():
+			image.decompress()
+		texel = image.get_pixelv(Vector2i(uv * Vector2(image.get_size())))
+		texel.a = 1.0
+		break
+	model.free()
+	return texel
