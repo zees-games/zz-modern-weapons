@@ -29,7 +29,7 @@ static func asset_dir() -> String:
 const TABLE := {
 	&"zz_m4": {
 		"model": "zz_m4.glb", "style": "rifle", "length": 0.84, "muzzle": 0.50, "finish": {"normal_scale": 0.2, "roughness": 0.62, "metallic": 0.45},
-		"view": {"sight": "red_dot"},  # Its modelled scope has solid lenses: the window is cut through, with a dot.
+		"view": {"sight": "red_dot", "window": 1.6},  # Solid lenses: a window with a dot is cut through, small enough to leave the scope whole.
 		"parts": [
 			[Vector3(0.05, 0.09, 0.30), Vector3(0, 0.02, -0.02), "b", 0],
 			[Vector3(0.025, 0.025, 0.36), Vector3(0, 0.03, -0.33), "c", 0],

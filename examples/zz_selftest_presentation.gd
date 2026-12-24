@@ -107,7 +107,10 @@ func _pose_sights() -> void:
 		if not at.is_equal_approx(Vector2(-aim.x, -aim.y)):
 			unsighted.append(String(id))
 	_check("every unscoped gun aims through its own sight point (not: %s)" % ", ".join(unsighted), unsighted.is_empty())
-	_check("the m4's solid scope is opened by a red-dot window", String(ZzWeaponArt.view_profile(ZzWeaponIds.M4).get("sight", "")) == "red_dot")
+	var m4: Dictionary = ZzWeaponArt.view_profile(ZzWeaponIds.M4)
+	var window := float(m4.get("window", 0.0))
+	_check("the m4's solid scope is opened by a red-dot window its housing holds (%s deg)" % window,
+		String(m4.get("sight", "")) == "red_dot" and window > 0.0 and window < 2.0)
 
 
 ## The reload half of the pose section: the rifle rolls and settles, every gun resolves keys.
