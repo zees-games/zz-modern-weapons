@@ -7,7 +7,9 @@ extends RefCounted
 
 ## The sprint carry of every weapon, as an offset from the hip hold: in, up and away from the eye. zee's own carries
 ## lower the weapon and pull it closer, which puts most of these models under the screen.
-const SPRINT_CARRY := Vector3(-0.08, 0.025, -0.16)
+const SPRINT_CARRY := Vector3(-0.08, 0.025, -0.30)
+## A weapon whose own bulk still fills the view from [constant SPRINT_CARRY] is carried lower.
+const SPRINT_CARRY_OF := {&"zz_m79": Vector3(-0.08, -0.04, -0.30)}
 ## Weapon ids that carry a heavy launcher's pose; every other gun is picked by its art style.
 const LAUNCHERS: Array[StringName] = [&"zz_m79", &"zz_rpg"]
 
@@ -69,7 +71,7 @@ static func build(dressed: bool = true) -> Array:
 				art.set(&"view_offset", hold["offset"])
 				art.set(&"view_rotation", hold["rotation"])
 				art.set(&"view_scale", hold["scale"])
-			art.set(&"sprint_offset", SPRINT_CARRY)
+			art.set(&"sprint_offset", SPRINT_CARRY_OF.get(id, SPRINT_CARRY))
 			if ZzWeaponArt.motion_of(id) == &"gun":
 				_clear_the_eye(art, id)
 			if LAUNCHERS.has(id):
