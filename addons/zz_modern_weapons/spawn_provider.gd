@@ -69,16 +69,22 @@ static func art_rows() -> Dictionary:
 		var style := reload_style(id)
 		if style != &"":
 			out[id]["reload"] = {"style": String(style)}
+		if id == &"zz_rpg":
+			# A rocket down the muzzle; the host's default for a launcher is a grenade and its case.
+			out[id]["reload"].merge({"round": "rocket", "eject": "none"})
 	return out
 
 
 ## The reload a host's rig should play, where the borrowed base would play the wrong one, else &"": a shotgun loaded
 ## a shell at a time is a tube reload (its base, a rifle, swung a magazine out and the arsenal cut it mid-swing), and
-## a revolver swings out its cylinder (its base, a pistol, held a box magazine to it). A tube-class gun fed from a box (the AA-12) keeps the base's magazine reload.
+## a revolver swings out its cylinder (its base, a pistol, held a box magazine to it), and a breech launcher is loaded a
+## round at a time (with no style the host's hand carried a shotgun shell). A tube-class gun fed from a box (the AA-12) keeps the base's magazine reload.
 static func reload_style(id: StringName) -> StringName:
 	var kind := ZzWeaponArt.reload_class_of(id)
 	if kind == &"revolver":
 		return &"revolver"
+	if kind == &"breech":
+		return &"launcher"
 	if kind != &"tube":
 		return &""
 	var row: Dictionary = ZzWeaponConfig.defaults().get(String(ZzWeaponIds.short_name(id)), {})

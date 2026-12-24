@@ -69,6 +69,8 @@ const TABLE := {
 		"model": "zz_pistol.glb", "style": "pistol", "length": 0.20, "muzzle": 0.165,
 		"view": {"scale": 0.92},
 		"magazine": {"foot": Vector3(0.0, -0.053, 0.006), "size": Vector3(0.022, 0.095, 0.033), "rake": 16.0},
+		# Flat metal and roughness: the dark slide mirrored the ground and read brown.
+		"finish": {"metallic": 0.2, "roughness": 0.6},
 		"parts": [
 			[Vector3(0.03, 0.035, 0.19), Vector3(0, 0.04, -0.03), "b", 0],
 			[Vector3(0.032, 0.11, 0.04), Vector3(0, -0.04, 0.025), "b", 1],
@@ -166,6 +168,8 @@ const TABLE := {
 		"view": {"scale": 0.87, "kick": 5.0, "back": 0.04},
 		"magazine": {"surface": "Magazine", "size": Vector3(0.025, 0.12, 0.045)},
 		"parts": [[Vector3(0.035, 0.05, 0.26), Vector3(0, 0.04, -0.06), "b", 2]],
+		# The slide's base colour is near white against a dark frame: aimed, a pale slab covered the view.
+		"finish": {"tint": {"Slide": 0.45}},
 	},
 	&"zz_p90": {
 		"model": "zz_p90.glb", "style": "smg", "length": 0.50, "muzzle": 0.20, "bullpup": true,
@@ -316,7 +320,7 @@ static func instantiate(id: StringName) -> Node3D:
 
 ## Samples every textured surface of [param model] anisotropically. A handguard seen edge-on from the shoulder
 ## speckled under plain mipmapping (its normal and metal maps alias at that angle; judged zz_m4 inspect). A row's
-## `finish` softens a fine normal map (`normal_scale`): still read as grey speckle at full depth (zz_m4 r6 inspect D7).
+## `finish` softens a fine normal map (`normal_scale`): still read as grey speckle at full depth (zz_m4 r6 inspect D7). `tint` darkens a named material's base colour (1 is as authored).
 static func _filter_anisotropic(model: Node3D, finish: Dictionary) -> void:
 	var bumps := float(finish.get("normal_scale", 1.0))
 	for node in model.find_children("*", "MeshInstance3D", true, false):
@@ -336,6 +340,11 @@ static func _filter_anisotropic(model: Node3D, finish: Dictionary) -> void:
 				if finish.has("metallic"):
 					mat.metallic_texture = null
 					mat.metallic = float(finish["metallic"])
+				# Set, not multiplied: the material is shared by every instance of the model.
+				var tint: Dictionary = finish.get("tint", {})
+				if tint.has(mat.resource_name):
+					var v := float(tint[mat.resource_name])
+					mat.albedo_color = Color(v, v, v)
 
 
 ## Travel of the slide part in metres (0 when the weapon has none).

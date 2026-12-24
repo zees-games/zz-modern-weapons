@@ -190,6 +190,33 @@ func _pose_reload(rifle: ZzModernWeaponPose) -> void:
 	_check("the pistols share a pistol reload that differs from the rifle's", kp == ZzModernWeaponPose.reload_keys_for(&"zz_deagle") and kp != ZzModernWeaponPose.reload_keys_for(&"zz_m4"))
 	_check("the dmr has its own reload", ZzModernWeaponPose.reload_keys_for(&"zz_dmr") != ZzModernWeaponPose.reload_keys_for(&"zz_m4") and ZzModernWeaponPose.reload_keys_for(&"zz_dmr") != kp)
 	_check("the revolver reloads its cylinder, not a box magazine", ZzSpawnProvider.reload_style(&"zz_revolver") == &"revolver")
+	var rpg_reload: Dictionary = ZzSpawnProvider.art_rows()[&"zz_rpg"].get("reload", {})
+	_check("the RPG's reload hand carries a rocket to a launcher, not a shotgun shell", rpg_reload.get("style") == "launcher" and rpg_reload.get("round") == "rocket" and rpg_reload.get("eject") == "none")
+	_check("the M79 is a launcher reload too", ZzSpawnProvider.reload_style(&"zz_m79") == &"launcher")
+	var fetch := FileAccess.get_file_as_string("res://fetch-source.sh")
+	var lock: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://source.lock.json"))
+	var stale_hash := false
+	for pack: Dictionary in lock.get("packs", []):
+		stale_hash = stale_hash or pack.has("manifest_sha256_by_origin")
+	_check("fetch-source pins one manifest hash for every origin and never overwrites tracked files", not stale_hash and fetch.contains("--keep-existing"))
+	var slide_tinted := 0
+	var deagle := ZzWeaponArt.instantiate(&"zz_deagle")
+	for mi: MeshInstance3D in deagle.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(s) as BaseMaterial3D
+			if mat != null and mat.resource_name == "Slide" and is_equal_approx(mat.albedo_color.r, 0.45):
+				slide_tinted += 1
+	deagle.free()
+	_check("the Deagle's pale slide is darkened", slide_tinted > 0)
+	var pistol := ZzWeaponArt.instantiate(&"zz_pistol")
+	var mirrored := 0
+	for mi: MeshInstance3D in pistol.find_children("*", "MeshInstance3D", true, false):
+		for s in mi.mesh.get_surface_count():
+			var mat := mi.mesh.surface_get_material(s) as BaseMaterial3D
+			if mat != null and mat.metallic > 0.25:
+				mirrored += 1
+	pistol.free()
+	_check("the pistol's slide is not a brown mirror", mirrored == 0)
 	_check("pistol and dmr classes resolve", ZzWeaponArt.reload_class_of(&"zz_deagle") == &"pistol" and ZzWeaponArt.reload_class_of(&"zz_dmr") == &"dmr")
 	ZzWeaponArt._reload_classes[&"zz_ak"] = &"pistol"
 	_check("a reload class override picks the pistol keys", ZzModernWeaponPose.reload_keys_for(&"zz_ak") == kp)

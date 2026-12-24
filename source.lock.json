@@ -8,9 +8,6 @@
 			"into": "",
 			"kind": "store",
 			"manifest_sha256": "727baaa4920bb214a34d86da7f894511416b92de2f1589d6943aeca04ba5eed9",
-			"manifest_sha256_by_origin": {
-				"https://dev.dotgames.org/content": "242ce7d03b9a0fb502086b205abceadf2476f7752427b0c3eedeab432cca3d3a"
-			},
 			"optional": false,
 			"version": "0.1.0"
 		}
