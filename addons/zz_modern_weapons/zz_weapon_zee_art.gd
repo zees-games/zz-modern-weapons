@@ -5,17 +5,22 @@ extends RefCounted
 ## This pack may not require zee, so no zee class is named here: each is looked up by its global name when called, and without zee the answer is empty (the pack draws itself with [ZzViewModel] / [ZzWorldModel]).
 ## The model, muzzle, third-person size and hold come from [method ZzSpawnProvider.art_rows]; zee's table only lends the arm pose and the reload keys of a similar weapon.
 
+## The sprint carry of every weapon, as an offset from the hip hold: in, up and away from the eye. zee's own carries
+## lower the weapon and pull it closer, which puts most of these models under the screen.
+const SPRINT_CARRY := Vector3(-0.08, 0.025, -0.16)
 ## Weapon ids that carry a heavy launcher's pose; every other gun is picked by its art style.
-## The sprint carry of a long gun and of a thrown thing, as an offset from the hip hold. zee's own carries drop a
-## rifle 16 cm and pull it 16 cm toward the eye, which puts most of these models under the screen.
-const GUN_SPRINT := Vector3(-0.04, -0.03, 0.02)
-const THROWN_SPRINT := Vector3(0.0, -0.03, 0.02)
 const LAUNCHERS: Array[StringName] = [&"zz_m79", &"zz_rpg"]
 
 ## style -> the zee table factory whose pose and reload the weapon borrows.
 const BASE_BY_STYLE := {
 	"pistol": &"pistol", "smg": &"smg", "rifle": &"rifle", "sniper": &"marksman", "melee": &"knife", "throw": &"frag",
 }
+
+## How far ahead of the eye an aimed gun's back end stays (metres). Zee holds a gun off the near plane only when it finds
+## the model's own sight; the others put their stock through the eye and filled the screen.
+const AIM_CLEAR := 0.20
+## Guns that need more room than that: a rear cone or an open drum right behind the sight.
+const AIM_CLEAR_OF := {&"zz_rpg": 0.30, &"zz_revolver": 0.34, &"zz_shotgun": 0.36}
 
 
 ## Where a melee weapon's grip sits in the first person, the way its blade points from there (up, leaning in toward the
@@ -64,11 +69,27 @@ static func build(dressed: bool = true) -> Array:
 				art.set(&"view_offset", hold["offset"])
 				art.set(&"view_rotation", hold["rotation"])
 				art.set(&"view_scale", hold["scale"])
-			elif _base_of(id) != &"pistol":
-				art.set(&"sprint_offset", THROWN_SPRINT if _base_of(id) == &"frag" else GUN_SPRINT)
+			art.set(&"sprint_offset", SPRINT_CARRY)
+			if ZzWeaponArt.motion_of(id) == &"gun":
+				_clear_the_eye(art, id)
+			if LAUNCHERS.has(id):
+				# zee's launcher pose holds the tube at head height, inside these survivors' heads.
+				art.set(&"pose", &"rifle")
 		out.append(art)
 
 	return out
+
+
+## Moves [param art]'s aim hold straight out until the gun's back end is [constant AIM_CLEAR] (or its own
+## [constant AIM_CLEAR_OF]) ahead of the eye. The eye
+## relief grows by the same amount, so the sight stays on the axis and zee reads the same rear point.
+static func _clear_the_eye(art: Resource, id: StringName) -> void:
+	var row: Dictionary = ZzWeaponArt.TABLE[id]
+	var hold: Vector3 = art.get(&"aim_offset")
+	var back := (float(row["length"]) - float(row["muzzle"])) * float(art.get(&"view_scale"))
+	var push := maxf(0.0, hold.z + back + float(AIM_CLEAR_OF.get(id, AIM_CLEAR)))
+	art.set(&"aim_offset", hold + Vector3(0.0, 0.0, -push))
+	art.set(&"aim_eye_relief", float(art.get(&"aim_eye_relief")) + push)
 
 
 ## The reload part that is [param id]'s own magazine ([method reload_part]).

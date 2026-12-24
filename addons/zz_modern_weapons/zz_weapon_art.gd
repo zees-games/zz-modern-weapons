@@ -66,6 +66,7 @@ const TABLE := {
 	},
 	&"zz_pistol": {
 		"model": "zz_pistol.glb", "style": "pistol", "length": 0.20, "muzzle": 0.165,
+		"view": {"scale": 0.92},
 		"magazine": {"foot": Vector3(0.0, -0.053, 0.006), "size": Vector3(0.022, 0.095, 0.033), "rake": 16.0},
 		"parts": [
 			[Vector3(0.03, 0.035, 0.19), Vector3(0, 0.04, -0.03), "b", 0],
@@ -74,6 +75,7 @@ const TABLE := {
 	},
 	&"zz_shotgun": {
 		"model": "zz_shotgun_level.tscn", "style": "rifle", "length": 1.05, "muzzle": 0.68,
+		"view": {"scale": 0.58},
 		"parts": [
 			[Vector3(0.035, 0.035, 0.62), Vector3(0, 0.04, -0.28), "c", 0],
 			[Vector3(0.04, 0.035, 0.30), Vector3(0, 0.0, -0.20), "c", 1],
@@ -83,6 +85,7 @@ const TABLE := {
 	},
 	&"zz_smg": {
 		"model": "zz_smg.glb", "style": "smg", "length": 0.62, "muzzle": 0.45,
+		"view": {"scale": 0.78},
 		"magazine": {"surface": "Cartridge", "foot": Vector3(-0.003, -0.092, -0.104), "size": Vector3(0.028, 0.15, 0.182)},
 		"parts": [
 			[Vector3(0.045, 0.08, 0.30), Vector3(0, 0.02, -0.02), "b", 0],
@@ -100,23 +103,24 @@ const TABLE := {
 	},
 	&"zz_revolver": {
 		"model": "zz_revolver_level.tscn", "style": "pistol", "length": 0.28, "muzzle": 0.24,
-		"view": {"hold": Vector3(0.14, -0.15, -0.34)},
+		"view": {"scale": 0.84, "hold": Vector3(0.14, -0.15, -0.34)},
 		"parts": [[Vector3(0.03, 0.04, 0.26), Vector3(0, 0.04, -0.08), "b", 2]],
 	},
 	&"zz_mp5": {
 		"model": "zz_mp5.glb", "style": "smg", "length": 0.66, "muzzle": 0.34,
+		"view": {"scale": 0.73},
 		"parts": [[Vector3(0.045, 0.08, 0.5), Vector3(0, 0.02, -0.1), "b", 0]],
 		"magazine": {"box": AABB(Vector3(-0.012, -0.13, -0.235), Vector3(0.024, 0.19, 0.098))},
 		"sockets": {"magazine": Vector3(0.0, -0.124, -0.186)},
 	},
 	&"zz_spas": {
 		"model": "zz_spas.glb", "style": "rifle", "length": 1.0, "muzzle": 0.90,
-		"view": {"hold": Vector3(0.16, -0.17, -0.40)},
+		"view": {"scale": 0.74, "hold": Vector3(0.16, -0.17, -0.40)},
 		"parts": [[Vector3(0.05, 0.08, 0.9), Vector3(0, 0.02, -0.4), "b", 0]],
 	},
 	&"zz_lmg": {
 		"model": "zz_lmg.glb", "style": "rifle", "length": 1.0, "muzzle": 0.68,
-		"view": {"hold": Vector3(0.18, -0.20, -0.55), "support": -0.35, "kick": 2.8, "back": 0.045},
+		"view": {"scale": 0.62, "hold": Vector3(0.18, -0.20, -0.55), "support": -0.35, "kick": 2.8, "back": 0.045},
 		"parts": [[Vector3(0.06, 0.1, 0.9), Vector3(0, 0.02, -0.3), "b", 0]],
 		"magazine": {"box": AABB(Vector3(-0.06, -0.065, -0.188), Vector3(0.12, 0.092, 0.084))},
 	},
@@ -145,7 +149,7 @@ const TABLE := {
 	},
 	&"zz_bren": {
 		"model": "zz_bren.glb", "style": "rifle", "length": 0.78, "muzzle": 0.487,
-		"view": {"hold": Vector3(0.16, -0.16, -0.46)},
+		"view": {"scale": 0.71, "hold": Vector3(0.16, -0.16, -0.46)},
 		"parts": [[Vector3(0.05, 0.09, 0.7), Vector3(0, 0.02, -0.15), "b", 0]],
 		"magazine": {"box": AABB(Vector3(-0.032, -0.19, -0.222), Vector3(0.047, 0.256, 0.122))},
 	},
@@ -157,7 +161,7 @@ const TABLE := {
 	},
 	&"zz_deagle": {
 		"model": "zz_deagle.glb", "style": "pistol", "length": 0.27, "muzzle": 0.189,
-		"view": {"kick": 5.0, "back": 0.04},
+		"view": {"scale": 0.87, "kick": 5.0, "back": 0.04},
 		"magazine": {"surface": "Magazine", "size": Vector3(0.025, 0.12, 0.045)},
 		"parts": [[Vector3(0.035, 0.05, 0.26), Vector3(0, 0.04, -0.06), "b", 2]],
 	},

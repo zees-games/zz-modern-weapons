@@ -44,6 +44,8 @@ static func m4(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var def := _gun(ZzWeaponIds.M4, "M4 Carbine", ZzWeaponIds.SLOT_PRIMARY,
 		GSWeaponDef.Fire.AUTO, r, ZzWeaponIds.AMMO_RIFLE, [&"primary", &"automatic"])
 	def.tuning = _bullet(t, r)
+	# zee cuts the sight window this wide (half angle, degrees); its default 4 cuts the whole scope away.
+	def.params[&"ads"] = {"red_dot_window": float(ZzWeaponArt.TABLE[ZzWeaponIds.M4]["view"]["window"])}
 	return def
 
 
