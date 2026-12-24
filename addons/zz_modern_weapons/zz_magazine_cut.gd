@@ -5,7 +5,7 @@ extends RefCounted
 ## [method loose_magazine] for a magazine dropped, carried or inserted on its own. Split from [ZzWeaponArt], which
 ## measures where the magazine is ([method ZzWeaponArt.magazine_of], the `magazine` socket).
 
-## The sidearms' magazines, named or built by their TABLE row.
+## The magazines a TABLE row names by surface or builds.
 const PistolMagazine := preload("zz_pistol_magazine.gd")
 
 
@@ -22,7 +22,7 @@ static func split_magazine(model: Node3D, id: StringName) -> MeshInstance3D:
 	# Model-frame numbers (sockets) against mesh-frame vertices: carry each vertex through the glb's own transforms.
 	var to_model := ZzWeaponArt.to_model(inst, model)
 	var spec: Dictionary = ZzWeaponArt.TABLE[id].get("magazine", {})
-	if not spec.is_empty():
+	if not spec.is_empty() and not spec.has("box"):
 		return _magazine_node(inst, PistolMagazine.split(inst, to_model, spec))
 	var size: Vector3 = mag["size"]
 	var foot: Vector3 = ZzWeaponArt.socket_points(id).get("magazine", Vector3.ZERO)
@@ -32,18 +32,28 @@ static func split_magazine(model: Node3D, id: StringName) -> MeshInstance3D:
 		if not (arrays[Mesh.ARRAY_VERTEX] is PackedVector3Array) or not (arrays[Mesh.ARRAY_INDEX] is PackedInt32Array):
 			return null
 		surfaces.append(arrays)
-	# Whole parts first: a triangle-by-triangle cut leaves the magazine's edge triangles with the gun and takes the gun's
-	# long ones that only end in the box, a spiky shard in the hand and on the floor (judged zz_m4 r16).
 	var picks: Array[PackedByteArray] = []
 	var any := false
-	for arrays in surfaces:
-		var pick := _magazine_parts(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_INDEX], to_model, foot, size)
-		any = any or pick.has(1)
-		picks.append(pick)
-	if not any:
-		picks.clear()
+	# A row's `box` names the magazine outright, for the models where the measured one took a crumb, a slab or nothing.
+	if spec.has("box"):
+		var box: AABB = spec["box"]
 		for arrays in surfaces:
-			picks.append(_magazine_triangles(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_INDEX], to_model, foot, size))
+			var pick := _boxed_parts(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_INDEX], to_model, box)
+			any = any or pick.has(1)
+			picks.append(pick)
+		if not any:
+			return null
+	else:
+		# Whole parts first: a triangle-by-triangle cut leaves the magazine's edge triangles with the gun and takes the gun's
+		# long ones that only end in the box, a spiky shard in the hand and on the floor (judged zz_m4 r16).
+		for arrays in surfaces:
+			var pick := _magazine_parts(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_INDEX], to_model, foot, size)
+			any = any or pick.has(1)
+			picks.append(pick)
+		if not any:
+			picks.clear()
+			for arrays in surfaces:
+				picks.append(_magazine_triangles(arrays[Mesh.ARRAY_VERTEX], arrays[Mesh.ARRAY_INDEX], to_model, foot, size))
 	# A cut that took the stock or receiver with it is no magazine: the gun keeps it whole and a box stands in.
 	if not plausible(id, _picked_box(surfaces, picks, to_model).size):
 		return null
@@ -166,6 +176,17 @@ static func _part_boxes(verts: PackedVector3Array, idx: PackedInt32Array, to_mod
 	var out: Array[AABB] = []
 	for t in idx.size() / 3:
 		out.append(boxes[root[idx[t * 3]]])
+	return out
+
+
+## 1 per triangle of a connected part ([method _part_boxes]) lying wholly inside [param region].
+static func _boxed_parts(verts: PackedVector3Array, idx: PackedInt32Array, to_model: Transform3D,
+		region: AABB) -> PackedByteArray:
+	var boxes := _part_boxes(verts, idx, to_model)
+	var out := PackedByteArray()
+	out.resize(idx.size() / 3)
+	for t in out.size():
+		out[t] = 1 if region.encloses(boxes[t]) else 0
 	return out
 
 

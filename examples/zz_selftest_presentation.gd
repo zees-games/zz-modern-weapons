@@ -20,6 +20,10 @@ class FakeFigure:
 	var height := 1.8
 
 
+## The magazine-fed guns that are not sidearms.
+const LONG_MAGAZINE_GUNS: Array[StringName] = [&"zz_m4", &"zz_smg", &"zz_vss", &"zz_mp5", &"zz_lmg", &"zz_dmr", &"zz_ak", &"zz_scar",
+		&"zz_bren", &"zz_p90", &"zz_aa12"]
+
 func _pose() -> void:
 	_begin("procedural pose")
 	for id in ZzWeaponIds.all():
@@ -471,12 +475,31 @@ func _sidearm_magazines() -> void:
 		var kept := ZzWeaponArt.to_model(gun, model) * gun.mesh.get_aabb()
 		_check("%s's magazine is metal and leaves the gun its whole grip" % id, metal and kept.size.z >= whole.size.z - 0.001)
 		model.free()
-	_sidearm_reload_parts()
+	_long_gun_magazines()
+	_reload_parts()
+
+
+## Every other magazine-fed gun drops and reloads its own magazine, whole: the measured cut took a crumb, a ring of the
+## body or nothing on several, so each must be as long as a magazine and fill the one its row names.
+func _long_gun_magazines() -> void:
+	for id: StringName in LONG_MAGAZINE_GUNS:
+		var loose := ZzMagazineCut.loose_magazine(id)
+		var size := loose.get_aabb().size if loose != null else Vector3.ZERO
+		var whole := maxf(size.y, size.z) >= 0.1
+		var spec: Dictionary = ZzWeaponArt.TABLE[id].get("magazine", {})
+		if spec.has("box"):
+			var want := (spec["box"] as AABB).size
+			whole = whole and size.y >= want.y * 0.85 and size.z >= want.z * 0.85
+		_check("%s has its own whole magazine: %s" % [id, size], whole and ZzMagazineCut.plausible(id, size))
+		var model := ZzWeaponArt.instantiate(id)
+		var part := ZzMagazineCut.split_magazine(model, id)
+		_check("%s's gun gives that magazine up" % id, part != null and part.mesh.get_surface_count() > 0)
+		model.free()
 
 
 ## zee's first-person reload draws a registered part for these, not its grey box: the part is the cut magazine standing
-## on its foot, and (with zee in the project) each sidearm's art names it and zee builds it.
-func _sidearm_reload_parts() -> void:
+## on its foot, and (with zee in the project) each gun's art names it and zee builds it.
+func _reload_parts() -> void:
 	var arts := {}
 	for art: Resource in ZzSpawnProvider.weapon_art():
 		arts[art.get(&"id")] = art
@@ -484,7 +507,9 @@ func _sidearm_reload_parts() -> void:
 	for entry: Dictionary in ProjectSettings.get_global_class_list():
 		if entry.get("class", "") == "ZeeViewModel":
 			parts = load(str(entry["path"]).get_base_dir() + "/zee_reload_parts.gd")
-	for id: StringName in [ZzWeaponIds.PISTOL, ZzWeaponIds.GLOCK, ZzWeaponIds.DEAGLE]:
+	var guns: Array[StringName] = [ZzWeaponIds.PISTOL, ZzWeaponIds.GLOCK, ZzWeaponIds.DEAGLE]
+	guns.append_array(LONG_MAGAZINE_GUNS)
+	for id: StringName in guns:
 		var part := ZzWeaponZeeArt.magazine_part_of(id)
 		var node := ZzWeaponZeeArt.reload_part(part)
 		var body := node.get_child(0) as MeshInstance3D if node != null else null

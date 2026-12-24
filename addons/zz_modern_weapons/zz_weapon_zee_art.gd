@@ -58,12 +58,11 @@ static func reload_part(part: StringName) -> Node3D:
 	return root
 
 
-## Has zee reload [param art] with the gun's own magazine instead of its grey box, for the guns whose TABLE row has a
-## `magazine` map (the sidearms). `reload.part` rather than `magazine_part`, which would also seat a second one in the gun.
+## Has zee reload [param art] with the gun's own magazine instead of its grey box, for every magazine-fed gun. `reload.part` rather than `magazine_part`, which would also seat a second one in the gun.
 ## A zee without the registry (API below 23) keeps its box.
 static func _own_magazine(art: Resource, id: StringName) -> void:
 	var view := _global_script(&"ZeeViewModel")
-	if view == null or not view.has_method(&"register_reload_part") or not ZzWeaponArt.TABLE.get(id, {}).has("magazine"):
+	if view == null or not view.has_method(&"register_reload_part") or ZzWeaponArt.magazine_of(id).is_empty():
 		return
 	var part := magazine_part_of(id)
 	view.call(&"register_reload_part", part, reload_part)

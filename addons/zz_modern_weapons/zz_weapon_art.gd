@@ -105,6 +105,8 @@ const TABLE := {
 	&"zz_mp5": {
 		"model": "zz_mp5.glb", "style": "smg", "length": 0.66, "muzzle": 0.34,
 		"parts": [[Vector3(0.045, 0.08, 0.5), Vector3(0, 0.02, -0.1), "b", 0]],
+		"magazine": {"box": AABB(Vector3(-0.012, -0.13, -0.235), Vector3(0.024, 0.19, 0.098))},
+		"sockets": {"magazine": Vector3(0.0, -0.124, -0.186)},
 	},
 	&"zz_spas": {
 		"model": "zz_spas.glb", "style": "rifle", "length": 1.0, "muzzle": 0.90,
@@ -115,6 +117,7 @@ const TABLE := {
 		"model": "zz_lmg.glb", "style": "rifle", "length": 1.0, "muzzle": 0.68,
 		"view": {"hold": Vector3(0.18, -0.20, -0.55), "support": -0.35, "kick": 2.8, "back": 0.045},
 		"parts": [[Vector3(0.06, 0.1, 0.9), Vector3(0, 0.02, -0.3), "b", 0]],
+		"magazine": {"box": AABB(Vector3(-0.06, -0.065, -0.188), Vector3(0.12, 0.092, 0.084))},
 	},
 	&"zz_dmr": {
 		"model": "zz_dmr.glb", "style": "rifle", "length": 1.12, "muzzle": 0.77,
@@ -130,16 +133,20 @@ const TABLE := {
 		"model": "zz_ak.glb", "style": "rifle", "length": 0.88, "muzzle": 0.53,
 		"view": {"hold": Vector3(0.17, -0.17, -0.50)},
 		"parts": [[Vector3(0.05, 0.09, 0.8), Vector3(0, 0.02, -0.2), "b", 0]],
+		"magazine": {"box": AABB(Vector3(-0.03, -0.175, -0.13), Vector3(0.06, 0.19, 0.167))},
 	},
 	&"zz_scar": {
 		"model": "zz_scar.glb", "style": "rifle", "length": 0.96, "muzzle": 0.56,
 		"view": {"hold": Vector3(0.17, -0.17, -0.52), "kick": 2.8, "back": 0.04},
 		"parts": [[Vector3(0.05, 0.09, 0.9), Vector3(0, 0.02, -0.2), "b", 0]],
+		"magazine": {"box": AABB(Vector3(-0.025, -0.21, -0.024), Vector3(0.045, 0.14, 0.075))},
+		"sockets": {"magazine": Vector3(0.0, -0.2, 0.014)},
 	},
 	&"zz_bren": {
 		"model": "zz_bren.glb", "style": "rifle", "length": 0.78, "muzzle": 0.487,
 		"view": {"hold": Vector3(0.16, -0.16, -0.46)},
 		"parts": [[Vector3(0.05, 0.09, 0.7), Vector3(0, 0.02, -0.15), "b", 0]],
+		"magazine": {"box": AABB(Vector3(-0.032, -0.19, -0.222), Vector3(0.047, 0.256, 0.122))},
 	},
 	&"zz_glock": {
 		"model": "zz_glock.glb", "style": "pistol", "length": 0.19, "muzzle": 0.133,
@@ -156,11 +163,14 @@ const TABLE := {
 	&"zz_p90": {
 		"model": "zz_p90.glb", "style": "smg", "length": 0.50, "muzzle": 0.20, "bullpup": true,
 		"parts": [[Vector3(0.05, 0.1, 0.45), Vector3(0, 0.02, -0.0), "b", 0]],
+		"magazine": {"box": AABB(Vector3(-0.026, 0.06, -0.125), Vector3(0.052, 0.035, 0.278))},
+		"sockets": {"magazine": Vector3(0.0, 0.064, 0.0)},
 	},
 	&"zz_aa12": {
 		"model": "zz_aa12.glb", "style": "rifle", "length": 0.97, "muzzle": 0.669,
 		"view": {"hold": Vector3(0.17, -0.18, -0.52), "kick": 2.4, "back": 0.05},
 		"parts": [[Vector3(0.06, 0.1, 0.9), Vector3(0, 0.02, -0.2), "b", 0]],
+		"magazine": {"surface": "Magazine", "foot": Vector3(0.0, -0.232, -0.202), "size": Vector3(0.028, 0.264, 0.181)},
 	},
 	&"zz_rpg": {
 		"model": "zz_rpg.glb", "style": "rifle", "length": 0.95, "muzzle": 0.52,
@@ -507,7 +517,7 @@ static func _aim_cache(id: StringName) -> Vector3:
 ## `breech` (a launcher loaded a round at a time) plays the gun's keys but has no magazine to drop.
 const RELOAD_CLASS := {
 	&"zz_revolver": &"revolver", &"zz_smg": &"smg", &"zz_mp5": &"smg", &"zz_p90": &"smg",
-	&"zz_shotgun": &"tube", &"zz_spas": &"tube", &"zz_aa12": &"tube", &"zz_sniper": &"bolt", &"zz_hunting": &"bolt",
+	&"zz_shotgun": &"tube", &"zz_spas": &"tube", &"zz_sniper": &"bolt", &"zz_hunting": &"bolt",
 	&"zz_pistol": &"pistol", &"zz_glock": &"pistol", &"zz_deagle": &"pistol", &"zz_dmr": &"dmr",
 	&"zz_m79": &"breech", &"zz_rpg": &"breech",
 }
@@ -650,6 +660,9 @@ static func magazine_of(id: StringName) -> Dictionary:
 	var big := motion_of(id) == &"gun" and String(TABLE[id].get("style", "")) != "pistol"
 	var size := Vector3(0.026, 0.11, 0.04) if big else Vector3(0.022, 0.08, 0.03)
 	var spec: Dictionary = TABLE[id].get("magazine", {})
+	if spec.has("box"):
+		var box: AABB = spec["box"]
+		return {"well": Vector3(0.0, box.end.y, box.get_center().z), "size": box.size}
 	size = spec.get("size", size)
 	# A built magazine stands on its own foot, raked with the grip: its mouth is up and forward of that.
 	var lean := Basis(Vector3.RIGHT, -deg_to_rad(float(spec.get("rake", 0.0))))
