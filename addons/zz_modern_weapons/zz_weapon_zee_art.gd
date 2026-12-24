@@ -14,6 +14,27 @@ const BASE_BY_STYLE := {
 }
 
 
+## Where a melee weapon's grip sits in the first person, the way its blade points from there (up, leaning in toward the
+## crosshair and away from the eye) and the length it is drawn at. zee's own melee carry leans the blade up and to the
+## right, which put every one of ours off the screen with only the hand left in view.
+const MELEE_GRIP := Vector3(0.15, -0.21, -0.55)
+const MELEE_BLADE := Vector3(-0.26, 0.76, -0.60)
+const MELEE_DRAWN_LENGTH := 0.55
+const MELEE_SCALES := Vector2(0.55, 1.4)
+
+
+## The first-person hold of a melee weapon [param length] metres long: `{offset, rotation, scale}` for zee's
+## `view_offset`, `view_rotation` (degrees) and `view_scale`. [param orientation] is the art's, [param lean] its rotation
+## now: the model is turned the shortest way onto [constant MELEE_BLADE], so its flat stays toward the eye.
+static func melee_hold(orientation: Basis, lean: Vector3, length: float) -> Dictionary:
+	var own := Basis.from_euler(lean * (PI / 180.0))
+	var now := (orientation * own * Vector3.UP).normalized()
+	var turn := Basis(Quaternion(now, MELEE_BLADE.normalized()))
+	var rotation := (orientation.inverse() * turn * orientation * own).get_euler() * (180.0 / PI)
+	var scale := clampf(MELEE_DRAWN_LENGTH / maxf(length, 0.01), MELEE_SCALES.x, MELEE_SCALES.y)
+	return {"offset": MELEE_GRIP, "rotation": rotation, "scale": scale}
+
+
 ## One art per weapon id ([param dressed] false leaves zee's own gun under the id, which is what a bare stand-in shows), typed `Array[ZeeWeaponArt]` (zee's art source is typed), or an empty untyped array without zee.
 static func build(dressed: bool = true) -> Array:
 	var art_script := _global_script(&"ZeeWeaponArt")
@@ -34,6 +55,11 @@ static func build(dressed: bool = true) -> Array:
 			dress.call(&"apply", art, rows.get(id, {}))
 			art.set(&"sockets", sockets_of(id))
 			_own_magazine(art, id)
+			if str(rows.get(id, {}).get("motion", "")) == "melee":
+				var hold := melee_hold(art.call(&"orientation"), art.get(&"view_rotation"), float(ZzWeaponArt.TABLE[id]["length"]))
+				art.set(&"view_offset", hold["offset"])
+				art.set(&"view_rotation", hold["rotation"])
+				art.set(&"view_scale", hold["scale"])
 		out.append(art)
 
 	return out

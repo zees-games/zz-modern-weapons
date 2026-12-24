@@ -3,7 +3,7 @@ extends "zz_selftest_presentation.gd"
 ## The headless suite. Counts sections entered against finished and a total of checks, because a script error
 ## aborts a section after it announced itself. It cannot see how the weapons look: tools/screenshot.sh does.
 
-const CHECKS := 975
+const CHECKS := 987
 
 
 func _ready() -> void:
@@ -17,6 +17,7 @@ func _ready() -> void:
 	_packs()
 	_art()
 	_weapon_art_hook()
+	_melee_hold()
 	_download_groups()
 	_arsenal_spread()
 	_fire_bloom()
@@ -51,6 +52,29 @@ func _weapon_art_hook() -> void:
 	for a: Resource in art:
 		ids_ok = ids_ok and paths.get(a.get(&"id"), "") == a.get(&"model_path")
 	_check("every art carries the pack's model for its id", ids_ok)
+	_end()
+
+
+## The first-person melee carry, without zee: the grip is on the screen and the blade runs up and in toward the crosshair.
+func _melee_hold() -> void:
+	_begin("melee first-person hold")
+	# zee's melee art: the model's blade is UP, and its own lean, which pointed it off the right of the screen.
+	var orientation := Basis(Vector3.RIGHT, -PI / 2.0)
+	var lean := Vector3(70.0, 80.0, 40.0)
+	for id in ZzWeaponIds.all():
+		if ZzWeaponArt.motion_of(id) != &"melee":
+			continue
+		var length := float(ZzWeaponArt.TABLE[id]["length"])
+		var hold := ZzWeaponZeeArt.melee_hold(orientation, lean, length)
+		var blade := orientation * Basis.from_euler(hold["rotation"] * (PI / 180.0)) * Vector3.UP
+		var grip: Vector3 = hold["offset"]
+		var tip: Vector3 = grip + blade * length * float(hold["scale"])
+		# Screen position in half-widths and half-heights of a 16:9 frame with a 90 degree wide hands lens.
+		var at := func(point: Vector3) -> Vector2: return Vector2(point.x, point.y * 16.0 / 9.0) / -point.z
+		var from: Vector2 = at.call(grip)
+		var to: Vector2 = at.call(tip)
+		_check("%s: the grip is on screen %s" % [id, from], absf(from.x) < 0.9 and absf(from.y) < 0.9)
+		_check("%s: the blade runs up and in, and ends on screen %s" % [id, to], to.x < from.x and to.x > 0.0 and to.y > from.y and to.y < 0.9)
 	_end()
 
 
