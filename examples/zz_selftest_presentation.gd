@@ -193,6 +193,16 @@ func _pose_reload(rifle: ZzModernWeaponPose) -> void:
 	var rpg_reload: Dictionary = ZzSpawnProvider.art_rows()[&"zz_rpg"].get("reload", {})
 	_check("the RPG's reload hand carries a rocket to a launcher, not a shotgun shell", rpg_reload.get("style") == "launcher" and rpg_reload.get("round") == "rocket" and rpg_reload.get("eject") == "none")
 	_check("the M79 is a launcher reload too", ZzSpawnProvider.reload_style(&"zz_m79") == &"launcher")
+	_check("pistol and dmr classes resolve", ZzWeaponArt.reload_class_of(&"zz_deagle") == &"pistol" and ZzWeaponArt.reload_class_of(&"zz_dmr") == &"dmr")
+	ZzWeaponArt._reload_classes[&"zz_ak"] = &"pistol"
+	_check("a reload class override picks the pistol keys", ZzModernWeaponPose.reload_keys_for(&"zz_ak") == kp)
+	ZzWeaponArt._reload_classes.erase(&"zz_ak")
+	_shipped_art()
+	_pose_watched_inspect()
+
+
+## What the shipped files carry: the fetch pins and the repainted surfaces.
+func _shipped_art() -> void:
 	var fetch := FileAccess.get_file_as_string("res://fetch-source.sh")
 	var lock: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://source.lock.json"))
 	var stale_hash := false
@@ -220,10 +230,9 @@ func _pose_reload(rifle: ZzModernWeaponPose) -> void:
 	# Middle of the blue-grey island on the P90.
 	var slab := _albedo_texel(&"zz_p90", Vector2(0.828, 0.1))
 	_check("the P90 has no blue slab (blue over red %.2f)" % (slab.b - slab.r), slab.a > 0.0 and absf(slab.b - slab.r) < 0.03)
-	_check("pistol and dmr classes resolve", ZzWeaponArt.reload_class_of(&"zz_deagle") == &"pistol" and ZzWeaponArt.reload_class_of(&"zz_dmr") == &"dmr")
-	ZzWeaponArt._reload_classes[&"zz_ak"] = &"pistol"
-	_check("a reload class override picks the pistol keys", ZzModernWeaponPose.reload_keys_for(&"zz_ak") == kp)
-	ZzWeaponArt._reload_classes.erase(&"zz_ak")
+
+
+func _pose_watched_inspect() -> void:
 	var watched := ZzModernWeaponPose.new()
 	watched.set_weapon(ZzWeaponIds.M4)
 	watched.body_keys = true
