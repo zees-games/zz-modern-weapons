@@ -5,6 +5,9 @@ extends RefCounted
 ## [method loose_magazine] for a magazine dropped, carried or inserted on its own. Split from [ZzWeaponArt], which
 ## measures where the magazine is ([method ZzWeaponArt.magazine_of], the `magazine` socket).
 
+## The sidearms' magazines, named or built by their TABLE row.
+const PistolMagazine := preload("zz_pistol_magazine.gd")
+
 
 ## Cuts the detachable magazine out of the model's first mesh into its own `Magazine` node (a sibling of the mesh, the same transform), so a reload can pull the real magazine out instead of leaving it seated under a substitute.
 ## The connected parts whose middle lies in the measured magazine box ([method ZzWeaponArt.magazine_of]) go, or, when the magazine is not a part of its own, the triangles whose centre does; surface by surface (a glb with a material per part cuts like a one-surface one).
@@ -18,6 +21,9 @@ static func split_magazine(model: Node3D, id: StringName) -> MeshInstance3D:
 		return null
 	# Model-frame numbers (sockets) against mesh-frame vertices: carry each vertex through the glb's own transforms.
 	var to_model := ZzWeaponArt.to_model(inst, model)
+	var spec: Dictionary = ZzWeaponArt.TABLE[id].get("magazine", {})
+	if not spec.is_empty():
+		return _magazine_node(inst, PistolMagazine.split(inst, to_model, spec))
 	var size: Vector3 = mag["size"]
 	var foot: Vector3 = ZzWeaponArt.socket_points(id).get("magazine", Vector3.ZERO)
 	var surfaces: Array[Array] = []
@@ -65,6 +71,13 @@ static func split_magazine(model: Node3D, id: StringName) -> MeshInstance3D:
 	if body.get_surface_count() == 0 or clip.get_surface_count() == 0:
 		return null
 	inst.mesh = body
+	return _magazine_node(inst, clip)
+
+
+## [param clip] as the `Magazine` node beside [param inst]; null for no mesh.
+static func _magazine_node(inst: MeshInstance3D, clip: ArrayMesh) -> MeshInstance3D:
+	if clip == null:
+		return null
 	var node := MeshInstance3D.new()
 	node.name = "Magazine"
 	node.mesh = clip
@@ -115,10 +128,8 @@ static func _magazine_triangles(verts: PackedVector3Array, idx: PackedInt32Array
 	return out
 
 
-## 1 per triangle of a connected part (vertices welded by position, so a UV seam does not split it) whose middle is in the
-## magazine box and which is no bigger than a magazine; all 0 when the magazine is not a part of its own.
-static func _magazine_parts(verts: PackedVector3Array, idx: PackedInt32Array, to_model: Transform3D, foot: Vector3,
-		size: Vector3) -> PackedByteArray:
+## The model-frame box of each triangle's connected part (vertices welded by position, so a UV seam does not split it).
+static func _part_boxes(verts: PackedVector3Array, idx: PackedInt32Array, to_model: Transform3D) -> Array[AABB]:
 	var root := PackedInt32Array()
 	root.resize(verts.size())
 	for i in verts.size():
@@ -152,12 +163,23 @@ static func _magazine_parts(verts: PackedVector3Array, idx: PackedInt32Array, to
 		root[i] = r
 		var p := to_model * verts[i]
 		boxes[r] = (boxes[r] as AABB).expand(p) if boxes.has(r) else AABB(p, Vector3.ZERO)
+	var out: Array[AABB] = []
+	for t in idx.size() / 3:
+		out.append(boxes[root[idx[t * 3]]])
+	return out
+
+
+## 1 per triangle of a connected part ([method _part_boxes]) whose middle is in the
+## magazine box and which is no bigger than a magazine; all 0 when the magazine is not a part of its own.
+static func _magazine_parts(verts: PackedVector3Array, idx: PackedInt32Array, to_model: Transform3D, foot: Vector3,
+		size: Vector3) -> PackedByteArray:
+	var boxes := _part_boxes(verts, idx, to_model)
 	var limit := size * Vector3(2.5, 2.5, 3.0)
 	var out := PackedByteArray()
 	out.resize(idx.size() / 3)
 	var tall := false
 	for t in out.size():
-		var box: AABB = boxes[root[idx[t * 3]]]
+		var box := boxes[t]
 		var fits := box.size.x <= limit.x and box.size.y <= limit.y and box.size.z <= limit.z
 		if fits and _in_magazine(box.get_center(), foot, size):
 			out[t] = 1

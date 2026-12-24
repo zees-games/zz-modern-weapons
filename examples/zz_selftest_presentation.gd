@@ -452,6 +452,27 @@ func _world_carry() -> void:
 	_end()
 
 
+## A sidearm's magazine is a magazine, not a slab of its grip as an oversized box in the hand:
+## no wider than one, as long as one, and the view model pulls that same part out of the gun.
+func _sidearm_magazines() -> void:
+	for id: StringName in [ZzWeaponIds.PISTOL, ZzWeaponIds.GLOCK, ZzWeaponIds.DEAGLE]:
+		var loose := ZzMagazineCut.loose_magazine(id)
+		var size := loose.get_aabb().size if loose != null else Vector3.ZERO
+		_check("%s's magazine is magazine sized, not a slab of grip: %s" % [id, size],
+				size.x > 0.015 and size.x <= 0.027 and size.y >= 0.09 and size.y <= 0.13 and size.z <= 0.072)
+		var model := ZzWeaponArt.instantiate(id)
+		var gun := ZzWeaponArt.first_mesh(model)
+		var whole := ZzWeaponArt.to_model(gun, model) * gun.mesh.get_aabb()
+		var part := ZzMagazineCut.split_magazine(model, id)
+		var metal := part != null
+		for s in (part.mesh.get_surface_count() if part != null else 0):
+			var mat := part.mesh.surface_get_material(s) as BaseMaterial3D
+			metal = metal and mat != null and mat.metallic >= 0.5
+		var kept := ZzWeaponArt.to_model(gun, model) * gun.mesh.get_aabb()
+		_check("%s's magazine is metal and leaves the gun its whole grip" % id, metal and kept.size.z >= whole.size.z - 0.001)
+		model.free()
+
+
 ## The reload seen from outside, on [method _world_carry]'s figure: the off hand takes the old magazine out and the new one in.
 func _world_carry_reload(fig: FakeFigure, wm: ZzWorldModel, skeleton: Skeleton3D) -> void:
 	fig.carry.reloading = true
@@ -471,6 +492,7 @@ func _world_carry_reload(fig: FakeFigure, wm: ZzWorldModel, skeleton: Skeleton3D
 		if cut != null and not ZzMagazineCut.plausible(id, cut.get_aabb().size):
 			odd.append(id)
 	_check("no weapon drops a cut magazine bigger than a magazine (MP5, LMG judged r18): %s" % [odd], odd.is_empty())
+	_sidearm_magazines()
 	_check("a launcher loaded a round at a time has no magazine to drop", ZzWeaponArt.magazine_of(&"zz_m79").is_empty()
 			and ZzWeaponArt.magazine_of(&"zz_rpg").is_empty() and ZzMagazineCut.loose_magazine(&"zz_m79") == null)
 	for _i in 22:

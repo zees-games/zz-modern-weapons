@@ -66,6 +66,7 @@ const TABLE := {
 	},
 	&"zz_pistol": {
 		"model": "zz_pistol.glb", "style": "pistol", "length": 0.20, "muzzle": 0.165,
+		"magazine": {"foot": Vector3(0.0, -0.053, 0.006), "size": Vector3(0.022, 0.095, 0.033), "rake": 16.0},
 		"parts": [
 			[Vector3(0.03, 0.035, 0.19), Vector3(0, 0.04, -0.03), "b", 0],
 			[Vector3(0.032, 0.11, 0.04), Vector3(0, -0.04, 0.025), "b", 1],
@@ -143,11 +144,13 @@ const TABLE := {
 	&"zz_glock": {
 		"model": "zz_glock.glb", "style": "pistol", "length": 0.19, "muzzle": 0.133,
 		"slide": {"above": 0.019, "travel": 0.03},
+		"magazine": {"foot": Vector3(0.0, -0.0727, 0.027), "size": Vector3(0.017, 0.095, 0.031), "rake": 20.0, "plate": 0.0115},
 		"parts": [[Vector3(0.03, 0.035, 0.18), Vector3(0, 0.04, -0.03), "b", 0]],
 	},
 	&"zz_deagle": {
 		"model": "zz_deagle.glb", "style": "pistol", "length": 0.27, "muzzle": 0.189,
 		"view": {"kick": 5.0, "back": 0.04},
+		"magazine": {"surface": "Magazine", "size": Vector3(0.025, 0.12, 0.045)},
 		"parts": [[Vector3(0.035, 0.05, 0.26), Vector3(0, 0.04, -0.06), "b", 2]],
 	},
 	&"zz_p90": {
@@ -646,7 +649,11 @@ static func magazine_of(id: StringName) -> Dictionary:
 		return {}
 	var big := motion_of(id) == &"gun" and String(TABLE[id].get("style", "")) != "pistol"
 	var size := Vector3(0.026, 0.11, 0.04) if big else Vector3(0.022, 0.08, 0.03)
-	return {"well": foot + Vector3(0.0, size.y, 0.0), "size": size}
+	var spec: Dictionary = TABLE[id].get("magazine", {})
+	size = spec.get("size", size)
+	# A built magazine stands on its own foot, raked with the grip: its mouth is up and forward of that.
+	var lean := Basis(Vector3.RIGHT, -deg_to_rad(float(spec.get("rake", 0.0))))
+	return {"well": spec.get("foot", foot) + lean * Vector3(0.0, size.y, 0.0), "size": size}
 
 
 ## The aim offset that puts [method sight_point] on the camera's axis, [constant SIGHT_RELIEF] ahead of it.
