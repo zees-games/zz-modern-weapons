@@ -471,6 +471,36 @@ func _sidearm_magazines() -> void:
 		var kept := ZzWeaponArt.to_model(gun, model) * gun.mesh.get_aabb()
 		_check("%s's magazine is metal and leaves the gun its whole grip" % id, metal and kept.size.z >= whole.size.z - 0.001)
 		model.free()
+	_sidearm_reload_parts()
+
+
+## zee's first-person reload draws a registered part for these, not its grey box: the part is the cut magazine standing
+## on its foot, and (with zee in the project) each sidearm's art names it and zee builds it.
+func _sidearm_reload_parts() -> void:
+	var arts := {}
+	for art: Resource in ZzSpawnProvider.weapon_art():
+		arts[art.get(&"id")] = art
+	var parts: Script = null
+	for entry: Dictionary in ProjectSettings.get_global_class_list():
+		if entry.get("class", "") == "ZeeViewModel":
+			parts = load(str(entry["path"]).get_base_dir() + "/zee_reload_parts.gd")
+	for id: StringName in [ZzWeaponIds.PISTOL, ZzWeaponIds.GLOCK, ZzWeaponIds.DEAGLE]:
+		var part := ZzWeaponZeeArt.magazine_part_of(id)
+		var node := ZzWeaponZeeArt.reload_part(part)
+		var body := node.get_child(0) as MeshInstance3D if node != null else null
+		var box := body.transform * body.mesh.get_aabb() if body != null else AABB()
+		_check("%s's reload part is its own magazine standing on its foot: %s" % [id, box],
+				body != null and body.mesh == ZzMagazineCut.loose_magazine(id) and absf(box.position.y) < 0.001)
+		if node != null:
+			node.free()
+		var named := parts == null
+		if parts != null and arts.has(id):
+			var built := parts.call(&"build", part) as Node3D
+			named = str((arts[id].get(&"reload") as Dictionary).get("part", "")) == String(part) \
+					and built != null and built.get_meta(&"part", &"") == part
+			if built != null:
+				built.free()
+		_check("%s's zee art reloads with it, not zee's box (zee %s)" % [id, "here" if parts != null else "absent"], named)
 
 
 ## The reload seen from outside, on [method _world_carry]'s figure: the off hand takes the old magazine out and the new one in.

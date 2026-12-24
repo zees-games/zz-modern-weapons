@@ -33,9 +33,43 @@ static func build(dressed: bool = true) -> Array:
 		if dressed:
 			dress.call(&"apply", art, rows.get(id, {}))
 			art.set(&"sockets", sockets_of(id))
+			_own_magazine(art, id)
 		out.append(art)
 
 	return out
+
+
+## The reload part that is [param id]'s own magazine ([method reload_part]).
+static func magazine_part_of(id: StringName) -> StringName:
+	return StringName("%s_magazine" % id)
+
+
+## zee's reload part builder for a `<id>_magazine`: the gun's cut magazine at real size, standing on its foot (+Y up, the
+## way zee's parts stand). Null when the gun has no magazine to cut.
+static func reload_part(part: StringName) -> Node3D:
+	var mesh := ZzMagazineCut.loose_magazine(StringName(String(part).trim_suffix("_magazine")))
+	if mesh == null:
+		return null
+	var root := Node3D.new()
+	var body := MeshInstance3D.new()
+	body.mesh = mesh
+	body.position.y = -mesh.get_aabb().position.y
+	root.add_child(body)
+	return root
+
+
+## Has zee reload [param art] with the gun's own magazine instead of its grey box, for the guns whose TABLE row has a
+## `magazine` map (the sidearms). `reload.part` rather than `magazine_part`, which would also seat a second one in the gun.
+## A zee without the registry (API below 23) keeps its box.
+static func _own_magazine(art: Resource, id: StringName) -> void:
+	var view := _global_script(&"ZeeViewModel")
+	if view == null or not view.has_method(&"register_reload_part") or not ZzWeaponArt.TABLE.get(id, {}).has("magazine"):
+		return
+	var part := magazine_part_of(id)
+	view.call(&"register_reload_part", part, reload_part)
+	var reload: Dictionary = (art.get(&"reload") as Dictionary).duplicate()
+	reload["part"] = String(part)
+	art.set(&"reload", reload)
 
 
 ## [method ZzWeaponArt.socket_points] as zee's `sockets` (mount -> Transform3D in model space); our attachment models are sized for our guns, so no scale.

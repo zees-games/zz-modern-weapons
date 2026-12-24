@@ -1,9 +1,7 @@
 extends RefCounted
 
-## A sidearm's magazine for a TABLE row with a `magazine` map: the sidearm models have no magazine the measured cut can
-## find (it took a slab of the grip), so the row names the model's own (`surface`, a material) or gives the grip's
-## numbers (`foot`, `size`, `rake`) and it is built here from primitives, in code as fc-weapons builds its reload parts
-## (aw_reload_parts.gd). `plate` (m above the foot) takes the model's own floorplate with it instead of building one.
+## A sidearm's magazine for a TABLE row with a `magazine` map (the measured cut took a slab of the grip instead): the model's own
+## (`surface`, a material) or built from the grip's numbers (`foot`, `size`, `rake`); `plate` (m above the foot) keeps the model's floorplate.
 ## Preloaded by path (no class_name): a new global name would need a re-import in every consumer.
 
 
