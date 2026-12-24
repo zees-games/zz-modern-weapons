@@ -41,6 +41,7 @@ const TABLE := {
 	},
 	&"zz_sniper": {
 		"model": "zz_sniper.glb", "style": "sniper", "length": 1.20, "muzzle": 0.75,
+		"view": {"scale": 0.61},
 		"parts": [
 			[Vector3(0.05, 0.08, 0.50), Vector3(0, 0.02, -0.02), "b", 0],
 			[Vector3(0.022, 0.022, 0.55), Vector3(0, 0.03, -0.48), "c", 0],
@@ -108,7 +109,7 @@ const TABLE := {
 	},
 	&"zz_mp5": {
 		"model": "zz_mp5.glb", "style": "smg", "length": 0.66, "muzzle": 0.34,
-		"view": {"scale": 0.73},
+		"view": {"scale": 0.67},
 		"parts": [[Vector3(0.045, 0.08, 0.5), Vector3(0, 0.02, -0.1), "b", 0]],
 		"magazine": {"box": AABB(Vector3(-0.012, -0.13, -0.235), Vector3(0.024, 0.19, 0.098))},
 		"sockets": {"magazine": Vector3(0.0, -0.124, -0.186)},
@@ -142,7 +143,7 @@ const TABLE := {
 	},
 	&"zz_scar": {
 		"model": "zz_scar.glb", "style": "rifle", "length": 0.96, "muzzle": 0.56,
-		"view": {"hold": Vector3(0.17, -0.17, -0.52), "kick": 2.8, "back": 0.04},
+		"view": {"scale": 0.76, "hold": Vector3(0.17, -0.17, -0.52), "kick": 2.8, "back": 0.04},
 		"parts": [[Vector3(0.05, 0.09, 0.9), Vector3(0, 0.02, -0.2), "b", 0]],
 		"magazine": {"box": AABB(Vector3(-0.025, -0.21, -0.024), Vector3(0.045, 0.14, 0.075))},
 		"sockets": {"magazine": Vector3(0.0, -0.2, 0.014)},
