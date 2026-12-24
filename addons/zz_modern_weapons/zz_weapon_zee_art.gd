@@ -6,6 +6,10 @@ extends RefCounted
 ## The model, muzzle, third-person size and hold come from [method ZzSpawnProvider.art_rows]; zee's table only lends the arm pose and the reload keys of a similar weapon.
 
 ## Weapon ids that carry a heavy launcher's pose; every other gun is picked by its art style.
+## The sprint carry of a long gun and of a thrown thing, as an offset from the hip hold. zee's own carries drop a
+## rifle 16 cm and pull it 16 cm toward the eye, which puts most of these models under the screen.
+const GUN_SPRINT := Vector3(-0.04, -0.03, 0.02)
+const THROWN_SPRINT := Vector3(0.0, -0.03, 0.02)
 const LAUNCHERS: Array[StringName] = [&"zz_m79", &"zz_rpg"]
 
 ## style -> the zee table factory whose pose and reload the weapon borrows.
@@ -60,6 +64,8 @@ static func build(dressed: bool = true) -> Array:
 				art.set(&"view_offset", hold["offset"])
 				art.set(&"view_rotation", hold["rotation"])
 				art.set(&"view_scale", hold["scale"])
+			elif _base_of(id) != &"pistol":
+				art.set(&"sprint_offset", THROWN_SPRINT if _base_of(id) == &"frag" else GUN_SPRINT)
 		out.append(art)
 
 	return out
