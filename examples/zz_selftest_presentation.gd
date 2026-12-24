@@ -26,6 +26,7 @@ func _pose() -> void:
 		var prof := ZzWeaponArt.view_profile(id)
 		for key in ["hold", "aim", "support", "kick", "back", "zoom"]:
 			_check_quiet("%s: view profile has %s" % [id, key], prof.has(key))
+	_pose_sights()
 	var rifle := ZzModernWeaponPose.new()
 	rifle.set_weapon(ZzWeaponIds.M4)
 	rifle.advance(1.0)
@@ -92,6 +93,21 @@ func _pose() -> void:
 	_check("a NaN delta or speed leaves a finite pose", nan.offset().origin.is_finite() and nan.offset().basis.is_finite())
 	_check("malformed keys sample as rest", ZzModernWeaponPose.sample_keys([], 0.5)[0] == Vector3.ZERO and ZzModernWeaponPose.sample_keys([[0.0, Vector3.ONE, Vector3.ONE]], 0.5)[1] == Vector3.ZERO)
 	_end()
+
+
+## The aim half of the pose section: iron sights, unless the gun looks through a scope.
+func _pose_sights() -> void:
+	var unsighted: Array[String] = []
+	for id in ZzWeaponIds.all():
+		var prof := ZzWeaponArt.view_profile(id)
+		if ZzWeaponArt.motion_of(id) != &"gun" or bool(prof.get("scoped", false)):
+			continue
+		var at: Vector2 = prof.get("sight_at", Vector2.INF)
+		var aim: Vector3 = prof["aim"]
+		if not at.is_equal_approx(Vector2(-aim.x, -aim.y)):
+			unsighted.append(String(id))
+	_check("every unscoped gun aims through its own sight point (not: %s)" % ", ".join(unsighted), unsighted.is_empty())
+	_check("the m4's solid scope is opened by a red-dot window", String(ZzWeaponArt.view_profile(ZzWeaponIds.M4).get("sight", "")) == "red_dot")
 
 
 ## The reload half of the pose section: the rifle rolls and settles, every gun resolves keys.

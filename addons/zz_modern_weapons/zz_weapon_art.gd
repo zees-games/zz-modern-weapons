@@ -29,6 +29,7 @@ static func asset_dir() -> String:
 const TABLE := {
 	&"zz_m4": {
 		"model": "zz_m4.glb", "style": "rifle", "length": 0.84, "muzzle": 0.50, "finish": {"normal_scale": 0.2, "roughness": 0.62, "metallic": 0.45},
+		"view": {"sight": "red_dot"},  # Its modelled scope has solid lenses: the window is cut through, with a dot.
 		"parts": [
 			[Vector3(0.05, 0.09, 0.30), Vector3(0, 0.02, -0.02), "b", 0],
 			[Vector3(0.025, 0.025, 0.36), Vector3(0, 0.03, -0.33), "c", 0],
@@ -111,7 +112,7 @@ const TABLE := {
 	},
 	&"zz_lmg": {
 		"model": "zz_lmg.glb", "style": "rifle", "length": 1.0, "muzzle": 0.68,
-		"view": {"hold": Vector3(0.18, -0.20, -0.55), "aim": Vector3(0.0, -0.15, -0.34), "support": -0.35, "kick": 2.8, "back": 0.045},
+		"view": {"hold": Vector3(0.18, -0.20, -0.55), "support": -0.35, "kick": 2.8, "back": 0.045},
 		"parts": [[Vector3(0.06, 0.1, 0.9), Vector3(0, 0.02, -0.3), "b", 0]],
 	},
 	&"zz_dmr": {
@@ -202,6 +203,19 @@ const TABLE := {
 		"view": {"hold": Vector3(0.17, -0.17, -0.46), "kick": 3.4, "back": 0.05, "zoom": 0.5},
 		"parts": [[Vector3(0.05, 0.1, 1.0), Vector3(0, 0.02, -0.3), "b", 0]],
 	},
+}
+
+## Where the eye looks along each gun's own sights: x and y in the model's frame, over the notch or through the aperture (or
+## the window of an optic modelled into the mesh). Typed, because the highest vertex ([method sight_point]) is as often a rail,
+## a hammer or a carry handle. The two scoped rifles have none: their aim is the overlay.
+const SIGHTS := {
+	&"zz_m4": Vector2(-0.0055, 0.105), &"zz_vss": Vector2(0.006, 0.08), &"zz_pistol": Vector2(0.001, 0.0778),
+	&"zz_shotgun": Vector2(0.002, 0.051), &"zz_smg": Vector2(-0.003, 0.1655), &"zz_revolver": Vector2(-0.0005, 0.0775),
+	&"zz_mp5": Vector2(0.0, 0.17), &"zz_spas": Vector2(0.004, 0.1715), &"zz_lmg": Vector2(0.0, 0.212),
+	&"zz_dmr": Vector2(-0.0085, 0.106), &"zz_m79": Vector2(0.0025, 0.13), &"zz_ak": Vector2(0.011, 0.09),
+	&"zz_scar": Vector2(-0.007, 0.007), &"zz_bren": Vector2(-0.009, 0.192), &"zz_glock": Vector2(0.003, 0.048),
+	&"zz_deagle": Vector2(0.0, 0.0605), &"zz_p90": Vector2(0.0, 0.132), &"zz_aa12": Vector2(-0.013, 0.092),
+	&"zz_rpg": Vector2(-0.01, 0.07),
 }
 
 ## View-model placement per [code]style[/code], in the weapon's frame (grip origin, -Z forward, metres, degrees): hold, aim,
@@ -453,6 +467,8 @@ static func view_profile(id: StringName) -> Dictionary:
 	var out: Dictionary = (STYLES.get(String(row.get("style", "rifle")), STYLES["rifle"]) as Dictionary).duplicate()
 	if motion_of(id) == &"gun" and not is_placeholder(id):
 		out["aim"] = _aim_cache(id)
+		if SIGHTS.has(id):
+			out["sight_at"] = SIGHTS[id]
 	out.merge(row.get("view", {}) as Dictionary, true)
 	return out
 
@@ -477,7 +493,9 @@ const TIP_DEPTH := 0.012
 
 static func _aim_cache(id: StringName) -> Vector3:
 	if not _aims.has(id):
-		_aims[id] = _aim_of(measures(id).get("sight", Vector3.ZERO))
+		var sight: Vector3 = measures(id).get("sight", Vector3.ZERO)
+		var at: Vector2 = SIGHTS.get(id, Vector2(sight.x, sight.y))
+		_aims[id] = _aim_of(Vector3(at.x, at.y, sight.z))
 	return _aims[id]
 
 
@@ -510,8 +528,8 @@ static func motion_of(id: StringName) -> StringName:
 
 
 ## Where the sight line crosses the model: the highest vertex behind the front half of the barrel, lowered by
-## [constant SIGHT_DROP] to the window's middle. Measured, never typed; the table's `view.aim` is this plus
-## [constant SIGHT_RELIEF] (tools/measure_sights.gd).
+## [constant SIGHT_DROP] to the window's middle. The aim takes its depth, and its x and y only for a gun
+## [constant SIGHTS] leaves out (tools/measure_sights.gd).
 static func sight_point(id: StringName) -> Vector3:
 	var node := instantiate(id)
 	if node == null:
