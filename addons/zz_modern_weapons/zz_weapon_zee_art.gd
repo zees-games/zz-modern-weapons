@@ -20,7 +20,7 @@ const BASE_BY_STYLE := {
 ## the model's own sight; the others put their stock through the eye and filled the screen.
 const AIM_CLEAR := 0.20
 ## Guns that need more room than that: a rear cone or an open drum right behind the sight.
-const AIM_CLEAR_OF := {&"zz_rpg": 0.30, &"zz_revolver": 0.34, &"zz_shotgun": 0.36}
+const AIM_CLEAR_OF := {&"zz_rpg": 0.60, &"zz_revolver": 0.34, &"zz_shotgun": 0.36}
 
 
 ## Where a melee weapon's grip sits in the first person, the way its blade points from there (up, leaning in toward the

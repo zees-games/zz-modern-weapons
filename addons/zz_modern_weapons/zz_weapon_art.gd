@@ -97,6 +97,7 @@ const TABLE := {
 	},
 	&"zz_frag": {
 		"model": "zz_frag.glb", "style": "throw", "length": 0.11, "muzzle": 0.0,
+		"view": {"scale": 0.62, "hold": Vector3(0.21, -0.22, -0.40)},
 		"parts": [
 			[Vector3(0.058, 0.075, 0.058), Vector3(0, 0, 0), "c", 3],
 			[Vector3(0.02, 0.02, 0.02), Vector3(0, 0.05, 0), "b", 0],
