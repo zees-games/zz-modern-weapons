@@ -73,10 +73,13 @@ static func art_rows() -> Dictionary:
 
 
 ## The reload a host's rig should play, where the borrowed base would play the wrong one, else &"": a shotgun loaded
-## a shell at a time is a tube reload (its base, a rifle, swung a magazine out and the arsenal cut it mid-swing).
-## A tube-class gun fed from a box (the AA-12) keeps the base's magazine reload.
+## a shell at a time is a tube reload (its base, a rifle, swung a magazine out and the arsenal cut it mid-swing), and
+## a revolver swings out its cylinder (its base, a pistol, held a box magazine to it). A tube-class gun fed from a box (the AA-12) keeps the base's magazine reload.
 static func reload_style(id: StringName) -> StringName:
-	if ZzWeaponArt.reload_class_of(id) != &"tube":
+	var kind := ZzWeaponArt.reload_class_of(id)
+	if kind == &"revolver":
+		return &"revolver"
+	if kind != &"tube":
 		return &""
 	var row: Dictionary = ZzWeaponConfig.defaults().get(String(ZzWeaponIds.short_name(id)), {})
 	return &"tube" if row.has("reload_start_seconds") else &""

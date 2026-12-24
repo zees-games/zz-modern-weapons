@@ -138,6 +138,7 @@ func _pose_reload(rifle: ZzModernWeaponPose) -> void:
 	var kp := ZzModernWeaponPose.reload_keys_for(&"zz_glock")
 	_check("the pistols share a pistol reload that differs from the rifle's", kp == ZzModernWeaponPose.reload_keys_for(&"zz_deagle") and kp != ZzModernWeaponPose.reload_keys_for(&"zz_m4"))
 	_check("the dmr has its own reload", ZzModernWeaponPose.reload_keys_for(&"zz_dmr") != ZzModernWeaponPose.reload_keys_for(&"zz_m4") and ZzModernWeaponPose.reload_keys_for(&"zz_dmr") != kp)
+	_check("the revolver reloads its cylinder, not a box magazine", ZzSpawnProvider.reload_style(&"zz_revolver") == &"revolver")
 	_check("pistol and dmr classes resolve", ZzWeaponArt.reload_class_of(&"zz_deagle") == &"pistol" and ZzWeaponArt.reload_class_of(&"zz_dmr") == &"dmr")
 	ZzWeaponArt._reload_classes[&"zz_ak"] = &"pistol"
 	_check("a reload class override picks the pistol keys", ZzModernWeaponPose.reload_keys_for(&"zz_ak") == kp)
