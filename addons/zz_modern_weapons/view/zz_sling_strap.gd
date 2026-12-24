@@ -32,6 +32,8 @@ const REAR_FROM_GRIP := 0.25
 const REAR_DROP := 0.06
 const COLOUR := Color(0.11, 0.11, 0.09)
 
+static var _kernel: Object = _make_kernel()
+
 var _links: Array[MeshInstance3D] = []
 
 
@@ -69,6 +71,29 @@ func place(fig: Transform3D, height: float, front: Vector3, rear: Vector3, amoun
 	visible = amount > 0.0
 	if not visible:
 		return
+	if _kernel == null:
+		_place_script(fig, height, front, rear, amount, slung)
+		return
+	var laid: Array[Transform3D] = _kernel.call(&"strap_links", fig, height, front, rear, amount, slung)
+	for i in _links.size():
+		var link := _links[i]
+		var shown := laid[i].basis.z != Vector3.ZERO
+		link.visible = shown
+		if shown:
+			link.global_transform = laid[i]
+
+
+## gs-sim's kernel holding the two paths, shared by every strap; null when the library lacks it.
+static func _make_kernel() -> Object:
+	if not ClassDB.class_exists(&"GSSimPackPose"):
+		return null
+	var kernel: Object = ClassDB.instantiate(&"GSSimPackPose")
+	kernel.call(&"set_strap", PackedVector3Array(PATH_HELD), PackedVector3Array(PATH), PATH_HEIGHT, WIDTH, THICKNESS)
+	return kernel
+
+
+## The links laid in script: the fallback, and what the kernel is checked against.
+func _place_script(fig: Transform3D, height: float, front: Vector3, rear: Vector3, amount: float, slung: float) -> void:
 	var k := height / PATH_HEIGHT
 	var points := PackedVector3Array([front])
 	for i in PATH.size():

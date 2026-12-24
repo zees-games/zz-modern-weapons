@@ -191,6 +191,10 @@ var _kick_yaw_v: float = 0.0
 var _yaw_side: float = 1.0
 var _clock: float = 0.0
 var _walk: float = 0.0
+var _kernel: Object = _make_kernel(self)
+## The key tables the kernel holds.
+var _sent_reload: Array = []
+var _sent_action: Array = []
 
 
 func set_weapon(id: StringName) -> void:
@@ -354,8 +358,42 @@ func advance(delta: float, speed: float = 0.0) -> void:
 
 
 ## The weapon's transform relative to its rest placement (the hip hold or the aim hold; see
-## [method hold]). Always finite.
+## [method hold]). Always finite. Computed by gs-sim's [code]GSSimPackPose[/code] when it is there and this is not a
+## subclass, else by [method offset_script]; the answer is the same.
 func offset() -> Transform3D:
+	if _kernel == null:
+		return offset_script()
+	if not is_same(_sent_reload, _reload_keys):
+		_sent_reload = _reload_keys
+		_kernel.call(&"set_keys", 1, _key_rows(_reload_keys))
+	if not is_same(_sent_action, _action_keys):
+		_sent_action = _action_keys
+		_kernel.call(&"set_keys", 2, _key_rows(_action_keys))
+	return _kernel.call(&"offset", _clock, _walk, _aim, aim_eased(), NAN if body_keys else _draw,
+		-1.0 if body_keys else _reload, _action, _kick_pitch, _kick_back, _kick_yaw, scale_factor)
+
+
+## gs-sim's kernel for one pose, or null: the library lacks it, or [param pose] is a subclass whose changes it would skip.
+static func _make_kernel(pose: ZzModernWeaponPose) -> Object:
+	if pose.get_script() != ZzModernWeaponPose or not ClassDB.class_exists(&"GSSimPackPose"):
+		return null
+	var kernel: Object = ClassDB.instantiate(&"GSSimPackPose")
+	kernel.call(&"set_keys", 0, _key_rows(DRAW_KEYS))
+	return kernel
+
+
+## A key table as the kernel takes it: time, position and turn, seven numbers a key.
+static func _key_rows(keys: Array) -> PackedFloat64Array:
+	var rows := PackedFloat64Array()
+	for key: Array in keys:
+		var pos: Vector3 = key[1]
+		var rot: Vector3 = key[2]
+		rows.append_array(PackedFloat64Array([float(key[0]), pos.x, pos.y, pos.z, rot.x, rot.y, rot.z]))
+	return rows
+
+
+## [method offset] in script: the fallback, and what the kernel is checked against.
+func offset_script() -> Transform3D:
 	var pos := Vector3.ZERO
 	var rot := Vector3.ZERO
 	var steady := 1.0 - 0.8 * _aim

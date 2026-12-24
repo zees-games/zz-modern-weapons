@@ -100,6 +100,53 @@ func _pose() -> void:
 
 
 ## The aim half of the pose section: iron sights, unless the gun looks through a scope.
+## gs-sim's pose and strap maths and the script's are the same to the bit, for every weapon through every move.
+func _pose_kernel() -> void:
+	_begin("pose kernel")
+	var wrong := 0
+	for id in ZzWeaponIds.all():
+		for body: bool in [false, true]:
+			var pose := ZzModernWeaponPose.new()
+			pose.body_keys = body
+			pose.set_weapon(id)
+			for f in 700:
+				match f:
+					5: pose.draw(0.5)
+					60, 66, 72: pose.fire(1.0, 0.3)
+					120: pose.set_aim(true)
+					170: pose.fire(1.4)
+					220: pose.set_aim(false)
+					250: pose.start_reload(2.0)
+					420: pose.inspect()
+				pose.advance(1.0 / 61.0, 3.0 if f > 90 else 0.0)
+				if pose.offset() != pose.offset_script():
+					wrong += 1
+	print("  pose kernel: %s" % ("gs-sim" if ZzSlingStrap._kernel != null else "absent, script only"))
+	_check("gs-sim's pose is the script's (%d frames differ)" % wrong, wrong == 0)
+	var laid := ZzSlingStrap.new()
+	var plain := ZzSlingStrap.new()
+	add_child(laid)
+	add_child(plain)
+	var off := 0
+	for f in 200:
+		var fig := Transform3D(Basis(Vector3.UP, f * 0.1), Vector3(f, 0.5, -f) * 0.3)
+		var front := fig * Vector3(0.2, 1.0 + sin(f * 0.2) * 0.4, -0.5)
+		var rear := fig * Vector3(0.1, 1.1, 0.3 - f * 0.002)
+		laid.place(fig, 1.8, front, rear, f / 199.0, 1.0 - f / 250.0)
+		plain.visible = f > 0
+		if plain.visible:
+			plain._place_script(fig, 1.8, front, rear, f / 199.0, 1.0 - f / 250.0)
+		for i in laid._links.size():
+			var a := laid._links[i]
+			var b := plain._links[i]
+			if laid.visible and (a.visible != b.visible or a.visible and a.global_transform != b.global_transform):
+				off += 1
+	_check("gs-sim lays the strap where the script does (%d links differ)" % off, off == 0)
+	laid.free()
+	plain.free()
+	_end()
+
+
 func _pose_sights() -> void:
 	var unsighted: Array[String] = []
 	for id in ZzWeaponIds.all():
