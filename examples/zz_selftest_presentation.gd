@@ -476,7 +476,17 @@ func _sidearm_magazines() -> void:
 		_check("%s's magazine is metal and leaves the gun its whole grip" % id, metal and kept.size.z >= whole.size.z - 0.001)
 		model.free()
 	_long_gun_magazines()
+	_smg_magazine()
 	_reload_parts()
+
+
+## Magazines that really are under 10 cm on their long side, or under the selection box's height: each is one whole
+## connected part of its model (the VSS's ten rounds, the M249's pouch, the P90's flat top one), measured off the glb.
+const SHORT_MAGAZINES := {
+	ZzWeaponIds.VSS: Vector3(0.029, 0.088, 0.072),
+	ZzWeaponIds.LMG: Vector3(0.105, 0.083, 0.074),
+	ZzWeaponIds.P90: Vector3(0.047, 0.027, 0.267),
+}
 
 
 ## Every other magazine-fed gun drops and reloads its own magazine, whole: the measured cut took a crumb, a ring of the
@@ -487,14 +497,32 @@ func _long_gun_magazines() -> void:
 		var size := loose.get_aabb().size if loose != null else Vector3.ZERO
 		var whole := maxf(size.y, size.z) >= 0.1
 		var spec: Dictionary = ZzWeaponArt.TABLE[id].get("magazine", {})
-		if spec.has("box"):
+		if SHORT_MAGAZINES.has(id):
+			var measured: Vector3 = SHORT_MAGAZINES[id]
+			whole = size.x >= measured.x * 0.95 and size.x <= measured.x * 1.05 \
+					and size.y >= measured.y * 0.95 and size.y <= measured.y * 1.05 \
+					and size.z >= measured.z * 0.95 and size.z <= measured.z * 1.05
+		elif spec.has("box"):
 			var want := (spec["box"] as AABB).size
-			whole = whole and size.y >= want.y * 0.85 and size.z >= want.z * 0.85
+			whole = size.y >= want.y * 0.85 and size.z >= want.z * 0.85 and whole
 		_check("%s has its own whole magazine: %s" % [id, size], whole and ZzMagazineCut.plausible(id, size))
 		var model := ZzWeaponArt.instantiate(id)
 		var part := ZzMagazineCut.split_magazine(model, id)
 		_check("%s's gun gives that magazine up" % id, part != null and part.mesh.get_surface_count() > 0)
 		model.free()
+
+
+## The SMG's magazine is its whole "Cartridge" surface: the measured cut left shards of it floating on the gun.
+func _smg_magazine() -> void:
+	var model := ZzWeaponArt.instantiate(ZzWeaponIds.SMG)
+	var part := ZzMagazineCut.split_magazine(model, ZzWeaponIds.SMG)
+	var left := PackedStringArray()
+	var gun := ZzWeaponArt.first_mesh(model).mesh
+	for s in gun.get_surface_count():
+		var mat := gun.surface_get_material(s)
+		left.append(mat.resource_name if mat != null else "")
+	_check("the smg gives up its whole magazine, none of it staying on the gun: %s" % left, part != null and not left.has("Cartridge"))
+	model.free()
 
 
 ## zee's first-person reload draws a registered part for these, not its grey box: the part is the cut magazine standing

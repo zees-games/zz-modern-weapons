@@ -83,6 +83,7 @@ const TABLE := {
 	},
 	&"zz_smg": {
 		"model": "zz_smg.glb", "style": "smg", "length": 0.62, "muzzle": 0.45,
+		"magazine": {"surface": "Cartridge", "foot": Vector3(-0.003, -0.092, -0.104), "size": Vector3(0.028, 0.15, 0.182)},
 		"parts": [
 			[Vector3(0.045, 0.08, 0.30), Vector3(0, 0.02, -0.02), "b", 0],
 			[Vector3(0.02, 0.02, 0.14), Vector3(0, 0.03, -0.24), "c", 0],
