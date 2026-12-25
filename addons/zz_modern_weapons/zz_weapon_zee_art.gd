@@ -18,6 +18,9 @@ const BASE_BY_STYLE := {
 	"pistol": &"pistol", "smg": &"smg", "rifle": &"rifle", "sniper": &"marksman", "melee": &"knife", "throw": &"frag",
 }
 
+## How much of zee's launcher reload swing (lift and turn) ours play: at full swing the tube covered over a third of the view.
+const LAUNCHER_RELOAD_SWING := 0.4
+
 ## How far ahead of the eye an aimed gun's back end stays (metres). Zee holds a gun off the near plane only when it finds
 ## the model's own sight; the others put their stock through the eye and filled the screen.
 const AIM_CLEAR := 0.20
@@ -77,6 +80,9 @@ static func build(dressed: bool = true) -> Array:
 			if LAUNCHERS.has(id):
 				# zee's launcher pose holds the tube at head height, inside these survivors' heads.
 				art.set(&"pose", &"rifle")
+				var swing: Dictionary = (art.get(&"reload") as Dictionary).duplicate()
+				swing["gun_scale"] = LAUNCHER_RELOAD_SWING
+				art.set(&"reload", swing)
 		out.append(art)
 
 	return out
