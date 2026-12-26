@@ -8,6 +8,7 @@ extends RefCounted
 const CHANNEL := "zz.config"
 const ADDON := "zz_modern_weapons"
 const VIEW_KEY := "view"
+const ZzWeaponBallisticsTable := preload("zz_weapon_ballistics.gd")
 
 ## Weapon ids in menu order.
 const IDS: Array[String] = ["m4", "sniper", "knife", "pistol", "shotgun", "smg", "frag", "vss", "revolver", "mp5", "spas", "lmg", "dmr", "m79",
@@ -31,6 +32,7 @@ static func defaults() -> Dictionary:
 	var d := _defaults_first()
 	d.merge(_defaults_rest())
 	d.merge(_defaults_last())
+	ZzWeaponBallisticsTable.merge_into(d)
 	return d
 
 

@@ -476,6 +476,7 @@ static func _bullet(t: Dictionary, r: Dictionary) -> GSWeaponBallistics:
 	b.recoil_recovery = float(r.get("recoil_recovery", b.recoil_recovery))
 	b.recoil_build = float(r.get("recoil_build", b.recoil_build))
 	b.max_range = float(r.get("max_range", 200.0))
+	preload("zz_weapon_ballistics.gd").apply(b, r)
 	return b
 
 

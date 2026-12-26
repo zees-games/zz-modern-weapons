@@ -23,3 +23,13 @@ extra:
   recoil_recovery: 5
   recoil_build: 0.06
   max_range: 600.0
+  muzzle_velocity: 790.0
+  drag: 0.0007
+  bullet_gravity: 1.0
+  falloff_start: 90.0
+  falloff_min: 0.87
+  penetration: 0.8
+  bullet_mass: 0.0095
+  tracer_interval: 3
+  tracer_width: 0.055
+  tracer_length: 2.2

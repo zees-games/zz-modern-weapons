@@ -28,6 +28,13 @@ bloom_recovery = 0.046875
 recoil_pitch = 2.8
 recoil_yaw = 0.5
 recoil_build = 0.0
+muzzle_velocity = 470.0
+drag = 0.0018
+falloff_start = 35.0
+falloff_min = 0.8
+penetration = 0.35
+tracer_interval = 2
+bullet_mass = 0.0195
 
 [resource]
 script = ExtResource("1_1rg1e")

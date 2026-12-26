@@ -28,6 +28,12 @@ bloom_recovery = 0.046875
 recoil_pitch = 0.32
 recoil_yaw = 0.14
 recoil_recovery = 5.0
+muzzle_velocity = 880.0
+drag = 0.0009
+falloff_start = 70.0
+falloff_min = 0.85
+penetration = 0.5
+tracer_interval = 3
 
 [resource]
 script = ExtResource("1_horyy")
@@ -35,6 +41,11 @@ id = &"zz_m4"
 display_name = "M4 Carbine"
 tags = Array[StringName]([&"primary", &"automatic"])
 behaviour_path = "res://addons/gs_weapon/behaviour/gs_weapon_hitscan.gd"
+params = {
+&"ads": {
+"red_dot_window": 1.6
+}
+}
 tuning = SubResource("Resource_s37ux")
 mounts = Array[StringName]([&"optic", &"muzzle", &"underbarrel", &"side", &"magazine"])
 authored_tick_rate = 64

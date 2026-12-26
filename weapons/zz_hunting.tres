@@ -28,6 +28,13 @@ recoil_pitch = 2.6
 recoil_yaw = 0.3
 recoil_build = 0.0
 recoil_recovery = 3.0
+muzzle_velocity = 500.0
+drag = 0.0004
+falloff_start = 130.0
+falloff_min = 0.9
+penetration = 1.2
+tracer_interval = 1
+bullet_mass = 0.0117
 
 [resource]
 script = ExtResource("1_o53oa")

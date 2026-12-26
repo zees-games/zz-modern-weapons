@@ -29,6 +29,12 @@ recoil_pitch = 0.38
 recoil_yaw = 0.22
 recoil_build = 0.08
 recoil_recovery = 4.0
+muzzle_velocity = 915.0
+drag = 0.0009
+falloff_start = 90.0
+falloff_min = 0.87
+penetration = 0.6
+tracer_interval = 4
 
 [resource]
 script = ExtResource("1_q0j7i")

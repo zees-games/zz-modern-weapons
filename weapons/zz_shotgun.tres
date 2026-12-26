@@ -31,6 +31,13 @@ recoil_pitch = 2.6
 recoil_yaw = 0.3
 recoil_build = 0.0
 recoil_recovery = 4.0
+muzzle_velocity = 380.0
+drag = 0.006
+falloff_start = 12.0
+falloff_min = 0.7
+penetration = 0.08
+tracer_interval = 3
+bullet_mass = 0.0035
 
 [resource]
 script = ExtResource("1_ps4jp")

@@ -26,6 +26,13 @@ bloom_max = 3.0
 bloom_recovery = 0.046875
 recoil_pitch = 0.22
 recoil_yaw = 0.1
+muzzle_velocity = 715.0
+drag = 0.0022
+falloff_start = 40.0
+falloff_min = 0.75
+penetration = 0.35
+tracer_interval = 3
+bullet_mass = 0.002
 
 [resource]
 script = ExtResource("1_8layd")

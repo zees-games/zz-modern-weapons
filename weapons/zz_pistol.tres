@@ -27,6 +27,13 @@ recoil_pitch = 0.9
 recoil_yaw = 0.2
 recoil_build = 0.05
 recoil_recovery = 8.0
+muzzle_velocity = 360.0
+drag = 0.0015
+falloff_start = 30.0
+falloff_min = 0.8
+penetration = 0.15
+tracer_interval = 3
+bullet_mass = 0.008
 
 [resource]
 script = ExtResource("1_g3xus")

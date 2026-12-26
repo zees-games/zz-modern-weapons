@@ -28,6 +28,13 @@ bloom_recovery = 0.0546875
 recoil_pitch = 0.26
 recoil_yaw = 0.14
 recoil_build = 0.07
+muzzle_velocity = 400.0
+drag = 0.0014
+falloff_start = 35.0
+falloff_min = 0.78
+penetration = 0.2
+tracer_interval = 3
+bullet_mass = 0.008
 
 [resource]
 script = ExtResource("1_uwnq8")
