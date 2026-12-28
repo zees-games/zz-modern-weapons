@@ -5,11 +5,11 @@ addons/zz_modern_weapons/view/zz_shot_fx.gd::_expire::unported_gdscript	1
 addons/zz_modern_weapons/view/zz_shot_fx.gd::_glow::unported_gdscript	7
 addons/zz_modern_weapons/view/zz_shot_fx.gd::_mag_mesh::unported_gdscript	14
 addons/zz_modern_weapons/view/zz_shot_fx.gd::_shell_mesh::unported_gdscript	8
-addons/zz_modern_weapons/view/zz_shot_fx.gd::magazine::unported_gdscript	17
+addons/zz_modern_weapons/view/zz_shot_fx.gd::magazine::unported_gdscript	14
 addons/zz_modern_weapons/view/zz_shot_fx.gd::magazine_insert::unported_gdscript	10
 addons/zz_modern_weapons/view/zz_shot_fx.gd::magazine_prop::unported_gdscript	3
 addons/zz_modern_weapons/view/zz_shot_fx.gd::shell::unported_gdscript	18
-addons/zz_modern_weapons/view/zz_shot_fx.gd::tracer::unported_gdscript	24
+addons/zz_modern_weapons/view/zz_shot_fx.gd::tracer::unported_gdscript	19
 addons/zz_modern_weapons/view/zz_sling_strap.gd::swivels::unported_gdscript	6
 addons/zz_modern_weapons/view/zz_view_arms.gd::forget_reload::unported_gdscript	7
 addons/zz_modern_weapons/view/zz_view_arms.gd::kind_of::unported_gdscript	4
