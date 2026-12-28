@@ -54,6 +54,14 @@ var _audio := AudioStreamPlayer3D.new()
 var _quiet: bool = false
 var _cues: Array = []  # [seconds left, kind] pairs, run by [method step]
 var _scope_zoom: float = 0.0
+## What the step reads of the weapon in hand, set by [method show_weapon]: the two palms (its own space), its hand pose
+## kind and whether one hand holds it, and how far its slide runs.
+var _palm := Vector3.ZERO
+var _support := Vector3.INF
+var _hand_kind: StringName = &""
+var _one_handed := false
+var _slide_travel := 0.0
+static var _x_view: Object = GSNativeHooks.make(&"GSSimModernView", "the first-person weapon does not move")
 
 
 func _init() -> void:
@@ -115,6 +123,12 @@ func show_weapon(id: StringName, play_draw: bool = true) -> void:
 	_mag_part = null
 	weapon_id = id
 	pose.set_weapon(id)
+	var sockets := ZzWeaponArt.socket_points(id)
+	_palm = sockets.get("grip", Vector3(0.0, -0.05, 0.03))
+	_support = ZzViewArms.support_point(sockets, float(pose.profile.get("support", 0.0)))
+	_hand_kind = ZzViewArms.kind_of(id)
+	_one_handed = _hand_kind in ZzViewArms.ONE_HAND or not _support.is_finite()
+	_slide_travel = ZzWeaponArt.slide_travel(id)
 	_model = ZzWeaponArt.instantiate(id)
 	if _model == null:
 		return
@@ -234,64 +248,14 @@ func _process(delta: float) -> void:
 
 ## One presentation step (seconds). Public so a test or a sheet can run a fixed time.
 func step(delta: float) -> void:
-	pose.advance(delta, carrier_speed)
-	_run_cues(delta)
-	_apply()
-	_arms.step(carrier_speed, delta)
+	if _x_view != null:
+		_x_view.step(self, delta)  # perf-lint: allow dynamic_call optional native class, one call per frame
 
 
-func _run_cues(delta: float) -> void:
-	if _cues.is_empty():
-		return
-	if not pose.is_reloading():  # a switch or an end cut the reload short: its remaining cues are void
-		_cues.clear()
-		return
-	var i := _cues.size() - 1
-	while i >= 0:  # backwards, so a due cue can leave the list without a scratch array
-		var cue: Array = _cues[i]
-		cue[0] -= delta
-		if cue[0] <= 0.0:
-			_cues.remove_at(i)
-			_sound(cue[1])
-		i -= 1
-
-
+## Places the gun, its slide and the arms from the pose as it stands.
 func _apply() -> void:
-	if pose.profile.is_empty():
-		return
-	var off := pose.offset()
-	# The gun rests turned a little in and canted (the style's "rot", degrees yaw and roll) so the firing hand and the
-	# fore-end are not hidden behind the receiver; aiming squares it up.
-	var rot: Vector3 = pose.profile.get("rot", Vector3.ZERO) * (1.0 - pose.aim_amount())
-	var rest := Transform3D(Basis.from_euler(Vector3(deg_to_rad(rot.x), deg_to_rad(rot.y), deg_to_rad(rot.z))), pose.hold())
-	# A rotation about the grip, not about the camera: the origin is the grip, so applying the
-	# offset in the weapon's own frame turns the gun in the hand instead of swinging it across the
-	# screen.
-	_animated.transform = rest * off
-	_apply_parts()
-	var scoped := is_scoped()
-	_animated.visible = not scoped
-	_arms.visible = show_arms and not scoped
-	var support_z := float(pose.profile["support"])
-	var sockets := ZzWeaponArt.socket_points(weapon_id)
-	var palm: Vector3 = sockets.get("grip", Vector3(0.0, -0.05, 0.03))
-	_arms.hold(_animated, weapon_id, palm, ZzViewArms.support_point(sockets, support_z))
-	_arms.reload(weapon_id, pose.reload_progress(), _mag_part)
-
-
-## Offsets a named part along the model's own axes (+Z is rearward); false when the model has no such part.
-func set_part_offset(part: StringName, offset: Vector3) -> bool:
-	if not _parts.has(part):
-		return false
-	var p: Array = _parts[part]
-	if is_instance_valid(p[0]):
-		(p[0] as Node3D).position = (p[1] as Vector3) + (p[2] as Basis) * offset
-	return true
-
-
-func _apply_parts() -> void:
-	if not _parts.is_empty():
-		set_part_offset(&"slide", Vector3(0.0, 0.0, ZzWeaponArt.slide_travel(weapon_id) * pose.slide_back()))
+	if _x_view != null:
+		_x_view.apply(self)  # perf-lint: allow dynamic_call optional native class, one call per frame
 
 
 func _has_def() -> bool:

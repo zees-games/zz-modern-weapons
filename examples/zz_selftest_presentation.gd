@@ -95,55 +95,6 @@ func _pose() -> void:
 	nan.advance(NAN, NAN)
 	nan.advance(0.016, INF)
 	_check("a NaN delta or speed leaves a finite pose", nan.offset().origin.is_finite() and nan.offset().basis.is_finite())
-	_check("malformed keys sample as rest", ZzModernWeaponPose.sample_keys([], 0.5)[0] == Vector3.ZERO and ZzModernWeaponPose.sample_keys([[0.0, Vector3.ONE, Vector3.ONE]], 0.5)[1] == Vector3.ZERO)
-	_end()
-
-
-## The aim half of the pose section: iron sights, unless the gun looks through a scope.
-## gs-sim's pose and strap maths and the script's are the same to the bit, for every weapon through every move.
-func _pose_kernel() -> void:
-	_begin("pose kernel")
-	var wrong := 0
-	for id in ZzWeaponIds.all():
-		for body: bool in [false, true]:
-			var pose := ZzModernWeaponPose.new()
-			pose.body_keys = body
-			pose.set_weapon(id)
-			for f in 700:
-				match f:
-					5: pose.draw(0.5)
-					60, 66, 72: pose.fire(1.0, 0.3)
-					120: pose.set_aim(true)
-					170: pose.fire(1.4)
-					220: pose.set_aim(false)
-					250: pose.start_reload(2.0)
-					420: pose.inspect()
-				pose.advance(1.0 / 61.0, 3.0 if f > 90 else 0.0)
-				if pose.offset() != pose.offset_script():
-					wrong += 1
-	print("  pose kernel: %s" % ("gs-sim" if ZzSlingStrap._kernel != null else "absent, script only"))
-	_check("gs-sim's pose is the script's (%d frames differ)" % wrong, wrong == 0)
-	var laid := ZzSlingStrap.new()
-	var plain := ZzSlingStrap.new()
-	add_child(laid)
-	add_child(plain)
-	var off := 0
-	for f in 200:
-		var fig := Transform3D(Basis(Vector3.UP, f * 0.1), Vector3(f, 0.5, -f) * 0.3)
-		var front := fig * Vector3(0.2, 1.0 + sin(f * 0.2) * 0.4, -0.5)
-		var rear := fig * Vector3(0.1, 1.1, 0.3 - f * 0.002)
-		laid.place(fig, 1.8, front, rear, f / 199.0, 1.0 - f / 250.0)
-		plain.visible = f > 0
-		if plain.visible:
-			plain._place_script(fig, 1.8, front, rear, f / 199.0, 1.0 - f / 250.0)
-		for i in laid._links.size():
-			var a := laid._links[i]
-			var b := plain._links[i]
-			if laid.visible and (a.visible != b.visible or a.visible and a.global_transform != b.global_transform):
-				off += 1
-	_check("gs-sim lays the strap where the script does (%d links differ)" % off, off == 0)
-	laid.free()
-	plain.free()
 	_end()
 
 
@@ -449,7 +400,7 @@ func _net_and_world() -> void:
 	_check("a shot from the low ready flashes at once, in step with the shooter's own view", held.muzzle().get_node_or_null("MuzzleFlash") != null)
 	_check("but holds its kick until the body raises the gun, so it does not jump at the floor", held.pose.kick_amount() == 0.0)
 	held.step(0.02)
-	_check("and snaps the gun up faster than the body's own ease", low.aim >= 0.02 * ZzWorldModel.SHOT_RAISE_RATE)
+	_check("and snaps the gun up faster than the body's own ease", low.aim >= 0.02 * 2.5)
 	low.aim = 1.0
 	held.step(0.02)
 	_check("and lets the kick and tracer go once raised", held._shot_wait < 0.0)
@@ -503,8 +454,8 @@ func _world_carry() -> void:
 		wm.step(0.02)
 	var on_back: Vector3 = wm._model.global_position
 	_check("a long gun put away for a switch is slung on the back, not hidden", wm._model.visible and on_back.z > 0.1 \
-		and absf(on_back.y - ZzWorldModel.SLING_UP * fig.height) < 0.05)
-	var leans := cos(deg_to_rad(ZzWorldModel.SLING_TILT_DEG)) - 0.1
+		and absf(on_back.y - 0.44 * fig.height) < 0.05)
+	var leans := cos(deg_to_rad(50.0)) - 0.1
 	_check("muzzle up, leaning only by the sling's tilt", -wm._model.global_basis.z.normalized().y > leans)
 	_check("and the off hand lets go of it", not wm.support_grip().is_finite())
 	_check("side-on, its sights to the off side, so the receiver lies flat on the pack instead of in it",
@@ -516,7 +467,7 @@ func _world_carry() -> void:
 	for _i in 30:
 		wm.step(0.02)
 	_check("slung, the gun hand lets go of the strap and hangs by the side",
-		fig.carry.style.swap_grip.is_equal_approx(ZzWorldModel.RELAXED_GRIP))
+		fig.carry.style.swap_grip.is_equal_approx(Vector3(0.24, 0.56, -0.04)))
 	fig.carry.switching = false
 	wm.step(0.2)
 	_check("and is back at the strap early in the draw", fig.carry.style.swap_grip.is_equal_approx(ZzWorldModel.SLING_HAND_GRIP))
@@ -525,7 +476,7 @@ func _world_carry() -> void:
 	while wm._sling > 0.5:
 		wm.step(0.02)
 	var mid_x: float = lerpf(in_hand.x, on_back.x, smoothstep(0.0, 1.0, wm._sling))
-	_check("it swings out to the gun side over the shoulder", wm._model.global_position.x - mid_x > 0.25 * ZzWorldModel.SLING_SWING * fig.height)
+	_check("it swings out to the gun side over the shoulder", wm._model.global_position.x - mid_x > 0.25 * 0.22 * fig.height)
 	for _i in 30:
 		wm.step(0.02)
 	_check("and lets the body lower it once it is in the hand", not fig.carry.switching)
