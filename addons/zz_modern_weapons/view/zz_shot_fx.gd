@@ -26,6 +26,8 @@ const IMPACT_SECONDS := 0.25
 const TRACER_COLOR := Color(1.0, 0.85, 0.45)
 const POOLED_META := "zz_pooled_flash_"
 
+## Moves cases, dropped magazines and tracers; without it none is shown.
+static var _x_flight: Object = GSNativeHooks.make(&"GSSimModernFlight", "no cases, dropped magazines or tracers")
 static var _case_mesh: CylinderMesh = null
 static var _case_material: StandardMaterial3D = null
 
@@ -116,7 +118,7 @@ static func _pooled_flash(muzzle: Node3D, id: StringName, first_person: bool, qu
 
 ## A spent case thrown from [param from] along [param right] and up, falling under gravity.
 static func shell(world: Node, from: Vector3, right: Vector3, size: float = 1.0) -> Node3D:
-	if world == null or not world.is_inside_tree():
+	if _x_flight == null or world == null or not world.is_inside_tree():
 		return null
 	var mi := MeshInstance3D.new()
 	mi.name = "Shell"
@@ -132,7 +134,8 @@ static func shell(world: Node, from: Vector3, right: Vector3, size: float = 1.0)
 	# Out to the side and only a little up: thrown at 1.8 m/s up it rose above the horizon in first person (judged zz_m4).
 	var v := right.normalized() * SHELL_SIDE + Vector3.UP * SHELL_UP
 	var tw := mi.create_tween()
-	tw.tween_method(func(t: float) -> void: mi.global_position = from + v * t + Vector3.DOWN * 4.9 * t * t, 0.0, SHELL_SECONDS, SHELL_SECONDS)
+	var fall: Callable = _x_flight.fall(mi, from, v, 4.9, -INF)  # perf-lint: allow dynamic_call optional native class, once per effect
+	tw.tween_method(fall, 0.0, SHELL_SECONDS, SHELL_SECONDS)
 	tw.parallel().tween_property(mi, "rotation", Vector3(PI * 0.5 + 9.0, 4.0, 0.0), SHELL_SECONDS)
 	_expire(mi, SHELL_SECONDS)
 	return mi
@@ -168,7 +171,7 @@ static func _brass() -> StandardMaterial3D:
 ## [param throw] is its starting velocity (m/s): a watcher's magazine thrown clear of the body falls beside the legs instead of sliding down the thigh (judged zz_m4).
 static func magazine(world: Node, from: Vector3, size: Vector3 = Vector3(0.026, 0.11, 0.04), throw: Vector3 = Vector3.ZERO,
 		floor_y: float = -INF, look: Mesh = null) -> Node3D:
-	if world == null or not world.is_inside_tree():
+	if _x_flight == null or world == null or not world.is_inside_tree():
 		return null
 	var mi := _mag_mesh(size, look)
 	mi.name = "DroppedMag"
@@ -178,10 +181,7 @@ static func magazine(world: Node, from: Vector3, size: Vector3 = Vector3(0.026, 
 	# It lands on [param floor_y] (the figure's feet) lying flat and rests there, instead of falling through the floor or
 	# vanishing whole (judged zz_m4: a pop on landing).
 	var rest := floor_y + minf(size.x, size.z) * 0.5
-	var land := sqrt(maxf(from.y - rest, 0.0) / 4.9)
-	var fall := func(t: float) -> void:
-		var p := from + throw * minf(t, land) + Vector3.DOWN * 4.9 * t * t
-		mi.global_position = Vector3(p.x, maxf(p.y, rest), p.z)
+	var fall: Callable = _x_flight.fall(mi, from, throw, 4.9, rest)  # perf-lint: allow dynamic_call optional native class, once per effect
 	var tw := mi.create_tween()
 	tw.tween_method(fall, 0.0, MAG_SECONDS, MAG_SECONDS)
 	tw.parallel().tween_property(mi, "rotation", Vector3(PI * 0.5, 0.0, 0.4), MAG_SECONDS * 0.5)
@@ -192,14 +192,15 @@ static func magazine(world: Node, from: Vector3, size: Vector3 = Vector3(0.026, 
 ## The same drop in [param holder]'s own space (first person: the camera-attached holder moves with the view, so the magazine
 ## falls down the screen from the magwell instead of being left behind in the world), grown by [param grow] to read at arm's length.
 static func magazine_local(holder: Node3D, from: Vector3, size: Vector3 = Vector3(0.026, 0.11, 0.04), grow: float = 1.6) -> Node3D:
-	if holder == null or not holder.is_inside_tree():
+	if _x_flight == null or holder == null or not holder.is_inside_tree():
 		return null
 	var mi := _mag_mesh(size * grow)
 	mi.name = "DroppedMag"
 	holder.add_child(mi)
 	mi.position = from
 	var tw := mi.create_tween()
-	tw.tween_method(func(t: float) -> void: mi.position = from + Vector3(0.05 * t, -0.9 * t - 2.0 * t * t, 0.0), 0.0, MAG_SECONDS, MAG_SECONDS)
+	var fall: Callable = _x_flight.fall(mi, from, Vector3(0.05, -0.9, 0.0), 2.0, -INF)  # perf-lint: allow dynamic_call optional native class, once per effect
+	tw.tween_method(fall, 0.0, MAG_SECONDS, MAG_SECONDS)
 	tw.parallel().tween_property(mi, "rotation", Vector3(0.3, 0.0, 1.2), MAG_SECONDS)
 	_expire(mi, MAG_SECONDS)
 	return mi
@@ -251,7 +252,7 @@ static func magazine_insert(holder: Node3D, well: Vector3, rise: float = 0.24, s
 ## at [constant TRACER_SPEED] and is gone on arrival. Drawn whole from muzzle to target it hung as a still beam (judged zz_m4).
 static func tracer(world: Node, from: Vector3, to: Vector3) -> Node3D:
 	var dist := from.distance_to(to)
-	if world == null or not world.is_inside_tree() or dist < 0.05:
+	if _x_flight == null or world == null or not world.is_inside_tree() or dist < 0.05:
 		return null
 	var mi := MeshInstance3D.new()
 	mi.name = "Tracer"
@@ -266,11 +267,7 @@ static func tracer(world: Node, from: Vector3, to: Vector3) -> Node3D:
 	var up := Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.99 else Vector3.RIGHT
 	var look := Basis.looking_at(dir, up)
 	var seconds := maxf(dist / TRACER_SPEED, TRACER_MIN_SECONDS)
-	# Stretch along the beam's own z (Basis.scaled would stretch along world z and skew the streak off the shot line).
-	var fly := func(t: float) -> void:
-		var head := dist * t
-		var tail := maxf(head - TRACER_LENGTH, 0.0)
-		mi.global_transform = Transform3D(look * Basis.from_scale(Vector3(1, 1, maxf(head - tail, 0.01))), from + dir * (head + tail) * 0.5)
+	var fly: Callable = _x_flight.streak(mi, look, from, dist, TRACER_LENGTH)  # perf-lint: allow dynamic_call optional native class, once per effect
 	fly.call(minf(TRACER_LENGTH / dist, 1.0))
 	mi.create_tween().tween_method(fly, minf(TRACER_LENGTH / dist, 1.0), 1.0, seconds)
 	_expire(mi, seconds)

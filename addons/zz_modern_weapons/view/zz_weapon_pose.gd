@@ -149,10 +149,6 @@ const WORLD_INSPECT_KEYS: Array = [
 ## settles instead of climbing without end.
 const SPRING_OMEGA := 22.0
 const KICK_LIMIT_DEG := 9.0
-## The share of a kick's travel back and of its pitch that is left at full aim: a gun shouldered on the sight line
-## is braced, and the hip's full travel would drive the sight into the eye.
-const AIM_BACK_SHARE := 0.3
-const AIM_PITCH_SHARE := 0.6
 
 var weapon_id: StringName = &""
 var profile: Dictionary = {}
@@ -173,12 +169,10 @@ var _draw_seconds: float = 0.4
 var _draw_reverse: bool = false
 var _reload: float = -1.0
 var _reload_seconds: float = 1.5
-var _reload_keys: Array = RELOAD_KEYS_GUN
 ## The slide is held open: the last round went, or a reload began on an empty gun. Cleared by the rack.
 var slide_locked: bool = false
 var _reload_empty: bool = false
 var _action: float = -1.0
-var _action_keys: Array = []
 var _action_seconds: float = 0.4
 var _aim: float = 0.0
 var _aim_want: bool = false
@@ -191,10 +185,9 @@ var _kick_yaw_v: float = 0.0
 var _yaw_side: float = 1.0
 var _clock: float = 0.0
 var _walk: float = 0.0
-var _kernel: Object = _make_kernel(self)
-## The key tables the kernel holds.
-var _sent_reload: Array = []
-var _sent_action: Array = []
+var _kernel: Object = _make_kernel()
+## gs-sim's step of the clocks, the aim and the kick springs, and what they give.
+static var _x_pose: Object = GSNativeHooks.make(&"GSSimModernPose", "held weapons do not move")
 
 
 func set_weapon(id: StringName) -> void:
@@ -203,7 +196,7 @@ func set_weapon(id: StringName) -> void:
 	motion = ZzWeaponArt.motion_of(id)
 	_reload = -1.0
 	slide_locked = false
-	_reload_keys = reload_keys_for(id)
+	_send(1, reload_keys_for(id))
 	_action = -1.0
 	_kick_pitch = 0.0
 	_kick_pitch_v = 0.0
@@ -250,7 +243,7 @@ func inspect(seconds: float = 2.2) -> void:
 	if is_drawing() or is_reloading() or is_acting():
 		return
 	_action = 0.0
-	_action_keys = WORLD_INSPECT_KEYS if body_keys else INSPECT_KEYS
+	_send(2, WORLD_INSPECT_KEYS if body_keys else INSPECT_KEYS)
 	_action_seconds = maxf(seconds, 0.3)
 
 
@@ -275,7 +268,7 @@ func fire(strength: float = 1.0, yaw_dir: float = NAN) -> void:
 		_yaw_side = -_yaw_side
 	else:
 		_action = 0.0
-		_action_keys = SWING_KEYS if motion == &"melee" else THROW_KEYS
+		_send(2, SWING_KEYS if motion == &"melee" else THROW_KEYS)
 		_action_seconds = 0.42 if motion == &"melee" else 0.6
 
 
@@ -326,60 +319,31 @@ func kick_amount() -> float:
 
 ## [param speed] is the carrier's ground speed in m/s: it drives the walk bob.
 func advance(delta: float, speed: float = 0.0) -> void:
-	if not is_finite(delta) or delta <= 0.0:
-		return
-	delta = minf(delta, 0.1)
-	_clock += delta
-	_walk = lerpf(_walk, clampf(speed / 6.0, 0.0, 1.0) if is_finite(speed) else 0.0, minf(delta * 8.0, 1.0))
-	_draw = clampf(_draw + delta / _draw_seconds, 0.0, 1.0) if not _draw_reverse else _draw
-	if _draw_reverse:
-		_draw = clampf(_draw - delta / _draw_seconds, 0.0, 1.0)
-	if _reload >= 0.0:
-		_reload += delta / _reload_seconds
-		if _reload >= 1.0:
-			_reload = -1.0
-			slide_locked = false
-	if _action >= 0.0:
-		_action += delta / _action_seconds
-		if _action >= 1.0:
-			_action = -1.0
-	_aim = move_toward(_aim, 1.0 if _aim_want else 0.0, delta / aim_time)
-	var omega := SPRING_OMEGA * settle
-	var e := exp(-omega * delta)
-	var r := _spring(_kick_pitch, _kick_pitch_v, delta, e, omega)
-	_kick_pitch = clampf(r.x, -KICK_LIMIT_DEG, KICK_LIMIT_DEG)
-	_kick_pitch_v = r.y
-	r = _spring(_kick_back, _kick_back_v, delta, e, omega)
-	_kick_back = r.x
-	_kick_back_v = r.y
-	r = _spring(_kick_yaw, _kick_yaw_v, delta, e, omega)
-	_kick_yaw = r.x
-	_kick_yaw_v = r.y
+	if _x_pose != null:
+		_x_pose.advance(self, delta, speed)  # perf-lint: allow dynamic_call optional native class, one call per frame
 
 
-## The weapon's transform relative to its rest placement (the hip hold or the aim hold; see
-## [method hold]). Always finite. Computed by gs-sim's [code]GSSimPackPose[/code] when it is there and this is not a
-## subclass, else by [method offset_script]; the answer is the same.
+## The weapon's transform relative to its rest placement (the hip hold or the aim hold; see [method hold]). Always
+## finite. Computed by gs-sim's [code]GSSimPackPose[/code] from the keys [method _send] gave it.
 func offset() -> Transform3D:
-	if _kernel == null:
-		return offset_script()
-	if not is_same(_sent_reload, _reload_keys):
-		_sent_reload = _reload_keys
-		_kernel.call(&"set_keys", 1, _key_rows(_reload_keys))
-	if not is_same(_sent_action, _action_keys):
-		_sent_action = _action_keys
-		_kernel.call(&"set_keys", 2, _key_rows(_action_keys))
-	return _kernel.call(&"offset", _clock, _walk, _aim, aim_eased(), NAN if body_keys else _draw,
-		-1.0 if body_keys else _reload, _action, _kick_pitch, _kick_back, _kick_yaw, scale_factor)
+	return _x_pose.offset(self) if _x_pose != null else Transform3D.IDENTITY  # perf-lint: allow dynamic_call optional native class, one call per frame
 
 
-## gs-sim's kernel for one pose, or null: the library lacks it, or [param pose] is a subclass whose changes it would skip.
-static func _make_kernel(pose: ZzModernWeaponPose) -> Object:
-	if pose.get_script() != ZzModernWeaponPose or not ClassDB.class_exists(&"GSSimPackPose"):
-		return null
-	var kernel: Object = ClassDB.instantiate(&"GSSimPackPose")
-	kernel.call(&"set_keys", 0, _key_rows(DRAW_KEYS))
+## gs-sim's kernel for one pose, holding the keys every weapon shares; null without the library.
+static func _make_kernel() -> Object:
+	var kernel := GSNativeHooks.make(&"GSSimPackPose", "held weapons do not move")
+	if kernel != null:
+		kernel.set_keys(0, _key_rows(DRAW_KEYS))
+		kernel.set_keys(1, _key_rows(RELOAD_KEYS_GUN))
+		kernel.set_keys(3, _key_rows(SLIDE_KEYS_LOADED))
+		kernel.set_keys(4, _key_rows(SLIDE_KEYS_EMPTY))
 	return kernel
+
+
+## Gives the kernel the keys of table [param table]: 1 the reload, 2 the use or inspect.
+func _send(table: int, keys: Array) -> void:
+	if _kernel != null:
+		_kernel.set_keys(table, _key_rows(keys))
 
 
 ## A key table as the kernel takes it: time, position and turn, seven numbers a key.
@@ -392,42 +356,9 @@ static func _key_rows(keys: Array) -> PackedFloat64Array:
 	return rows
 
 
-## [method offset] in script: the fallback, and what the kernel is checked against.
-func offset_script() -> Transform3D:
-	var pos := Vector3.ZERO
-	var rot := Vector3.ZERO
-	var steady := 1.0 - 0.8 * _aim
-	var bob := sin(_clock * 9.0)
-	pos += Vector3(sin(_clock * 4.5) * 0.008, bob * bob * 0.010, 0.0) * _walk * steady
-	pos += Vector3(sin(_clock * 1.3) * 0.002, sin(_clock * 1.9) * 0.0025, 0.0) * steady
-	rot += Vector3(sin(_clock * 1.9) * 0.4, sin(_clock * 1.3) * 0.3, 0.0) * steady
-	if not body_keys:
-		var d := _sample(DRAW_KEYS, _draw)
-		pos += d[0]
-		rot += d[1]
-	if _reload >= 0.0 and not body_keys:
-		var k := _sample(_reload_keys, _reload)
-		pos += k[0]
-		rot += k[1]
-	if _action >= 0.0:
-		var a := _sample(_action_keys, _action)
-		pos += a[0]
-		rot += a[1]
-	var aimed := aim_eased()
-	rot += Vector3(_kick_pitch * lerpf(1.0, AIM_PITCH_SHARE, aimed), _kick_yaw, 0.0)
-	pos += Vector3(0.0, 0.0, _kick_back * lerpf(1.0, AIM_BACK_SHARE, aimed))
-	pos *= scale_factor
-	if not (pos.is_finite() and rot.is_finite()):
-		return Transform3D.IDENTITY
-	var basis := Basis.from_euler(Vector3(deg_to_rad(rot.x), deg_to_rad(rot.y), deg_to_rad(rot.z)))
-	return Transform3D(basis, pos)
-
-
 ## How far back the slide is, 0 (closed) to 1 (fully back): the shot's kick, the lock-back, the rack.
 func slide_back() -> float:
-	if _reload >= 0.0:
-		return clampf(float(_sample(SLIDE_KEYS_EMPTY if _reload_empty else SLIDE_KEYS_LOADED, _reload)[0].x), 0.0, 1.0)
-	return 1.0 if slide_locked else clampf(kick_amount() * 1.5, 0.0, 1.0)
+	return _x_pose.slide_back(self) if _x_pose != null else 0.0  # perf-lint: allow dynamic_call optional native class, one call per frame
 
 
 ## Where the weapon rests: the hip hold eased to the aim hold.
@@ -435,32 +366,3 @@ func hold() -> Vector3:
 	if profile.is_empty():
 		return Vector3.ZERO
 	return (profile["hold"] as Vector3).lerp(profile["aim"] as Vector3, aim_eased()) * scale_factor
-
-
-## Position and rotation of keys at [param t], eased (smoothstep between neighbours, so the
-## velocity is zero at every key: no corner, at the price of a slight pause). Malformed keys
-## sample as rest.
-static func sample_keys(keys: Array, t: float) -> Array:
-	return _sample(keys, t)
-
-
-static func _sample(keys: Array, t: float) -> Array:
-	if keys.size() < 2 or not is_finite(t):
-		return [Vector3.ZERO, Vector3.ZERO]
-	t = clampf(t, 0.0, 1.0)
-	for i in keys.size() - 1:
-		var a: Array = keys[i]
-		var b: Array = keys[i + 1]
-		var ta := float(a[0])
-		var tb := float(b[0])
-		if t <= tb:
-			var f := smoothstep(0.0, 1.0, clampf((t - ta) / maxf(tb - ta, 0.0001), 0.0, 1.0))
-			return [(a[1] as Vector3).lerp(b[1] as Vector3, f), (a[2] as Vector3).lerp(b[2] as Vector3, f)]
-	var last: Array = keys[keys.size() - 1]
-	return [last[1], last[2]]
-
-
-## Critically damped spring, closed form. Returns (x, v).
-static func _spring(x: float, v: float, dt: float, e: float, omega: float = SPRING_OMEGA) -> Vector2:
-	var c := v + omega * x
-	return Vector2((x + c * dt) * e, (v - omega * c * dt) * e)

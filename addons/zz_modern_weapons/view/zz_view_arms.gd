@@ -137,8 +137,3 @@ func forget_reload() -> void:
 func release() -> void:
 	_grip = null
 	rig.set_held(null)
-
-
-## One step of the arms: [param speed] is the carrier's ground speed.
-func step(speed: float, delta: float) -> void:
-	rig.tick(speed, delta)
