@@ -21,6 +21,8 @@ const KIND_SPAWN := 3
 const KIND_BEAM := 4
 const KIND_THROW := 5
 
+static var _pull: Object = GSNativeHooks.make(&"GSSimWeaponPull", "a carrier's weapon is not sent")
+
 
 static func specs() -> Array[Dictionary]:
 	return [
@@ -54,15 +56,8 @@ static func estimated_bits() -> int:
 ## Authority side, once per tick after the arsenal has simulated.
 ## [param pose] is POSE_AIM while the carrier aims down sights, POSE_INSPECT while it inspects (the arsenal knows neither).
 static func pull(arsenal: GSWeaponArsenal, tracker: ZzFireTracker, target: Object, pose: int = 0) -> void:
-	if arsenal == null or target == null:
-		return
-	GSWeaponNetSync.pull(arsenal, target)
-	target.set(&"net_reloading", arsenal.is_reloading())
-	target.set(&"net_switching", arsenal.is_switching())
-	target.set(&"net_pose", pose)
-	if tracker != null:
-		target.set(&"net_fire_seq", tracker.seq % FIRE_SEQ_WRAP)
-		target.set(&"net_fire_kind", tracker.kind)
+	if _pull != null:
+		_pull.call(&"tracked", arsenal, tracker, target, pose)  # perf-lint: allow dynamic_call one native call does the whole step
 
 
 ## Watcher side: what the replicated object says right now.
