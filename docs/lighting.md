@@ -1,3 +1,5 @@
+<p align="right"><a href="../README.md">← Back to README</a></p>
+
 # What a game must give the weapon viewmodel
 
 The weapon models keep their authored PBR values, metal included (steel barrels and receivers are `metallic` near 1). **A fully metallic surface has no diffuse colour: it shows only what it reflects.** With nothing to reflect it renders black, which is why the first conversions scaled metal down to 0.6 to hide the problem. That scaling is gone; the view must provide the reflection instead.
