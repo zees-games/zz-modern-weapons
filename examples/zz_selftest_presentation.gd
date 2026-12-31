@@ -289,7 +289,7 @@ func _view_model() -> void:
 	vm.show_weapon(ZzWeaponIds.M4, false)
 	var reticle := vm._model.find_child("Reticle", false, false) as Node3D
 	var glassed := false
-	for inst in ZzOpticGlass._meshes(vm._model):
+	for inst: MeshInstance3D in vm._model.find_children("*", "MeshInstance3D", true, false):
 		for s in inst.mesh.get_surface_count():
 			var mat := inst.mesh.surface_get_material(s)
 			glassed = glassed or (mat != null and mat.resource_name == "glass")
