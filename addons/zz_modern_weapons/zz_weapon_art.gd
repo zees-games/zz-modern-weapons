@@ -305,87 +305,7 @@ static func is_placeholder(id: StringName) -> bool:
 ## The weapon's model, origin at the grip, muzzle toward -Z. Null (with a log line) for an
 ## unknown id, because there is nothing honest to draw.
 static func instantiate(id: StringName) -> Node3D:
-	if not TABLE.has(id):
-		GSLog.warn(CHANNEL, "no art entry for '%s'" % String(id))
-		return null
-	var entry: Dictionary = TABLE[id]
-	if not is_placeholder(id):
-		var path := asset_dir().path_join(String(entry["model"]))
-		var packed := load(path) as PackedScene
-		if packed != null:
-			var model := packed.instantiate() as Node3D
-			_filter_anisotropic(model, entry.get("finish", {}) as Dictionary)
-			return model
-		GSLog.warn(CHANNEL, "model %s will not load; drawing the placeholder" % path)
-	return _placeholder(id)
-
-
-## Samples every textured surface of [param model] anisotropically. A handguard seen edge-on from the shoulder
-## speckled under plain mipmapping (its normal and metal maps alias at that angle; judged zz_m4 inspect). A row's
-## `finish` softens a fine normal map (`normal_scale`): still read as grey speckle at full depth (zz_m4 r6 inspect D7). `tint` darkens a named material's base colour (1 is as authored).
-## `paint` repaints UV rects of the base colour texture, `on` one named material or all (see [method _painted]).
-static func _filter_anisotropic(model: Node3D, finish: Dictionary) -> void:
-	var bumps := float(finish.get("normal_scale", 1.0))
-	for node in model.find_children("*", "MeshInstance3D", true, false):
-		var mi := node as MeshInstance3D
-		if mi.mesh == null:
-			continue
-		for s in mi.mesh.get_surface_count():
-			var mat := mi.mesh.surface_get_material(s) as BaseMaterial3D
-			if mat != null:
-				mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-				if mat.normal_enabled:
-					mat.normal_scale = bumps
-				# A flat roughness and metal on a busy handguard: its per-texel maps glittered at range (zz_m4 r7 inspect D5).
-				if finish.has("roughness"):
-					mat.roughness_texture = null
-					mat.roughness = float(finish["roughness"])
-				if finish.has("metallic"):
-					mat.metallic_texture = null
-					mat.metallic = float(finish["metallic"])
-				# Set, not multiplied: the material is shared by every instance of the model.
-				var tint: Dictionary = finish.get("tint", {})
-				if tint.has(mat.resource_name):
-					var v := float(tint[mat.resource_name])
-					mat.albedo_color = Color(v, v, v)
-				# Once per material: the decompress and the pixel loop are a load cost, not one per instance.
-				if finish.has("paint") and mat.albedo_texture != null and not mat.has_meta(&"zz_painted"):
-					var painted := _painted(mat.albedo_texture, mat.resource_name, finish["paint"] as Array)
-					if painted != null:
-						mat.albedo_texture = painted
-						mat.set_meta(&"zz_painted", true)
-
-
-## A copy of [param texture] with each `uv` rect of [param paint] repainted: `fill` replaces the colour, `cap` scales any
-## brighter texel down to that luminance and leaves the darker ones. Null when nothing is meant for [param material] or the
-## pixels cannot be read.
-static func _painted(texture: Texture2D, material: String, paint: Array) -> ImageTexture:
-	var wanted := paint.filter(func(e: Dictionary) -> bool: return String(e.get("on", material)) == material)
-	if wanted.is_empty():
-		return null
-	var image := texture.get_image()
-	if image == null or (image.is_compressed() and image.decompress() != OK):
-		GSLog.warn(CHANNEL, "cannot repaint %s; left as authored" % texture.resource_path)
-		return null
-	image.clear_mipmaps()
-	var size := Vector2(image.get_size())
-	for entry: Dictionary in wanted:
-		var uv: Rect2 = entry["uv"]
-		var rect := Rect2i(Vector2i((uv.position * size).floor()), Vector2i((uv.size * size).ceil()))
-		rect = rect.intersection(Rect2i(Vector2i.ZERO, image.get_size()))
-		if entry.has("fill"):
-			image.fill_rect(rect, entry["fill"] as Color)
-			continue
-		var cap := float(entry["cap"])
-		for y in range(rect.position.y, rect.end.y):
-			for x in range(rect.position.x, rect.end.x):
-				var texel := image.get_pixel(x, y)
-				var light := texel.get_luminance()
-				if light > cap:
-					var k := cap / light
-					image.set_pixel(x, y, Color(texel.r * k, texel.g * k, texel.b * k, texel.a))
-	image.generate_mipmaps()
-	return ImageTexture.create_from_image(image)
+	return GSSimModernPose.model(id)
 
 
 ## Travel of the slide part in metres (0 when the weapon has none).
@@ -393,53 +313,9 @@ static func slide_travel(id: StringName) -> float:
 	return float((TABLE[id].get("slide", {}) as Dictionary).get("travel", 0.0)) if TABLE.has(id) else 0.0
 
 
-## Splits a named part off [param model] for the pose to move: every triangle of the first mesh above
-## `slide.above` (mesh-local y) becomes a sibling MeshInstance3D. Returns {name: [node, rest, to_local]},
-## empty when the weapon has no such part or the model is not one mesh, so a model without one just does not animate.
+## Splits a named part off [param model] for the pose to move.
 static func make_parts(model: Node3D, id: StringName) -> Dictionary:
-	var out := {}
-	if model == null or not TABLE.has(id) or not (TABLE[id] as Dictionary).has("slide"):
-		return out
-	var inst := first_mesh(model)
-	if inst == null or inst.mesh == null or inst.mesh.get_surface_count() != 1:
-		return out
-	var arrays := inst.mesh.surface_get_arrays(0)
-	var verts: Variant = arrays[Mesh.ARRAY_VERTEX]
-	var idx: Variant = arrays[Mesh.ARRAY_INDEX]
-	if not (verts is PackedVector3Array) or not (idx is PackedInt32Array):
-		return out
-	var above := float(TABLE[id]["slide"].get("above", 0.0))
-	var top := PackedInt32Array()
-	var rest := PackedInt32Array()
-	for i in range(0, (idx as PackedInt32Array).size() - 2, 3):
-		var a: int = idx[i]
-		var b: int = idx[i + 1]
-		var c: int = idx[i + 2]
-		var target := top if ((verts[a].y + verts[b].y + verts[c].y) / 3.0) > above else rest
-		target.append_array(PackedInt32Array([a, b, c]))
-	if top.is_empty() or rest.is_empty():
-		return out
-	var mat := inst.mesh.surface_get_material(0)
-	var frame := ArrayMesh.new()
-	arrays[Mesh.ARRAY_INDEX] = rest
-	frame.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var slide := ArrayMesh.new()
-	arrays[Mesh.ARRAY_INDEX] = top
-	slide.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	if frame.get_surface_count() != 1 or slide.get_surface_count() != 1:
-		push_error("ZzWeaponArt.make_parts: %s would not split; left whole" % id)
-		return out
-	frame.surface_set_material(0, mat)
-	slide.surface_set_material(0, mat)
-	inst.mesh = frame
-	var node := MeshInstance3D.new()
-	node.name = "Slide"
-	node.mesh = slide
-	node.transform = inst.transform
-	inst.get_parent().add_child(node)
-	# A model-frame offset must be turned into the mesh's own frame (the glb root is rotated).
-	out[&"slide"] = [node, node.position, to_model(inst, model).basis.inverse()]
-	return out
+	return GSSimModernPose.parts(model, id)
 
 
 ## [param node]'s transform in [param model]'s frame (the glb's own nodes between them, often a rotated root).
@@ -473,11 +349,7 @@ static func muzzle_distance(id: StringName) -> float:
 ## the frontmost one (the barrel, a brake or a suppressor, whichever sticks out). Measured so a flash,
 ## tracer and smoke start at the real tip of every model; the table's `muzzle` is only the fallback.
 static func muzzle_point(id: StringName) -> Vector3:
-	if TABLE.has(id) and not is_placeholder(id):
-		var m: Variant = measures(id).get("tip")
-		if m is Vector3:
-			return m
-	return Vector3(0.0, 0.03, -muzzle_distance(id))
+	return GSSimModernPose.muzzle(id)
 
 
 static func _tip_of(verts: PackedVector3Array) -> Variant:
@@ -531,16 +403,7 @@ static var _measured: Dictionary = {}
 ## The view numbers for a weapon (a copy: a caller edits its own). A TABLE row may override any
 ## key of its style with a [code]"view"[/code] dictionary.
 static func view_profile(id: StringName) -> Dictionary:
-	if not TABLE.has(id):
-		return (STYLES["rifle"] as Dictionary).duplicate()
-	var row: Dictionary = TABLE[id]
-	var out: Dictionary = (STYLES.get(String(row.get("style", "rifle")), STYLES["rifle"]) as Dictionary).duplicate()
-	if motion_of(id) == &"gun" and not is_placeholder(id):
-		out["aim"] = _aim_cache(id)
-		if SIGHTS.has(id):
-			out["sight_at"] = SIGHTS[id]
-	out.merge(row.get("view", {}) as Dictionary, true)
-	return out
+	return GSSimModernPose.profile_for(id)
 
 
 ## Third-person size of a small gun, which a hand hides at life size; the first-person hands keep life size (`hands_life`).
@@ -559,14 +422,6 @@ static func third_person_scale(id: StringName) -> float:
 	return float(THIRD_PERSON_STYLE_SCALE.get(style, 1.0))
 static var _aims: Dictionary = {}
 const TIP_DEPTH := 0.012
-
-
-static func _aim_cache(id: StringName) -> Vector3:
-	if not _aims.has(id):
-		var sight: Vector3 = measures(id).get("sight", Vector3.ZERO)
-		var at: Vector2 = SIGHTS.get(id, Vector2(sight.x, sight.y))
-		_aims[id] = _aim_of(Vector3(at.x, at.y, sight.z))
-	return _aims[id]
 
 
 ## Which reload a gun plays: the class its handling belongs to (rifle-like `gun` unless listed). A profile may set
@@ -626,16 +481,7 @@ static var _sockets: Dictionary = {}
 ## from the mesh: optic on the receiver top, magazine under the well, underbarrel and side on the handguard.
 ## A TABLE row's `sockets` map overrides a point. Empty for a weapon with no model.
 static func socket_points(id: StringName) -> Dictionary:
-	if _sockets.has(id):
-		return _sockets[id]
-	var out := {}
-	var measured := measures(id) if TABLE.has(id) and not is_placeholder(id) else {}
-	if not measured.is_empty():
-		out = (measured.get("sockets", {}) as Dictionary).duplicate()
-		out["muzzle"] = muzzle_point(id)
-	out.merge(TABLE.get(id, {}).get("sockets", {}) as Dictionary, true)
-	_sockets[id] = out
-	return out
+	return GSSimModernPose.sockets(id)
 
 
 ## Where along the model (z, grip at 0, rearward positive) the pistol grip's foot is looked for, and the palm's height above it.
@@ -709,21 +555,7 @@ static func _eject_of(verts: PackedVector3Array, m: float) -> Variant:
 ## The detachable magazine a reload swaps: `{well: where its top seats, size: its box}` in the model frame, measured from the
 ## mesh (the socket is the magazine's lowest point, so the top is one length above it); empty for a gun with none ([constant NO_MAGAZINE]).
 static func magazine_of(id: StringName) -> Dictionary:
-	if not TABLE.has(id) or reload_class_of(id) in NO_MAGAZINE:
-		return {}
-	var foot: Vector3 = socket_points(id).get("magazine", Vector3.ZERO)
-	if foot == Vector3.ZERO:
-		return {}
-	var big := motion_of(id) == &"gun" and String(TABLE[id].get("style", "")) != "pistol"
-	var size := Vector3(0.026, 0.11, 0.04) if big else Vector3(0.022, 0.08, 0.03)
-	var spec: Dictionary = TABLE[id].get("magazine", {})
-	if spec.has("box"):
-		var box: AABB = spec["box"]
-		return {"well": Vector3(0.0, box.end.y, box.get_center().z), "size": box.size}
-	size = spec.get("size", size)
-	# A built magazine stands on its own foot, raked with the grip: its mouth is up and forward of that.
-	var lean := Basis(Vector3.RIGHT, -deg_to_rad(float(spec.get("rake", 0.0))))
-	return {"well": spec.get("foot", foot) + lean * Vector3(0.0, size.y, 0.0), "size": size}
+	return GSSimModernPose.magazine(id)
 
 
 ## The aim offset that puts [method sight_point] on the camera's axis, [constant SIGHT_RELIEF] ahead of it.
@@ -747,34 +579,3 @@ static func _collect(n: Node, parent: Transform3D, out: PackedVector3Array) -> v
 				out.append(t * v)
 	for c in n.get_children():
 		_collect(c, t, out)
-
-
-static func _placeholder(id: StringName) -> Node3D:
-	var root := Node3D.new()
-	root.name = "Placeholder_%s" % ZzWeaponIds.short_name(id)
-	var n := 0
-	for part: Array in TABLE[id]["parts"]:
-		var mi := MeshInstance3D.new()
-		mi.name = "Part%d" % n
-		n += 1
-		var s: Vector3 = part[0]
-		if part[2] == "c":
-			var cyl := CylinderMesh.new()
-			cyl.top_radius = s.x * 0.5
-			cyl.bottom_radius = s.x * 0.5
-			# A CylinderMesh stands on Y; a barrel lies on Z, so turn it. The grenade stands.
-			cyl.height = s.y if id == ZzWeaponIds.FRAG else s.z
-			mi.mesh = cyl
-			if id != ZzWeaponIds.FRAG:
-				mi.rotation_degrees = Vector3(90, 0, 0)
-		else:
-			var box := BoxMesh.new()
-			box.size = s
-			mi.mesh = box
-		mi.position = part[1]
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = TINTS[int(part[3])]
-		mat.roughness = 0.6
-		mi.material_override = mat
-		root.add_child(mi)
-	return root

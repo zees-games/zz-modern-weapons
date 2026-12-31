@@ -88,40 +88,7 @@ func _ready() -> void:
 
 
 func set_weapon(id: StringName) -> void:
-	if id == weapon_id and _model != null:
-		return
-	if _model != null:
-		remove_child(_model)
-		_model.free()
-		_model = null
-	weapon_id = id
-	_quiet = false
-	pose.scale_factor = motion_scale
-	pose.set_weapon(id)
-	_slings = carry_class(id) not in UNSLUNG
-	_swivels = PackedVector3Array(ZzSlingStrap.swivels(id))
-	_boxed = _box_magazine()
-	_mag_look = ZzMagazineCut.loose_magazine(id) if _boxed else null
-	_mag_well = ZzWeaponArt.socket_points(id).get("magazine", Vector3.ZERO)
-	_mag_size_hint = _mag_size()
-	if _held_mag != null:
-		_held_mag.queue_free()
-		_held_mag = null
-	if _slings and _strap == null:
-		_strap = ZzSlingStrap.new()
-		add_child(_strap)
-	_support_z = float(ZzWeaponArt.view_profile(id).get("support", 0.0)) if ZzWeaponArt.TABLE.has(id) else 0.0
-	if carry != null:
-		carry.set_class(carry_style(id))
-	_model = ZzWeaponArt.instantiate(id)
-	if _model == null:
-		return
-	add_child(_model)
-	_model_rest = _model.transform
-	_base_muzzle = ZzWeaponArt.muzzle_point(id)
-	_muzzle.position = _base_muzzle
-	for n in _model.find_children("*", "GeometryInstance3D", true, false):
-		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	GSSimModernWorld.equip(self, id)
 
 
 func muzzle() -> Node3D:
@@ -130,35 +97,17 @@ func muzzle() -> Node3D:
 
 ## The stance a weapon is carried in ([GSHumanoidCarry] class), from its hand pose; null for a blade or a thrown weapon.
 static func carry_class(id: StringName) -> Variant:
-	var kind := ZzViewArms.kind_of(id)
-	if kind in ZzViewArms.ONE_HAND:
-		return null
-	if kind == &"launcher":
-		return &"heavy"
-	if kind == &"rifle" and String(ZzWeaponArt.TABLE.get(id, {}).get("style", "")) == "smg":
-		return &"smg"
-	return kind
+	return GSSimModernWorld.carry_kind(id)
 
 
 ## [method carry_class]'s stance, with a slung gun's change of weapon ([constant SLING_HAND_GRIP]); null as there.
 static func carry_style(id: StringName) -> GSHumanoidCarry:
-	var kind: Variant = carry_class(id)
-	if kind == null:
-		return null
-	var style := GSHumanoidCarry.for_class(kind)
-	if style != null and kind not in UNSLUNG:
-		style.swap_grip = SLING_HAND_GRIP
-		style.swap_turn = SLING_HAND_TURN
-	return style
+	return GSSimModernWorld.carry_style(id)
 
 
 ## Drives [param c] (a figure's carry) from this model's state from now on.
 func bind_carry(c: GSHumanoidCarryPose) -> void:
-	carry = c
-	_figure = null
-	pose.body_keys = carry != null
-	if carry != null:
-		carry.set_class(carry_style(weapon_id))
+	GSSimModernWorld.bind_carry(self, c)
 
 
 ## Shows [param with]'s attachments from [param catalogue] on the model (a fitting for another weapon shows none).
@@ -172,12 +121,7 @@ func set_fitting(catalogue: GSWeaponAttachments, with: GSWeaponFitting) -> void:
 ## Feed it every snapshot. The first call only learns the counter, so a player who walks into
 ## view does not appear to fire the shots they fired before.
 func apply_net(source: Object, id: StringName) -> void:
-	if source == null:
-		return
-	if id != weapon_id or _model == null:
-		set_weapon(id)
-	if _x_world != null:
-		_x_world.apply_snapshot(self, source)
+	GSSimModernWorld.snapshot(self, source, id)
 
 
 ## One use seen from outside: the kick or swing, the flash, the sound. With a bound carry still at the low ready, the
@@ -212,12 +156,3 @@ func _carrier() -> Node3D:
 ## the foregrip, or Vector3.INF for a one-handed weapon. Without it the figure's off arm hangs at its side.
 func support_grip() -> Vector3:
 	return _x_world.support_grip(self) if _x_world != null else Vector3.INF  # perf-lint: allow dynamic_call optional native class, one call per frame
-
-
-func _box_magazine() -> bool:
-	return not ZzWeaponArt.magazine_of(weapon_id).is_empty()
-
-
-func _mag_size() -> Vector3:
-	var pistol := String(ZzWeaponArt.TABLE.get(weapon_id, {}).get("style", "")) == "pistol"
-	return Vector3(0.026, 0.11, 0.04) if ZzWeaponArt.motion_of(weapon_id) == &"gun" and not pistol else Vector3(0.022, 0.08, 0.03)

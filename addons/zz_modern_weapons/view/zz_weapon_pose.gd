@@ -191,19 +191,7 @@ static var _x_pose: Object = GSNativeHooks.make(&"GSSimModernPose", "held weapon
 
 
 func set_weapon(id: StringName) -> void:
-	weapon_id = id
-	profile = ZzWeaponArt.view_profile(id)
-	motion = ZzWeaponArt.motion_of(id)
-	_reload = -1.0
-	slide_locked = false
-	_send(1, reload_keys_for(id))
-	_action = -1.0
-	_kick_pitch = 0.0
-	_kick_pitch_v = 0.0
-	_kick_back = 0.0
-	_kick_back_v = 0.0
-	_kick_yaw = 0.0
-	_kick_yaw_v = 0.0
+	GSSimModernPose.weapon(self, id)
 
 
 ## A gun reloads the way its class does; a profile `reload_class` param can override (revolver, smg, tube, bolt, pistol, dmr, gun or rifle).
