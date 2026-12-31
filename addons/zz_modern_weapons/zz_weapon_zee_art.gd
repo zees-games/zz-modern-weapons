@@ -146,17 +146,7 @@ static func sockets_of(id: StringName) -> Dictionary:
 ## zee's attachment art entry for one of our attachment ids (`{path, hides, aim, zoom}`), or empty for an id that is not ours.
 ## A host registers it with `ZeeAttachmentArt.add_source` so zee's rig draws our parts.
 static func attachment_art(id: StringName) -> Dictionary:
-	var row: Dictionary = ZzAttachmentPack.defaults().get(id, {})
-	if row.is_empty():
-		return {}
-	var out := {"path": str(row["model"]), "hides": []}
-	if str(row.get("mount", "")) == "optic":
-		var scoped := str(row.get("tags_added", "")).contains("scoped")
-		out["aim"] = &"scoped" if scoped else &"glass"
-		var params: Dictionary = row.get("params", {})
-		if params.has("optic_zoom"):
-			out["zoom"] = float(params["optic_zoom"])
-	return out
+	return ClassDB.class_call_static(&"GSSimRigHooks", &"modern_attachment", id) as Dictionary
 
 
 static func _base_of(id: StringName) -> StringName:
