@@ -118,39 +118,8 @@ func unbind() -> void:
 
 ## Swaps the model. [param play_draw] starts the draw keys.
 func show_weapon(id: StringName, play_draw: bool = true) -> void:
-	if _model != null:
-		_holder.remove_child(_model)
-		_model.free()
-		_model = null
-	_parts = {}
-	_arms.forget_reload()
-	_mag_part = null
-	weapon_id = id
-	pose.set_weapon(id)
-	_base_profile = pose.profile.duplicate()
-	_base_muzzle = ZzWeaponArt.muzzle_point(id)
-	var sockets := ZzWeaponArt.socket_points(id)
-	_palm = sockets.get("grip", Vector3(0.0, -0.05, 0.03))
-	_support = ZzViewArms.support_point(sockets, float(pose.profile.get("support", 0.0)))
-	_hand_kind = ZzViewArms.kind_of(id)
-	_one_handed = _hand_kind in ZzViewArms.ONE_HAND or not _support.is_finite()
-	_slide_travel = ZzWeaponArt.slide_travel(id)
-	_model = ZzWeaponArt.instantiate(id)
-	if _model == null:
-		return
-	_holder.add_child(_model)
-	_parts = ZzWeaponArt.make_parts(_model, id)
-	_mag_part = ZzMagazineCut.split_magazine(_model, id)
-	_arms.hold(_animated, id, _palm, _support)
-	_arms.reload(id, -1.0, _mag_part)
-	_dress()
-	# The aim goes through the sight point (profile "aim" is its negation, relief aside): glass the optic on that line.
-	var aim: Vector3 = pose.profile.get("aim", Vector3.INF)
-	ZzOpticGlass.dress(_model, Vector3(-aim.x, -aim.y, 0.0))
-	if play_draw:
-		pose.draw(_seconds_for_ticks(arsenal.current_def().deploy_ticks) if _has_def() else 0.4)
-		sound_requested.emit(ZzWeaponSound.DRAW, id, _muzzle.global_position)
-	_apply()
+	if _x_view != null:
+		_x_view.show_weapon(self, id, play_draw)
 
 
 func muzzle() -> Node3D:
