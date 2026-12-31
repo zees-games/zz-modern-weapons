@@ -76,7 +76,7 @@ A game's spawn menu calls `ZzSpawnProvider.spawn_entries()` (in `addons/zz_moder
 
 ## Settings
 
-Every number is in a weapon profile, `cfg/addons/zz_modern_weapons/weapon/<id>.yml`: common keys at the top (damage, rate, recoil, spread, magazine, reload, range), the pack's own under `extra:`, and a `menu:` block. A weapon with upgrades has a folder with `upgrades/<id>.yml` (the rifle and the shotgun do).
+Every number is in a weapon profile, `cfg/addon/zz_modern_weapons/weapon/<id>.yml`: common keys at the top (damage, rate, recoil, spread, magazine, reload, range), the pack's own under `extra:`, and a `menu:` block. A weapon with upgrades has a folder with `upgrades/<id>.yml` (the rifle and the shotgun do).
 
 ```yaml
 m4:

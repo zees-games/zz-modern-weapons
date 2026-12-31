@@ -271,7 +271,7 @@ func _profiles() -> void:
 		if FileAccess.get_file_as_string(ZzWeaponConfig.profile_path(id)) == ZzWeaponConfig.to_yaml(id):
 			in_sync += 1
 	_check("every shipped yml matches the defaults", in_sync == 28)
-	_check("the old default.yml is migrated away", not FileAccess.file_exists("res://cfg/addons/zz_modern_weapons/default.yml"))
+	_check("the old default.yml is migrated away", not FileAccess.file_exists("res://cfg/addon/zz_modern_weapons/default.yml"))
 	var def_res := GSWeaponProfiles.load_def(set, "m4")
 	_check("load_def fills the common fields", def_res.ok and def_res.value.magazine == 30 and def_res.value.reserve_max == 240)
 	_check("load_def keeps the pack keys as params", def_res.ok and is_equal_approx(float(def_res.value.params["damage"]), 29.0))
@@ -313,14 +313,14 @@ func _profile_tiers(roots: PackedStringArray) -> void:
 	_check("an unknown upgrade is refused", not ZzWeaponConfig.upgraded("m4", ["nope"], roots).ok)
 	_check("an unknown weapon is refused", not ZzWeaponConfig.upgraded("laser", [], roots).ok)
 	var bad_up := _root("badup")
-	_write(bad_up.path_join("addons/zz_modern_weapons/weapon/pistol/pistol.yml"), "magazine: 15\n")
-	_write(bad_up.path_join("addons/zz_modern_weapons/weapon/pistol/upgrades/ghost.yml"), "add:\n  nokey: 1\n")
-	_write(bad_up.path_join("addons/zz_modern_weapons/weapon/pistol/upgrades/wrong.yml"), "set:\n  damage: \"lots\"\n")
+	_write(bad_up.path_join("addon/zz_modern_weapons/weapon/pistol/pistol.yml"), "magazine: 15\n")
+	_write(bad_up.path_join("addon/zz_modern_weapons/weapon/pistol/upgrades/ghost.yml"), "add:\n  nokey: 1\n")
+	_write(bad_up.path_join("addon/zz_modern_weapons/weapon/pistol/upgrades/wrong.yml"), "set:\n  damage: \"lots\"\n")
 	_check("an upgrade naming a missing key fails", not ZzWeaponConfig.upgraded("pistol", ["ghost"], PackedStringArray([bad_up])).ok)
 	_check("an upgrade setting the wrong type fails", not ZzWeaponConfig.upgraded("pistol", ["wrong"], PackedStringArray([bad_up])).ok)
 
 	var bad := _root("bad")
-	var wd := bad.path_join("addons/zz_modern_weapons/weapon/")
+	var wd := bad.path_join("addon/zz_modern_weapons/weapon/")
 	_write(wd + "pistol.yml", "extra: [unclosed\n  damage: {\n")
 	_write(wd + "smg.yml", "bogus_key: 1\n")
 	_write(wd + "knife.yml", "slot: 0\n")
@@ -339,7 +339,7 @@ func _profile_tiers(roots: PackedStringArray) -> void:
 	var old := _root("old")
 	_write(old.path_join("old.yml"), "m4:\n  damage: 99.5\n  magazine: 20\n")
 	var mixed_root := _root("mixed")
-	_write(mixed_root.path_join("addons/zz_modern_weapons/weapon/m4.yml"), "extra:\n  damage: 70.0\n  rpm: 600.0\n")
+	_write(mixed_root.path_join("addon/zz_modern_weapons/weapon/m4.yml"), "extra:\n  damage: 70.0\n  rpm: 600.0\n")
 	var mixed := ZzWeaponConfig.load_all(old, PackedStringArray([mixed_root]))
 	_check("an old file still beats the profile", is_equal_approx(float(mixed["m4"]["damage"]), 99.5))
 	_check("an old file's common keys apply", mixed["m4"]["magazine"] == 20)
@@ -481,8 +481,8 @@ func _workshop() -> void:
 func _pack_cfg() -> void:
 	_begin("delivered pack cfg root")
 	var src := "user://pack_cfg_src"
-	var rel := "cfg/addons/zz_modern_weapons/weapon"
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://cfg/server/addons/zz_modern_weapons/weapon"))
+	var rel := "cfg/addon/zz_modern_weapons/weapon"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://cfg/server/addon/zz_modern_weapons/weapon"))
 	var exported := ZzModernDefExport.export_to(src)
 	_check("export succeeds", exported.ok)
 	var yml := src.path_join(rel).path_join("pistol.yml")
@@ -507,11 +507,11 @@ func _pack_cfg() -> void:
 	ZzWeaponConfig.pack_cfg_root = "res://gs_cloud/zzcfg/1/cfg"
 	ZzWeaponConfig.base_roots = PackedStringArray(["user://cfg"])
 	_check("a delivered pack's profile numbers reach weapon_defs()", is_equal_approx(_pack_damage(), 777.0))
-	var srv := FileAccess.open("user://cfg/server/addons/zz_modern_weapons/weapon/pistol.yml", FileAccess.WRITE)
+	var srv := FileAccess.open("user://cfg/server/addon/zz_modern_weapons/weapon/pistol.yml", FileAccess.WRITE)
 	srv.store_string("extra:\n  damage: 555.0\n")
 	srv.close()
 	_check("cfg/server still overrides the pack", is_equal_approx(_pack_damage(), 555.0))
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://cfg/server/addons/zz_modern_weapons/weapon/pistol.yml"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://cfg/server/addon/zz_modern_weapons/weapon/pistol.yml"))
 	ZzWeaponConfig.pack_cfg_root = ""
 	ZzWeaponConfig.base_roots = PackedStringArray()
 	_end()

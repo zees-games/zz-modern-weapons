@@ -2,7 +2,7 @@ class_name ZzWeaponConfig
 extends RefCounted
 
 ## Every tunable number of every weapon: built-in defaults, overlaid by the `weapon` profiles
-## (`cfg/addons/zz_modern_weapons/weapon/<id>.yml`, see [GSWeaponProfiles]), then by old one-file ymls, which win.
+## (`cfg/addon/zz_modern_weapons/weapon/<id>.yml`, see [GSWeaponProfiles]), then by old one-file ymls, which win.
 ## Read through GSAddonConfig by reflection when it exists, else GSYaml; a broken file means the defaults, never a failed boot.
 
 const CHANNEL := "zz.config"
@@ -389,7 +389,7 @@ static func _via_addon_config(defs: Dictionary) -> Variant:
 
 
 static func _find_dir() -> String:
-	var rel := "cfg/addons/%s" % ADDON
+	var rel := "cfg/addon/%s" % ADDON
 	for base in [
 		ProjectSettings.globalize_path("res://"),
 		OS.get_executable_path().get_base_dir(),
@@ -429,7 +429,7 @@ static func _category(id: String) -> String:
 ## Where the shipped yml for [param id] lives under [param root]: the folder form when the
 ## weapon has a folder (for its upgrades), else the flat file.
 static func profile_path(id: String, root: String = "res://cfg") -> String:
-	var base := root.path_join("addons").path_join(ADDON).path_join("weapon")
+	var base := root.path_join("addon").path_join(ADDON).path_join("weapon")
 	if DirAccess.dir_exists_absolute(base.path_join(id)):
 		return base.path_join(id).path_join("%s.yml" % id)
 	return base.path_join("%s.yml" % id)

@@ -47,7 +47,7 @@ const AMMO_MAGNUM := &"zz_357"
 const AMMO_LAUNCHER := &"zz_40mm"
 const AMMO_ROCKET := &"zz_rocket"
 
-## Attachments (cfg/addons/zz_modern_weapons/attachment/<id>.yml).
+## Attachments (cfg/addon/zz_modern_weapons/attachment/<id>.yml).
 const ATT_RED_DOT := &"zz_red_dot"
 const ATT_SCOPE := &"zz_scope_4x"
 const ATT_SUPPRESSOR := &"zz_suppressor"

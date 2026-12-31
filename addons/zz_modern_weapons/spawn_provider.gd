@@ -129,6 +129,6 @@ static func spawn_entries() -> Array[Dictionary]:
 			"icon": _icon_path(def.id),
 			"kind": "weapon",
 			"spawn": {"weapon": String(def.id)},
-			"cfg_hint": "cfg/addons/%s/weapon/%s.yml" % [ZzWeaponConfig.ADDON, short],
+			"cfg_hint": "cfg/addon/%s/weapon/%s.yml" % [ZzWeaponConfig.ADDON, short],
 		})
 	return out

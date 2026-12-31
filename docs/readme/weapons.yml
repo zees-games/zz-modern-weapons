@@ -1,5 +1,5 @@
 # Words for the generated parts of README.md (tools/gen_readme.py). Numbers never go here: every stat in the
-# README is read from weapons/<id>.tres and cfg/addons/zz_modern_weapons/weapon/**/<name>.yml.
+# README is read from weapons/<id>.tres and cfg/addon/zz_modern_weapons/weapon/**/<name>.yml.
 # order: the README order (missing ids are appended alphabetically). class: the summary's Class column.
 id_prefix: zz_
 order: [zz_m4, zz_ak, zz_bren, zz_scar, zz_vss, zz_smg, zz_mp5, zz_p90, zz_shotgun, zz_spas, zz_aa12,

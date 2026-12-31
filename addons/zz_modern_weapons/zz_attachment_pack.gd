@@ -2,7 +2,7 @@ class_name ZzAttachmentPack
 extends RefCounted
 
 ## The pack's attachments: built-in rows, overlaid by `attachment` profiles
-## (`cfg/addons/zz_modern_weapons/attachment/<id>.yml`, see [GSWeaponAttachments]). Which gun takes
+## (`cfg/addon/zz_modern_weapons/attachment/<id>.yml`, see [GSWeaponAttachments]). Which gun takes
 ## which mount is [constant ZzWeaponPack.MOUNTS]; the models are ours, under assets/attachments/.
 
 const CHANNEL := "zz.attachments"
@@ -104,4 +104,4 @@ static func _yaml_value(v: Variant) -> String:
 
 
 static func profile_path(id: StringName, root: String = "res://cfg") -> String:
-	return root.path_join("addons").path_join(ZzWeaponConfig.ADDON).path_join(GSWeaponAttachments.KIND).path_join("%s.yml" % String(id))
+	return root.path_join("addon").path_join(ZzWeaponConfig.ADDON).path_join(GSWeaponAttachments.KIND).path_join("%s.yml" % String(id))

@@ -58,7 +58,7 @@ static func export_to(root: String) -> GSResult:
 		var saved := ResourceSaver.save(def, path)
 		if saved != OK:
 			return GSResult.fail(GSError.CODE_IO, "Cannot save %s (error %d)." % [path, saved])
-	var cfg := _copy_cfg(root, "addons/zz_modern_weapons/weapon")
+	var cfg := _copy_cfg(root, "addon/zz_modern_weapons/weapon")
 	if not cfg.ok:
 		return cfg
 	var f := FileAccess.open(root.path_join("provides.json"), FileAccess.WRITE)
@@ -69,7 +69,7 @@ static func export_to(root: String) -> GSResult:
 	return GSResult.success(defs.size())
 
 
-## Copies the shipped `cfg/addons/<addon>/weapon` tree (upgrades included) under [param root] when it is not the project's own.
+## Copies the shipped `cfg/addon/<addon>/weapon` tree (upgrades included) under [param root] when it is not the project's own.
 static func _copy_cfg(root: String, rel: String) -> GSResult:
 	var from := "res://cfg".path_join(rel)
 	var to := root.path_join("cfg").path_join(rel)
