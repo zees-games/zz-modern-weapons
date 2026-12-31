@@ -50,6 +50,9 @@ var _holding := false
 var _slings := false
 var _swivels := PackedVector3Array([Vector3.ZERO, Vector3.ZERO])
 var _boxed := false
+var _mag_look: Mesh
+var _mag_well := Vector3.ZERO
+var _mag_size_hint := Vector3.ZERO
 var _support_z := 0.0
 
 ## How far the carry must have raised the gun before a shot's flash and tracer show, and the longest they wait for it:
@@ -95,6 +98,15 @@ func set_weapon(id: StringName) -> void:
 	_slings = carry_class(id) not in UNSLUNG
 	_swivels = PackedVector3Array(ZzSlingStrap.swivels(id))
 	_boxed = _box_magazine()
+	_mag_look = ZzMagazineCut.loose_magazine(id) if _boxed else null
+	_mag_well = ZzWeaponArt.socket_points(id).get("magazine", Vector3.ZERO)
+	_mag_size_hint = _mag_size()
+	if _held_mag != null:
+		_held_mag.queue_free()
+		_held_mag = null
+	if _slings and _strap == null:
+		_strap = ZzSlingStrap.new()
+		add_child(_strap)
 	_support_z = float(ZzWeaponArt.view_profile(id).get("support", 0.0)) if ZzWeaponArt.TABLE.has(id) else 0.0
 	if carry != null:
 		carry.set_class(carry_style(id))
@@ -161,38 +173,10 @@ func set_fitting(catalogue: GSWeaponAttachments, with: GSWeaponFitting) -> void:
 func apply_net(source: Object, id: StringName) -> void:
 	if source == null:
 		return
-	set_weapon(id)
-	var state := ZzWeaponNet.read(source)
-	var seq: int = state["seq"]
-	if _last_seq >= 0:
-		var uses := ZzWeaponNet.uses_between(_last_seq, seq)
-		if uses > 0:
-			play_use()
-	_last_seq = seq
-	var reloading: bool = state["reloading"]
-	if reloading and not _was_reloading:
-		pose.start_reload(reload_seconds)
-		sound_requested.emit(ZzWeaponSound.RELOAD, weapon_id, global_position)
-	elif _was_reloading and not reloading:
-		pose.cancel_reload()
-	_was_reloading = reloading
-	var switching: bool = state["switching"]
-	if switching and not _was_switching:
-		pose.holster(0.3)
-	elif _was_switching and not switching:
-		pose.draw(deploy_seconds)
-		sound_requested.emit(ZzWeaponSound.DRAW, weapon_id, global_position)
-	_was_switching = switching
-	var pose_now: int = state["pose"]
-	if pose_now != _was_pose:
-		pose.set_aim(pose_now == ZzWeaponNet.POSE_AIM)
-		if pose_now == ZzWeaponNet.POSE_INSPECT:
-			pose.inspect()
-	_was_pose = pose_now
-	if carry != null:
-		carry.raised = pose_now == ZzWeaponNet.POSE_AIM
-		carry.reloading = reloading
-		carry.switching = switching or _holding
+	if id != weapon_id or _model == null:
+		set_weapon(id)
+	if _x_world != null:
+		_x_world.apply_snapshot(self, source)
 
 
 ## One use seen from outside: the kick or swing, the flash, the sound. With a bound carry still at the low ready, the
@@ -204,22 +188,9 @@ func play_use() -> void:
 
 
 ## One frame: the pose, the gun over the shoulder and back with its strap, the magazine in the hand and a held-back shot.
-## gs-sim's; it calls [method _make_strap], [method _make_held_mag], [method _magazine_cue].
 func step(delta: float) -> void:
 	if _x_world != null:
 		_x_world.step(self, delta)  # perf-lint: allow dynamic_call optional native class, one call per frame
-
-
-## The strap, made on first use.
-func _make_strap() -> void:
-	_strap = ZzSlingStrap.new()
-	add_child(_strap)
-
-
-## The magazine the off hand carries through a reload, made on first use.
-func _make_held_mag() -> void:
-	_held_mag = ZzShotFx.magazine_prop(_mag_size(), ZzMagazineCut.loose_magazine(weapon_id))
-	add_child(_held_mag)
 
 
 ## The figure whose `carry` is [member carry]: the first ancestor holding it.
@@ -249,23 +220,3 @@ func _box_magazine() -> bool:
 func _mag_size() -> Vector3:
 	var pistol := String(ZzWeaponArt.TABLE.get(weapon_id, {}).get("style", "")) == "pistol"
 	return Vector3(0.026, 0.11, 0.04) if ZzWeaponArt.motion_of(weapon_id) == &"gun" and not pistol else Vector3(0.022, 0.08, 0.03)
-
-
-func _magazine_cue(drop: bool) -> void:
-	if _model == null or not is_inside_tree() or not _box_magazine():
-		return
-	var well: Vector3 = ZzWeaponArt.socket_points(weapon_id).get("magazine", Vector3.ZERO)
-	var look := ZzMagazineCut.loose_magazine(weapon_id)
-	var size := look.get_aabb().size if look != null else _mag_size()
-	if drop:
-		# The dropped magazine is top-level, so it takes the world model's size itself.
-		var grow := global_basis.get_scale().x
-		var out := -global_basis.z.slide(Vector3.UP).normalized() + global_basis.x.slide(Vector3.UP).normalized()
-		var mag := ZzShotFx.magazine(self, to_global(well), size * grow,
-				out.normalized() * MAG_THROW_SPEED if out.is_finite() else Vector3.ZERO,
-				_carrier().global_position.y if _carrier() != null else -INF, look)
-		# The box is already built at size * grow; only the model-space cut-out needs the scale (else the box grew twice).
-		if mag != null and look != null:
-			mag.scale = Vector3.ONE * grow
-	else:
-		ZzShotFx.magazine_insert(self, well, 0.24, size, look)
