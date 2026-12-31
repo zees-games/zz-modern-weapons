@@ -296,3 +296,4 @@ art-src/reference/
 
 # The restored jpg/png beside the glbs are stale extraction copies (the glbs embed their textures): their tracked
 # .import says importer="skip", so they are never imported (lossless, 140 MiB of the pack before).
+media_scenery/
