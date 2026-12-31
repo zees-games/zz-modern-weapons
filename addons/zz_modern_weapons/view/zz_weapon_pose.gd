@@ -235,10 +235,6 @@ func inspect(seconds: float = 2.2) -> void:
 	_action_seconds = maxf(seconds, 0.3)
 
 
-func cancel_reload() -> void:
-	_reload = -1.0
-
-
 ## Sets [member settle] from the weapon's fire interval (seconds) and its recoil recovery (per second).
 func follow_weapon(interval: float, recovery: float) -> void:
 	settle = clampf(0.14 / maxf(interval, 0.02), 0.8, 1.8) * clampf(recovery / 6.0, 0.7, 1.4)
@@ -265,17 +261,12 @@ func set_aim(held: bool) -> void:
 
 
 func aim_amount() -> float:
-	return aim_eased()
-
-
-## The aim eased (smoothstep of the linear ramp): slow out of the hip, slow into the sight.
-func aim_eased() -> float:
 	return smoothstep(0.0, 1.0, _aim)
 
 
 ## Field-of-view scale a camera should apply (1 at the hip).
 func fov_scale() -> float:
-	return lerpf(1.0, float(profile.get("zoom", 1.0)), aim_eased())
+	return lerpf(1.0, float(profile.get("zoom", 1.0)), aim_amount())
 
 
 ## 0 while holstered, 1 once drawn.
@@ -353,4 +344,4 @@ func slide_back() -> float:
 func hold() -> Vector3:
 	if profile.is_empty():
 		return Vector3.ZERO
-	return (profile["hold"] as Vector3).lerp(profile["aim"] as Vector3, aim_eased()) * scale_factor
+	return (profile["hold"] as Vector3).lerp(profile["aim"] as Vector3, aim_amount()) * scale_factor

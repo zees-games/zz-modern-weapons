@@ -502,14 +502,14 @@ func _sidearm_magazines() -> void:
 		_check("%s's magazine is magazine sized, not a slab of grip: %s" % [id, size],
 				size.x > 0.015 and size.x <= 0.027 and size.y >= 0.09 and size.y <= 0.13 and size.z <= 0.072)
 		var model := ZzWeaponArt.instantiate(id)
-		var gun := ZzWeaponArt.first_mesh(model)
-		var whole := ZzWeaponArt.to_model(gun, model) * gun.mesh.get_aabb()
+		var gun := _first_mesh(model)
+		var whole := _to_model(gun, model) * gun.mesh.get_aabb()
 		var part := ZzMagazineCut.split_magazine(model, id)
 		var metal := part != null
 		for s in (part.mesh.get_surface_count() if part != null else 0):
 			var mat := part.mesh.surface_get_material(s) as BaseMaterial3D
 			metal = metal and mat != null and mat.metallic >= 0.5
-		var kept := ZzWeaponArt.to_model(gun, model) * gun.mesh.get_aabb()
+		var kept := _to_model(gun, model) * gun.mesh.get_aabb()
 		_check("%s's magazine is metal and leaves the gun its whole grip" % id, metal and kept.size.z >= whole.size.z - 0.001)
 		model.free()
 	_long_gun_magazines()
@@ -542,7 +542,7 @@ func _long_gun_magazines() -> void:
 		elif spec.has("box"):
 			var want := (spec["box"] as AABB).size
 			whole = size.y >= want.y * 0.85 and size.z >= want.z * 0.85 and whole
-		_check("%s has its own whole magazine: %s" % [id, size], whole and ZzMagazineCut.plausible(id, size))
+		_check("%s has its own whole magazine: %s" % [id, size], whole and _plausible(id, size))
 		var model := ZzWeaponArt.instantiate(id)
 		var part := ZzMagazineCut.split_magazine(model, id)
 		_check("%s's gun gives that magazine up" % id, part != null and part.mesh.get_surface_count() > 0)
@@ -554,7 +554,7 @@ func _smg_magazine() -> void:
 	var model := ZzWeaponArt.instantiate(ZzWeaponIds.SMG)
 	var part := ZzMagazineCut.split_magazine(model, ZzWeaponIds.SMG)
 	var left := PackedStringArray()
-	var gun := ZzWeaponArt.first_mesh(model).mesh
+	var gun := _first_mesh(model).mesh
 	for s in gun.get_surface_count():
 		var mat := gun.surface_get_material(s)
 		left.append(mat.resource_name if mat != null else "")
@@ -609,7 +609,7 @@ func _world_carry_reload(fig: FakeFigure, wm: ZzWorldModel, skeleton: Skeleton3D
 	var odd: Array[StringName] = []
 	for id in ZzWeaponIds.all():
 		var cut := ZzMagazineCut.loose_magazine(id)
-		if cut != null and not ZzMagazineCut.plausible(id, cut.get_aabb().size):
+		if cut != null and not _plausible(id, cut.get_aabb().size):
 			odd.append(id)
 	_check("no weapon drops a cut magazine bigger than a magazine (MP5, LMG judged r18): %s" % [odd], odd.is_empty())
 	_sidearm_magazines()
@@ -645,3 +645,34 @@ func _albedo_texel(id: StringName, uv: Vector2, material := "") -> Color:
 		break
 	model.free()
 	return texel
+
+
+## The model's first MeshInstance3D, depth first (the glb's one mesh).
+func _first_mesh(n: Node) -> MeshInstance3D:
+	if n is MeshInstance3D:
+		return n
+	for c in n.get_children():
+		var m := _first_mesh(c)
+		if m != null:
+			return m
+	return null
+
+
+## [param node]'s transform in [param model]'s frame.
+func _to_model(node: Node, model: Node3D) -> Transform3D:
+	var xf := Transform3D.IDENTITY
+	var n: Node = node
+	while n != null and n != model.get_parent():
+		if n is Node3D:
+			xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	return xf
+
+
+## Whether a cut of [param size] can be [param id]'s magazine: within a few times the measured box on every side.
+func _plausible(id: StringName, size: Vector3) -> bool:
+	var mag := ZzWeaponArt.magazine_of(id)
+	if mag.is_empty():
+		return false
+	var limit: Vector3 = mag["size"] * Vector3(3.0, 2.5, 4.0)
+	return size.x <= limit.x and size.y <= limit.y and size.z <= limit.z

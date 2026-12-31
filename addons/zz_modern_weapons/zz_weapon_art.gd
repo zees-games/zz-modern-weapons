@@ -284,20 +284,6 @@ static func is_suppressed(id: StringName) -> bool:
 	return bool(TABLE[id].get("suppressed", false)) if TABLE.has(id) else false
 
 
-## Where a spent case leaves, in the model's frame: the measured ejection port, else the right of the receiver, a third of the way back from the muzzle.
-static func ejection_point(id: StringName) -> Vector3:
-	var port: Variant = socket_points(id).get("eject")
-	if port is Vector3:
-		return port
-	var tip := muzzle_point(id)
-	return Vector3(0.025, tip.y + 0.01, tip.z * 0.35)
-
-
-## Whether the gun throws a case (not a launcher, not a revolver, which keeps its brass).
-static func ejects(id: StringName) -> bool:
-	return TABLE.has(id) and motion_of(id) == &"gun" and not String(id).ends_with(("m79")) and not String(id).ends_with("rpg") and not String(id).ends_with("revolver")
-
-
 static func is_placeholder(id: StringName) -> bool:
 	return String(TABLE[id]["model"]) == ""
 
@@ -316,28 +302,6 @@ static func slide_travel(id: StringName) -> float:
 ## Splits a named part off [param model] for the pose to move.
 static func make_parts(model: Node3D, id: StringName) -> Dictionary:
 	return GSSimModernPose.parts(model, id)
-
-
-## [param node]'s transform in [param model]'s frame (the glb's own nodes between them, often a rotated root).
-static func to_model(node: Node, model: Node3D) -> Transform3D:
-	var xf := Transform3D.IDENTITY
-	var n: Node = node
-	while n != null and n != model.get_parent():
-		if n is Node3D:
-			xf = (n as Node3D).transform * xf
-		n = n.get_parent()
-	return xf
-
-
-## The model's first MeshInstance3D, depth first (the glb's one mesh).
-static func first_mesh(n: Node) -> MeshInstance3D:
-	if n is MeshInstance3D:
-		return n
-	for c in n.get_children():
-		var m := first_mesh(c)
-		if m != null:
-			return m
-	return null
 
 
 ## Distance from the grip to the bore, metres. For effects only, never a shot's origin.
@@ -384,16 +348,6 @@ static func measure(id: StringName) -> Dictionary:
 	if tip != null:
 		out["tip"] = tip
 	return out
-
-
-## [method measure], from the baked table while its row was measured from the same model file, else measured
-## now (once per id).
-static func measures(id: StringName) -> Dictionary:
-	if not _measured.has(id):
-		var baked: Dictionary = BAKED.MEASURES.get(id, {})
-		var model := String(TABLE[id]["model"]) if TABLE.has(id) else ""
-		_measured[id] = baked if not baked.is_empty() and baked.get("model", "") == model else measure(id)
-	return _measured[id]
 
 
 const BAKED := preload("res://addons/zz_modern_weapons/zz_weapon_measures.gd")
@@ -560,10 +514,7 @@ static func magazine_of(id: StringName) -> Dictionary:
 
 ## The aim offset that puts [method sight_point] on the camera's axis, [constant SIGHT_RELIEF] ahead of it.
 static func aim_for(id: StringName) -> Vector3:
-	return _aim_of(sight_point(id))
-
-
-static func _aim_of(s: Vector3) -> Vector3:
+	var s := sight_point(id)
 	return Vector3(-s.x, -s.y, -SIGHT_RELIEF - s.z)
 
 

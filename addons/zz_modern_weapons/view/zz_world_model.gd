@@ -138,20 +138,6 @@ func step(delta: float) -> void:
 		_x_world.step(self, delta)  # perf-lint: allow dynamic_call optional native class, one call per frame
 
 
-## The figure whose `carry` is [member carry]: the first ancestor holding it.
-func _carrier() -> Node3D:
-	if _figure != null and is_instance_valid(_figure) and _figure.is_ancestor_of(self):
-		return _figure
-	_figure = null
-	var n := get_parent()
-	while n != null:
-		if n is Node3D and n.get(&"carry") == carry:
-			_figure = n as Node3D
-			break
-		n = n.get_parent()
-	return _figure
-
-
 ## Where the off hand goes, in world space, for [method GSPlayerFigure.set_support_grip] (call it every frame after [method step]):
 ## the foregrip, or Vector3.INF for a one-handed weapon. Without it the figure's off arm hangs at its side.
 func support_grip() -> Vector3:

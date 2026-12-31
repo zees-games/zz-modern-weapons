@@ -2,7 +2,8 @@ class_name ZzWeaponSound
 extends RefCounted
 
 ## The sound hook: [method stream_for] takes an id and a kind ([constant FIRE], [constant RELOAD], [constant DRAW], [constant DRY]).
-## [constant TABLE] paths win, then gs-audio's stock sounds by class when linked, else null; the pack ships no audio.
+## It gives gs-audio's stock sound for the weapon's class when linked, else null; the pack ships no audio. The view model
+## plays the same picks natively (gs-sim zz_modern/sound.rs).
 ## A game with its own audio connects [signal ZzViewModel.sound_requested] instead.
 
 const FIRE := &"fire"
@@ -11,10 +12,6 @@ const RELOAD := &"reload"
 const RELOAD_IN := &"reload_in"
 const DRAW := &"draw"
 const DRY := &"dry"
-
-## id -> {kind -> res:// path}. Empty: the stock covers every weapon.
-const TABLE := {}
-
 
 ## id -> sound class, a name in [constant GSWeaponSound.FIRE] (melee swings use "swing"/"bash").
 const CLASSES := {
@@ -33,45 +30,6 @@ const CLASSES := {
 
 const _BLADES := [&"zz_axe", &"zz_machete", &"zz_knife"]
 
-static var _cache: Dictionary = {}
-
-
-static func path_for(id: StringName, kind: StringName) -> String:
-	var row: Dictionary = TABLE.get(id, {})
-	return String(row.get(kind, ""))
-
 
 static func stream_for(id: StringName, kind: StringName) -> AudioStream:
-	var path := path_for(id, kind)
-	if path != "" and ResourceLoader.exists(path):
-		if not _cache.has(path):
-			_cache[path] = load(path)
-		return _cache[path] as AudioStream
-	return stock_for(id, kind)
-
-
-## The stock recording for [param id]'s use of [param kind], or null.
-static func stock_for(id: StringName, kind: StringName) -> AudioStream:
-	var sound_class: StringName = CLASSES.get(id, &"")
-	if sound_class == &"":
-		return null
-	var roll := randi()
-	var melee := sound_class in [&"swing", &"bash"]
-	match kind:
-		FIRE:
-			if sound_class == &"swing" and id == &"zz_axe":
-				return GSWeaponSound.pick(&"swing_heavy", roll)
-			return GSWeaponSound.pick_class(sound_class, roll)
-		RELOAD:
-			return null if melee or sound_class == &"throw" else GSWeaponSound.pick_reload(sound_class, &"out", roll)
-		RELOAD_IN:
-			return null if melee or sound_class == &"throw" else GSWeaponSound.pick_reload(sound_class, &"in", roll)
-		DRAW:
-			if id in _BLADES:
-				return GSWeaponSound.pick(&"draw_blade", roll)
-			if sound_class == &"throw":
-				return GSWeaponSound.pick(&"pin_pull", roll)
-			return null if melee else GSWeaponSound.pick(&"equip", roll)
-		DRY:
-			return null if melee or sound_class == &"throw" else GSWeaponSound.pick(&"dry", roll)
-	return null
+	return GSSimModernView.stock_sound(id, kind)
