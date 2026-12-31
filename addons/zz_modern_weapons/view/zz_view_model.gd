@@ -79,6 +79,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	set_process(auto_process)
+	if ClassDB.class_exists(&"GSSimModernFrame"):
+		add_child(ClassDB.class_call_static(&"GSSimModernFrame", &"of_view"))
 	if provide_reflections:
 		ZzReflectionSource.attach_probe(self)
 
@@ -240,10 +242,6 @@ func holster() -> void:
 ## Turns the weapon over in the hand (a host binds it to an inspect key); a no-op mid draw, reload or swing.
 func inspect() -> void:
 	pose.inspect()
-
-
-func _process(delta: float) -> void:
-	step(delta)
 
 
 ## One presentation step (seconds). Public so a test or a sheet can run a fixed time.

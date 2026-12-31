@@ -75,6 +75,12 @@ func _init() -> void:
 	add_child(_muzzle)
 
 
+func _ready() -> void:
+	set_process(true)
+	if ClassDB.class_exists(&"GSSimModernFrame"):
+		add_child(ClassDB.class_call_static(&"GSSimModernFrame", &"of_world"))
+
+
 func set_weapon(id: StringName) -> void:
 	if id == weapon_id and _model != null:
 		return
@@ -226,10 +232,6 @@ func _shot_effects() -> void:
 		var _t := ZzShotFx.tracer(self, from, hit["position"] if not hit.is_empty() else far)
 		if ZzWeaponArt.ejects(weapon_id):
 			var _s := ZzShotFx.shell(self, to_global(ZzWeaponArt.ejection_point(weapon_id)), global_basis.x)
-
-
-func _process(delta: float) -> void:
-	step(delta)
 
 
 ## One frame: the pose, the gun over the shoulder and back with its strap, the magazine in the hand and a held-back shot.
