@@ -8,19 +8,8 @@ extends RefCounted
 
 ## Dresses [param model] (an instance of [param id]'s art) with [param fitting]; returns how many models it placed.
 static func dress(model: Node3D, id: StringName, catalogue: GSWeaponAttachments, fitting: GSWeaponFitting) -> int:
-	if model == null:
-		return 0
-	var points := ZzWeaponArt.socket_points(id)
-	var to_local := model.transform.affine_inverse()
-	for mount: StringName in ZzWeaponPack.MOUNTS.get(id, []):
-		var key := String(mount)
-		if not points.has(key) or model.has_node(NodePath(GSWeaponAttachmentModels.SOCKET_PREFIX + key)):
-			continue
-		var socket := Node3D.new()
-		socket.name = GSWeaponAttachmentModels.SOCKET_PREFIX + key
-		socket.position = to_local * (points[key] as Vector3)
-		model.add_child(socket)
-	return GSWeaponAttachmentModels.dress(model, catalogue, fitting)
+	ZzWeaponArt.socket_points(id)
+	return ClassDB.class_call_static(&"GSSimModernView", &"dress_models", model, id, catalogue, fitting)
 
 
 ## The placed model's marker [param marker_name] on [param mount] (`Sight` on the optic, `Tip` on the muzzle), or null.

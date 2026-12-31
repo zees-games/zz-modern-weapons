@@ -52,6 +52,8 @@ var _mag_part: MeshInstance3D = null
 var _arms := ZzViewArms.new()
 var _audio := AudioStreamPlayer3D.new()
 var _quiet: bool = false
+var _base_muzzle := Vector3.ZERO
+var _base_profile: Dictionary = {}
 var _cues: Array = []  # [seconds left, kind] pairs, run by [method step]
 var _scope_zoom: float = 0.0
 ## What the step reads of the weapon in hand, set by [method show_weapon]: the two palms (its own space), its hand pose
@@ -125,6 +127,8 @@ func show_weapon(id: StringName, play_draw: bool = true) -> void:
 	_mag_part = null
 	weapon_id = id
 	pose.set_weapon(id)
+	_base_profile = pose.profile.duplicate()
+	_base_muzzle = ZzWeaponArt.muzzle_point(id)
 	var sockets := ZzWeaponArt.socket_points(id)
 	_palm = sockets.get("grip", Vector3(0.0, -0.05, 0.03))
 	_support = ZzViewArms.support_point(sockets, float(pose.profile.get("support", 0.0)))
@@ -175,27 +179,8 @@ func show_fitting(catalogue: GSWeaponAttachments, with: GSWeaponFitting) -> void
 
 ## The models, muzzle, eye line and zoom of [member fitting]. The view profile is rebuilt, not the pose's state.
 func _dress() -> void:
-	_quiet = false
-	_scope_zoom = 0.0
-	if _model == null:
-		return
-	pose.profile = ZzWeaponArt.view_profile(weapon_id)
-	var fitted := fitting if fitting != null and fitting.weapon_id == weapon_id else null
-	ZzAttachmentDress.dress(_model, weapon_id, attachments, fitted)
-	_muzzle.position = ZzWeaponArt.muzzle_point(weapon_id)
-	var tip := ZzAttachmentDress.marker(_model, GSWeaponAttachment.MOUNT_MUZZLE, "Tip")
-	if tip != null:
-		_muzzle.position = ZzAttachmentDress.point_in(_model, tip)
-	var sight := ZzAttachmentDress.marker(_model, GSWeaponAttachment.MOUNT_OPTIC, "Sight")
-	if sight != null:
-		var p := ZzAttachmentDress.point_in(_model, sight)
-		pose.profile["aim"] = Vector3(-p.x, -p.y, -float(sight.get_meta(&"relief", ZzWeaponArt.SIGHT_RELIEF)) - p.z)
-	_quiet = bool(ZzAttachmentDress.fitted_param(attachments, fitted, GSWeaponAttachment.PARAM_SUPPRESSED, false))
-	var zoom := float(ZzAttachmentDress.fitted_param(attachments, fitted, GSWeaponAttachment.PARAM_ZOOM, 0.0))
-	if zoom > 0.0:
-		_scope_zoom = zoom
-		pose.profile["zoom"] = zoom
-		pose.profile["scoped"] = true
+	if _x_view != null:
+		_x_view.dress(self, false)
 
 
 ## Whether the gun in hand fires quietly, by its own art or a fitted suppressor.

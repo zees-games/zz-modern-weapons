@@ -26,6 +26,9 @@ var _was_reloading: bool = false
 var _was_switching: bool = false
 var _was_pose: int = 0
 var _quiet: bool = false
+var _base_muzzle := Vector3.ZERO
+var attachments: GSWeaponAttachments
+var fitting: GSWeaponFitting
 var _reload_seen: float = -1.0
 ## Outside shot effects waiting for the carrier's body to bring the gun up (seconds left, or -1 for none).
 var _shot_wait: float = -1.0
@@ -115,7 +118,8 @@ func set_weapon(id: StringName) -> void:
 		return
 	add_child(_model)
 	_model_rest = _model.transform
-	_muzzle.position = ZzWeaponArt.muzzle_point(id)
+	_base_muzzle = ZzWeaponArt.muzzle_point(id)
+	_muzzle.position = _base_muzzle
 	for n in _model.find_children("*", "GeometryInstance3D", true, false):
 		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
@@ -159,13 +163,10 @@ func bind_carry(c: GSHumanoidCarryPose) -> void:
 
 ## Shows [param with]'s attachments from [param catalogue] on the model (a fitting for another weapon shows none).
 func set_fitting(catalogue: GSWeaponAttachments, with: GSWeaponFitting) -> void:
-	if _model == null:
-		return
-	var fitted := with if with != null and with.weapon_id == weapon_id else null
-	ZzAttachmentDress.dress(_model, weapon_id, catalogue, fitted)
-	var tip := ZzAttachmentDress.marker(_model, GSWeaponAttachment.MOUNT_MUZZLE, "Tip")
-	_muzzle.position = ZzAttachmentDress.point_in(_model, tip) if tip != null else ZzWeaponArt.muzzle_point(weapon_id)
-	_quiet = bool(ZzAttachmentDress.fitted_param(catalogue, fitted, GSWeaponAttachment.PARAM_SUPPRESSED, false))
+	attachments = catalogue
+	fitting = with
+	if _model != null:
+		ClassDB.class_call_static(&"GSSimModernView", &"dress", self, true)
 
 
 ## Feed it every snapshot. The first call only learns the counter, so a player who walks into
