@@ -94,8 +94,8 @@ func bind(source: GSWeaponArsenal) -> void:
 	arsenal.used.connect(Callable(_x_view, &"used").bind(self))
 	arsenal.dry_used.connect(Callable(_x_view, &"dry").bind(self))
 	arsenal.reload_started.connect(Callable(_x_view, &"reload").bind(self))
-	arsenal.switched.connect(_on_switched)
-	arsenal.carried_changed.connect(_on_carried_changed)
+	arsenal.switched.connect(Callable(_x_view, &"switched").bind(self))
+	arsenal.carried_changed.connect(Callable(_x_view, &"carried").bind(self))
 	if arsenal.attachments != null:
 		attachments = arsenal.attachments
 	var def := arsenal.current_def()
@@ -109,8 +109,8 @@ func unbind() -> void:
 		arsenal.used.disconnect(Callable(_x_view, &"used").bind(self))
 		arsenal.dry_used.disconnect(Callable(_x_view, &"dry").bind(self))
 		arsenal.reload_started.disconnect(Callable(_x_view, &"reload").bind(self))
-		arsenal.switched.disconnect(_on_switched)
-		arsenal.carried_changed.disconnect(_on_carried_changed)
+		arsenal.switched.disconnect(Callable(_x_view, &"switched").bind(self))
+		arsenal.carried_changed.disconnect(Callable(_x_view, &"carried").bind(self))
 	arsenal = null
 
 
@@ -137,6 +137,8 @@ func show_weapon(id: StringName, play_draw: bool = true) -> void:
 	_holder.add_child(_model)
 	_parts = ZzWeaponArt.make_parts(_model, id)
 	_mag_part = ZzMagazineCut.split_magazine(_model, id)
+	_arms.hold(_animated, id, _palm, _support)
+	_arms.reload(id, -1.0, _mag_part)
 	_dress()
 	# The aim goes through the sight point (profile "aim" is its negation, relief aside): glass the optic on that line.
 	var aim: Vector3 = pose.profile.get("aim", Vector3.INF)
@@ -278,30 +280,3 @@ func reload_seconds_for(def: GSWeaponDef, space: int) -> float:
 	if def.reload_per_round:
 		ticks = def.reload_start_ticks + def.reload_ticks * maxi(space, 1)
 	return _seconds_for_ticks(ticks)
-
-
-func _on_switched(_from: int, _to: int) -> void:
-	if _has_def():
-		fitting = arsenal.fitting_at(arsenal.current_slot())
-		show_weapon(arsenal.current_def().id, true)
-
-
-## A fit, a pickup or a drop: redress when the fitting in hand changed.
-func _on_carried_changed() -> void:
-	if not _has_def() or arsenal.current_def().id != weapon_id:
-		return
-	var now := arsenal.fitting_at(arsenal.current_slot())
-	if now.key() != fitting.key() or now.weapon_id != fitting.weapon_id:
-		fitting = now
-		_dress()
-		_apply()
-
-
-func _sound(kind: StringName) -> void:
-	var at := _muzzle.global_position if _muzzle.is_inside_tree() else Vector3.ZERO
-	sound_requested.emit(kind, weapon_id, at)
-	if play_builtin_sounds and is_inside_tree():
-		var stream := ZzWeaponSound.stream_for(weapon_id, kind)
-		if stream != null:
-			_audio.stream = stream
-			_audio.play()
