@@ -91,9 +91,9 @@ func bind(source: GSWeaponArsenal) -> void:
 	arsenal = source
 	if arsenal == null:
 		return
-	arsenal.used.connect(_on_used)
-	arsenal.dry_used.connect(_on_dry)
-	arsenal.reload_started.connect(_on_reload_started)
+	arsenal.used.connect(Callable(_x_view, &"used").bind(self))
+	arsenal.dry_used.connect(Callable(_x_view, &"dry").bind(self))
+	arsenal.reload_started.connect(Callable(_x_view, &"reload").bind(self))
 	arsenal.switched.connect(_on_switched)
 	arsenal.carried_changed.connect(_on_carried_changed)
 	if arsenal.attachments != null:
@@ -106,9 +106,9 @@ func bind(source: GSWeaponArsenal) -> void:
 
 func unbind() -> void:
 	if arsenal != null and is_instance_valid(arsenal):
-		arsenal.used.disconnect(_on_used)
-		arsenal.dry_used.disconnect(_on_dry)
-		arsenal.reload_started.disconnect(_on_reload_started)
+		arsenal.used.disconnect(Callable(_x_view, &"used").bind(self))
+		arsenal.dry_used.disconnect(Callable(_x_view, &"dry").bind(self))
+		arsenal.reload_started.disconnect(Callable(_x_view, &"reload").bind(self))
 		arsenal.switched.disconnect(_on_switched)
 		arsenal.carried_changed.disconnect(_on_carried_changed)
 	arsenal = null
@@ -260,58 +260,15 @@ func _has_def() -> bool:
 	return arsenal != null and arsenal.current_def() != null
 
 
-func _interval_seconds() -> float:
-	return _seconds_for_ticks(arsenal.current_def().use_interval_ticks) if _has_def() else 0.14
-
-
 func _seconds_for_ticks(ticks: int) -> float:
 	var rate := float(arsenal.tick_rate) if arsenal != null else 64.0
 	return float(arsenal.ticks_for(arsenal.current_def(), ticks)) / rate if arsenal != null and arsenal.current_def() != null else float(ticks) / rate
 
 
-func _on_used(outcome: GSWeaponOutcome) -> void:
-	if outcome == null or not outcome.used:
-		return
-	var b := arsenal.current_def().tuning as GSWeaponBallistics if _has_def() else null
-	if outcome.recoil_signed and b != null:
-		pose.follow_weapon(_interval_seconds(), outcome.recoil_recovery)
-		play_shot(outcome.recoil.x / maxf(b.recoil_pitch, 0.01), outcome.recoil.y / maxf(b.recoil_yaw, 0.01))
-	else:
-		play_shot(float(outcome.recoil.length()) if outcome.recoil != Vector2.ZERO else 1.0)
-	var slot := arsenal.current()
-	pose.slide_locked = slot != null and slot.magazine <= 0 and not _parts.is_empty()
-
-
 ## A use happened: kick, flash, tracer and impact, sound. Also what a test calls.
 func play_shot(strength: float = 1.0, yaw_dir: float = NAN) -> void:
-	pose.fire(strength, yaw_dir)
-	_apply()
-	if pose.motion != &"gun":
-		return
-	var size := (0.35 if is_quiet() else 1.0) + 0.3 * pose.kick_amount()
-	ZzShotFx.flash(_muzzle, size, weapon_id, true, _quiet, pose.aim_amount() >= AIMED_FLASH_AT)
-	if is_inside_tree() and ZzWeaponArt.ejects(weapon_id):
-		ZzShotFx.shell(self, _holder.to_global(ZzWeaponArt.ejection_point(weapon_id)), _holder.global_basis.x, ZzShotFx.SHELL_VIEW_SIZE)
-	flashed.emit(weapon_id)
-	_sound(ZzWeaponSound.FIRE)
-	if not show_tracers or not is_inside_tree():
-		return
-	var cam := get_viewport().get_camera_3d()
-	if cam == null:
-		return
-	var from := _muzzle.global_position
-	var origin := cam.global_position
-	var far := origin + (-cam.global_basis.z) * 80.0
-	var query := PhysicsRayQueryParameters3D.create(origin, far)
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	var end: Vector3 = hit["position"] if not hit.is_empty() else far
-	ZzShotFx.tracer(self, from, end)
-	if not hit.is_empty():
-		ZzShotFx.impact(get_tree().current_scene if get_tree().current_scene != null else get_tree().root, end, hit["normal"])
-
-
-func _on_dry(_slot: int) -> void:
-	_sound(ZzWeaponSound.DRY)
+	if _x_view != null:
+		_x_view.shot(self, strength, yaw_dir)
 
 
 ## How long the reload really runs: a per-round reload is the start plus one round time per missing
@@ -321,20 +278,6 @@ func reload_seconds_for(def: GSWeaponDef, space: int) -> float:
 	if def.reload_per_round:
 		ticks = def.reload_start_ticks + def.reload_ticks * maxi(space, 1)
 	return _seconds_for_ticks(ticks)
-
-
-func _on_reload_started(_slot: int) -> void:
-	var seconds := 1.6
-	if _has_def():
-		seconds = reload_seconds_for(arsenal.current_def(), arsenal.current().magazine_space())
-	var slot := arsenal.current() if arsenal != null else null
-	pose.start_reload(seconds, slot != null and slot.magazine <= 0)
-	_cues.clear()
-	if _has_def() and arsenal.current_def().reload_per_round:
-		_sound(ZzWeaponSound.RELOAD)  # a tube is fed shell by shell: one cue as the loading starts
-		return
-	_cues.append([seconds * RELOAD_OUT_AT, ZzWeaponSound.RELOAD])
-	_cues.append([seconds * RELOAD_IN_AT, ZzWeaponSound.RELOAD_IN])
 
 
 func _on_switched(_from: int, _to: int) -> void:

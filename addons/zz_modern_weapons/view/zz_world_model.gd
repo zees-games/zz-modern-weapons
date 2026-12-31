@@ -199,43 +199,12 @@ func apply_net(source: Object, id: StringName) -> void:
 ## kick, tracer and case wait (up to [constant SHOT_WAIT_SECONDS]) while it snaps the gun up; the sound and the flash do
 ## not (a held flash showed 7 frames after the shooter's own, judged zz_m4 r18). Uses seen during the wait are one shot.
 func play_use() -> void:
-	if carry != null:
-		carry.fired()
-	if pose.motion != &"gun" or not is_inside_tree():
-		pose.fire(1.0)
-		return
-	sound_requested.emit(ZzWeaponSound.FIRE, weapon_id, _muzzle.global_position)
-	if carry != null and carry.aim < SHOT_RAISED_AT:
-		if _shot_wait < 0.0:
-			_shot_wait = SHOT_WAIT_SECONDS
-			_flash()
-		return
-	_flash()
-	_shot_effects()
-
-
-func _flash() -> void:
-	ZzShotFx.flash(_muzzle, 0.15 if _quiet or ZzWeaponArt.is_suppressed(weapon_id) else 0.35, weapon_id, false, _quiet)
-
-
-## The kick, tracer and case of a shot (its flash is [method _flash], shown when the use is seen).
-func _shot_effects() -> void:
-	_shot_wait = -1.0
-	pose.fire(1.0)
-	if carry != null:
-		carry.fired()
-	if is_inside_tree():
-		var from := _muzzle.global_position
-		var axis := -_muzzle.global_basis.z
-		var far := from + axis * 60.0
-		var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, far))
-		var _t := ZzShotFx.tracer(self, from, hit["position"] if not hit.is_empty() else far)
-		if ZzWeaponArt.ejects(weapon_id):
-			var _s := ZzShotFx.shell(self, to_global(ZzWeaponArt.ejection_point(weapon_id)), global_basis.x)
+	if _x_world != null:
+		_x_world.play_use(self)
 
 
 ## One frame: the pose, the gun over the shoulder and back with its strap, the magazine in the hand and a held-back shot.
-## gs-sim's; it calls [method _make_strap], [method _make_held_mag], [method _magazine_cue] and [method _shot_effects].
+## gs-sim's; it calls [method _make_strap], [method _make_held_mag], [method _magazine_cue].
 func step(delta: float) -> void:
 	if _x_world != null:
 		_x_world.step(self, delta)  # perf-lint: allow dynamic_call optional native class, one call per frame
