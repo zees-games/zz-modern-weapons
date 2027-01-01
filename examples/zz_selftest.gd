@@ -283,7 +283,7 @@ func _profiles() -> void:
 func _profile_tiers(roots: PackedStringArray) -> void:
 	var tmp := _root("tiers")
 	_write(tmp.path_join("game/tg/weapon/m4.yml"), "extra:\n  damage: 41.0\n")
-	_write(tmp.path_join("server/weapon/smg.yml"), "magazine: 50\n")
+	_write(tmp.path_join("server/game/tg/weapon/smg.yml"), "magazine: 50\n")
 	ZzWeaponConfig.game = "tg"
 	var tiered := ZzWeaponConfig.load_all("", PackedStringArray(["res://cfg", tmp]))
 	ZzWeaponConfig.game = ""
