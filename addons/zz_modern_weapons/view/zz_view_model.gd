@@ -174,6 +174,7 @@ func scope_lens_scale() -> float:
 	return lerpf(0.3, 1.0, ease(pose.aim_amount(), 0.4))
 
 
+# hot-script: hook the stock lens is native; asked only for a view that overrides the style. Per-tick work here: WRITE IT IN RUST.
 func scope_style() -> Dictionary:
 	return {}
 

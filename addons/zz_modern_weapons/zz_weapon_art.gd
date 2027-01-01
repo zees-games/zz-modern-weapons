@@ -359,6 +359,7 @@ static var _measured: Dictionary = {}
 
 ## The view numbers for a weapon (a copy: a caller edits its own). A TABLE row may override any
 ## key of its style with a [code]"view"[/code] dictionary.
+# hot-script: rules runs when a weapon is set up. Per-tick work here: WRITE IT IN RUST.
 static func view_profile(id: StringName) -> Dictionary:
 	return GSSimModernPose.profile_for(id)
 
