@@ -463,6 +463,7 @@ const MOUNTS := {
 }
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _gun(
 	id: StringName, name: String, slot: int, fire: GSWeaponDef.Fire,
 	r: Dictionary, ammo: StringName, tags: Array

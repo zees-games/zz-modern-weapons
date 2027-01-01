@@ -234,6 +234,7 @@ static func _defaults_last() -> Dictionary:
 ## Defaults, then the `weapon` profiles of every tier, then old-style ymls on top (an old file is
 ## an operator's own tuning, so it still wins). [param dir] reads that directory as the old-style
 ## yml; [param roots] replaces the profile config roots (tests); [param layer] is a runtime layer (id -> {path: value}) over the files.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func load_all(dir: String = "", roots: PackedStringArray = PackedStringArray(), layer: Variant = null) -> Dictionary:
 	errors = PackedStringArray()
 	var out := defaults()
@@ -308,6 +309,7 @@ static func view_overrides(id: String, roots: PackedStringArray = PackedStringAr
 
 
 ## Lists of three numbers become Vector3 (a yml has no vectors).
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _vectors(row: Dictionary) -> Dictionary:
 	var out := {}
 	for k: String in row:
@@ -316,6 +318,7 @@ static func _vectors(row: Dictionary) -> Dictionary:
 	return out
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _overlay(row: Dictionary, p: GSProfile, id: String) -> void:
 	for k in p.values:
 		if row.has(k):
@@ -341,6 +344,7 @@ static func _coerce(default: Variant, given: Variant) -> Variant:
 
 
 ## The merged `{weapon: {key: value}}` of every yml in the directory. Empty on any problem.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _read_dir(dir: String, defs: Dictionary) -> Dictionary:
 	if dir == "":
 		var via := _via_addon_config(defs)
@@ -369,6 +373,7 @@ static func _read_dir(dir: String, defs: Dictionary) -> Dictionary:
 	return merged
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _merge(into: Dictionary, over: Dictionary) -> void:
 	for key in over:
 		if into.get(key) is Dictionary and over[key] is Dictionary:
@@ -378,6 +383,7 @@ static func _merge(into: Dictionary, over: Dictionary) -> void:
 
 
 ## gs-core's GSAddonConfig, when this gs-core has it. Null means "not available".
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _via_addon_config(defs: Dictionary) -> Variant:
 	for entry: Dictionary in ProjectSettings.get_global_class_list():
 		if entry.get("class", "") != "GSAddonConfig":
@@ -395,6 +401,7 @@ static func _via_addon_config(defs: Dictionary) -> Variant:
 	return null
 
 
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func _find_dir() -> String:
 	var rel := "cfg/addon/%s" % ADDON
 	for base in [

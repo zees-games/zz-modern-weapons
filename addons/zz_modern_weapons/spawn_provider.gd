@@ -11,6 +11,7 @@ const CATEGORY := "Weapons"
 ## The contract game-zombie-zone's zz_packs.gd reads by path: a "weapon" row is handed out only if its
 ## spawn.weapon (or weapon_id, or the row id) is one of these ids. [param types] replaces this pack's own
 ## damage entry per id.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func weapon_defs(types: Dictionary = {}) -> Array[GSWeaponDef]:
 	var table := ZzWeaponDamage.table()
 	for key in types:
@@ -59,6 +60,7 @@ static func model_paths() -> Dictionary:
 ## What a host needs to draw each weapon with its own rig, as plain data (no class of another addon is named here):
 ## id -> {model, muzzle, motion, view: {hold, aim, zoom, support, ...}}. `model` is "" for a weapon still on a placeholder;
 ## the glb has its origin at the grip and its muzzle toward -Z.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func art_rows() -> Dictionary:
 	var out := {}
 	for id: StringName in ZzWeaponArt.TABLE:

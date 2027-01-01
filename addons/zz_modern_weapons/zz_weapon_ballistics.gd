@@ -37,6 +37,7 @@ const ROWS: Dictionary = {
 
 
 ## Adds each gun's flight keys to its row of [param defs].
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func merge_into(defs: Dictionary) -> void:
 	for id: String in ROWS:
 		if not defs.has(id):
@@ -47,6 +48,7 @@ static func merge_into(defs: Dictionary) -> void:
 
 
 ## Copies [param row]'s flight keys onto [param b]; an older gs-weapon without a field keeps its own.
+# hot-script: rules runs at load, on an event or for tools. Per-tick work here: WRITE IT IN RUST.
 static func apply(b: GSWeaponBallistics, row: Dictionary) -> void:
 	for field in FIELDS:
 		if row.has(field) and b.get(field) != null:
