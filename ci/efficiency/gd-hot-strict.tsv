@@ -2,22 +2,7 @@
 # Baselines only shrink: scripts/<gate> --update lowers or drops entries and refuses to add.
 addons/zz_modern_weapons/view/zz_weapon_pose.gd::_key_rows::unported_gdscript	6
 addons/zz_modern_weapons/view/zz_weapon_pose.gd::fire::unported_gdscript	11
-addons/zz_modern_weapons/zz_weapon_art.gd::asset_dir::unported_gdscript	3
-addons/zz_modern_weapons/zz_weapon_art.gd::is_placeholder::unported_gdscript	1
-addons/zz_modern_weapons/zz_weapon_art.gd::motion_of::unported_gdscript	2
-addons/zz_modern_weapons/zz_weapon_art.gd::muzzle_distance::unported_gdscript	1
 addons/zz_modern_weapons/zz_weapon_art.gd::reload_class_of::unported_gdscript	4
 addons/zz_modern_weapons/zz_weapon_ballistics.gd::apply::unported_gdscript	3
 addons/zz_modern_weapons/zz_weapon_config.gd::_vectors::unported_gdscript	5
-addons/zz_modern_weapons/zz_weapon_config.gd::profile_set::unported_gdscript	3
-addons/zz_modern_weapons/zz_weapon_config.gd::view_overrides::unported_gdscript	8
 addons/zz_modern_weapons/zz_weapon_credits.gd::rows::unported_gdscript	5
-addons/zz_modern_weapons/zz_weapon_damage.gd::blade::unported_gdscript	5
-addons/zz_modern_weapons/zz_weapon_damage.gd::blast::unported_gdscript	7
-addons/zz_modern_weapons/zz_weapon_damage.gd::bullet::unported_gdscript	8
-addons/zz_modern_weapons/zz_weapon_damage.gd::table::unported_gdscript	5
-addons/zz_modern_weapons/zz_weapon_ids.gd::short_name::unported_gdscript	1
-addons/zz_modern_weapons/zz_weapon_pack.gd::_bullet::unported_gdscript	17
-addons/zz_modern_weapons/zz_weapon_pack.gd::_row::unported_gdscript	4
-addons/zz_modern_weapons/zz_weapon_pack.gd::_type::unported_gdscript	5
-addons/zz_modern_weapons/zz_weapon_pack.gd::pistol::unported_gdscript	5
