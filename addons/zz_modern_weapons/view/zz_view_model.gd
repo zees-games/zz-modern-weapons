@@ -158,6 +158,7 @@ func is_quiet() -> bool:
 
 
 ## Scope overlay contract ([code]gs_weapon_scope_overlay.gd[/code] follows these): a fitted magnifying optic.
+# hot-script: hook the native view or weapon tick owns the frame; the script is for an override or a state change. Per-tick work here: WRITE IT IN RUST.
 func has_scope() -> bool:
 	return _scope_zoom > 0.0
 

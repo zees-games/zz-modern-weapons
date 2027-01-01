@@ -320,6 +320,7 @@ static func _make_kernel() -> Object:
 
 
 ## Gives the kernel the keys of table [param table]: 1 the reload, 2 the use or inspect.
+# hot-script: rules runs when the weapon model or its keys are built. Per-tick work here: WRITE IT IN RUST.
 func _send(table: int, keys: Array) -> void:
 	if _kernel != null:
 		_kernel.set_keys(table, _key_rows(keys))

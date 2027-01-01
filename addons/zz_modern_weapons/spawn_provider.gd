@@ -82,6 +82,7 @@ static func art_rows() -> Dictionary:
 ## a shell at a time is a tube reload (its base, a rifle, swung a magazine out and the arsenal cut it mid-swing), and
 ## a revolver swings out its cylinder (its base, a pistol, held a box magazine to it), and a breech launcher is loaded a
 ## round at a time (with no style the host's hand carried a shotgun shell). A tube-class gun fed from a box (the AA-12) keeps the base's magazine reload.
+# hot-script: rules runs when a weapon, its art or its effects are built, picked or used. Per-tick work here: WRITE IT IN RUST.
 static func reload_style(id: StringName) -> StringName:
 	var kind := ZzWeaponArt.reload_class_of(id)
 	if kind == &"revolver":
