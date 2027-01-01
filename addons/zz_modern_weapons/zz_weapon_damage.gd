@@ -6,6 +6,7 @@ extends RefCounted
 ## the ids in [ZzWeaponIds] are the whole contract.
 
 
+# hot-script: rules runs once at load or setup: builds the damage table per weapon. Per-tick work here: WRITE IT IN RUST.
 static func bullet() -> GSDamageType:
 	var type := GSDamageType.make(ZzWeaponIds.DAMAGE_BULLET, "Bullet")
 	type.armour_share = 0.6
@@ -17,6 +18,7 @@ static func bullet() -> GSDamageType:
 	return type
 
 
+# hot-script: rules runs once at load or setup: builds the damage table per weapon. Per-tick work here: WRITE IT IN RUST.
 static func blade() -> GSDamageType:
 	var type := GSDamageType.make(ZzWeaponIds.DAMAGE_BLADE, "Blade")
 	type.armour_share = 0.2
@@ -26,6 +28,7 @@ static func blade() -> GSDamageType:
 
 
 ## Hit groups off for the reason a splash sphere cannot be trusted to land a headshot.
+# hot-script: rules runs once at load or setup: builds the damage table per weapon. Per-tick work here: WRITE IT IN RUST.
 static func blast() -> GSDamageType:
 	var type := GSDamageType.make(ZzWeaponIds.DAMAGE_BLAST, "Blast")
 	type.armour_share = 0.75
@@ -36,6 +39,7 @@ static func blast() -> GSDamageType:
 	return type
 
 
+# hot-script: rules runs once at load or setup: builds the damage table per weapon. Per-tick work here: WRITE IT IN RUST.
 static func table() -> Dictionary:
 	return {
 		ZzWeaponIds.DAMAGE_BULLET: bullet(),

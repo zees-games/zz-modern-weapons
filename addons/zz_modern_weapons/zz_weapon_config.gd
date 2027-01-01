@@ -28,6 +28,7 @@ static var errors: PackedStringArray = PackedStringArray()
 
 
 ## Seconds are used for human-facing times; the pack converts to ticks.
+# hot-script: rules runs once at load or setup: profile load, or a live profile edit event. Per-tick work here: WRITE IT IN RUST.
 static func defaults() -> Dictionary:
 	var d := _defaults_first()
 	d.merge(_defaults_rest())
@@ -36,6 +37,7 @@ static func defaults() -> Dictionary:
 	return d
 
 
+# hot-script: rules runs once at load or setup: profile load, or a live profile edit event. Per-tick work here: WRITE IT IN RUST.
 static func _defaults_first() -> Dictionary:
 	return {
 		"m4": {
@@ -105,6 +107,7 @@ static func _defaults_first() -> Dictionary:
 	}
 
 
+# hot-script: rules runs once at load or setup: profile load, or a live profile edit event. Per-tick work here: WRITE IT IN RUST.
 static func _defaults_rest() -> Dictionary:
 	return {
 		"mp5": {
@@ -164,6 +167,7 @@ static func _defaults_rest() -> Dictionary:
 	}
 
 
+# hot-script: rules runs once at load or setup: profile load, or a live profile edit event. Per-tick work here: WRITE IT IN RUST.
 static func _defaults_last() -> Dictionary:
 	return {
 		"glock": {
@@ -263,6 +267,7 @@ static func load_all(dir: String = "", roots: PackedStringArray = PackedStringAr
 
 
 ## The profile set the weapons load from. Call [method GSProfileSet.clear_cache] when done or it leaks.
+# hot-script: rules runs once at load or setup: profile load, or a live profile edit event. Per-tick work here: WRITE IT IN RUST.
 static func profile_set(roots: PackedStringArray = PackedStringArray(), layer: Variant = null) -> GSProfileSet:
 	if roots.is_empty() and pack_cfg_root != "":
 		roots = PackedStringArray([pack_cfg_root]) + (base_roots if not base_roots.is_empty() else GSProfileSet.default_roots())
@@ -290,6 +295,7 @@ static func upgraded(id: String, ids: Array, roots: PackedStringArray = PackedSt
 
 ## The `view:` block a weapon profile may carry under `extra:` (hold, rot, scale, aim, zoom, scoped, support), layered like every
 ## other key (addon, game, server, runtime) so the workbench can tune where a gun sits; empty means the pack's own style.
+# hot-script: rules runs once at load or setup: profile load, or a live profile edit event. Per-tick work here: WRITE IT IN RUST.
 static func view_overrides(id: String, roots: PackedStringArray = PackedStringArray(), layer: Variant = null) -> Dictionary:
 	var set := profile_set(roots, layer)
 	var out := {}
@@ -324,6 +330,7 @@ static func _overlay(row: Dictionary, p: GSProfile, id: String) -> void:
 
 
 ## Keeps the default's type, so `magazine: 30.0` stays an int and a string stays rejected.
+# hot-script: rules runs once at load or setup: profile load, or a live profile edit event. Per-tick work here: WRITE IT IN RUST.
 static func _coerce(default: Variant, given: Variant) -> Variant:
 	if default is int and (given is int or given is float):
 		return int(given)

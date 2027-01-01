@@ -18,6 +18,7 @@ static func set_pack_root(root: String) -> void:
 	_asset_dir = "" if root == "" else root.path_join("addons/zz_modern_weapons/assets")
 
 
+# hot-script: rules runs once at load or setup: or tool: native reads the baked measures, script measures a stale row once per id. Per-tick work here: WRITE IT IN RUST.
 static func asset_dir() -> String:
 	if _asset_dir != "":
 		return _asset_dir
@@ -284,6 +285,7 @@ static func is_suppressed(id: StringName) -> bool:
 	return bool(TABLE[id].get("suppressed", false)) if TABLE.has(id) else false
 
 
+# hot-script: rules runs once at load or setup: or tool: native reads the baked measures, script measures a stale row once per id. Per-tick work here: WRITE IT IN RUST.
 static func is_placeholder(id: StringName) -> bool:
 	return String(TABLE[id]["model"]) == ""
 
@@ -305,6 +307,7 @@ static func make_parts(model: Node3D, id: StringName) -> Dictionary:
 
 
 ## Distance from the grip to the bore, metres. For effects only, never a shot's origin.
+# hot-script: rules runs once at load or setup: or tool: native reads the baked measures, script measures a stale row once per id. Per-tick work here: WRITE IT IN RUST.
 static func muzzle_distance(id: StringName) -> float:
 	return float(TABLE[id]["muzzle"]) if TABLE.has(id) else 0.0
 
@@ -369,6 +372,7 @@ const THIRD_PERSON_STYLE_SCALE := {"rifle": 0.8, "sniper": 0.93, "smg": 0.83, "p
 
 
 ## The size a host draws [param id] at in a watcher's hand (1.0 when the weapon needs none).
+# hot-script: rules runs once at load or setup: or tool: native reads the baked measures, script measures a stale row once per id. Per-tick work here: WRITE IT IN RUST.
 static func third_person_scale(id: StringName) -> float:
 	if THIRD_PERSON_SCALE.has(id):
 		return THIRD_PERSON_SCALE[id]
@@ -401,6 +405,7 @@ static func reload_class_of(id: StringName) -> StringName:
 
 
 ## "gun", "melee" or "throw": which motions the weapon has (kick and reload, swing, or lob).
+# hot-script: rules runs once at load or setup: or tool: native reads the baked measures, script measures a stale row once per id. Per-tick work here: WRITE IT IN RUST.
 static func motion_of(id: StringName) -> StringName:
 	var style := String(TABLE[id].get("style", "rifle")) if TABLE.has(id) else "rifle"
 	return &"melee" if style == "melee" else (&"throw" if style == "throw" else &"gun")

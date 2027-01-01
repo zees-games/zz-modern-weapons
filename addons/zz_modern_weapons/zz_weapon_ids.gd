@@ -70,6 +70,7 @@ static func all() -> Array[StringName]:
 
 
 ## The short name a cfg file uses for a weapon: the id without the prefix.
+# hot-script: rules runs once at load or setup: registration and tools. Per-tick work here: WRITE IT IN RUST.
 static func short_name(id: StringName) -> String:
 	return String(id).trim_prefix("zz_")
 

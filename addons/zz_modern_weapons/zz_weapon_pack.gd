@@ -14,10 +14,12 @@ const THROWN := "res://addons/gs_weapon/behaviour/gs_weapon_thrown.gd"
 const MELEE := "res://addons/gs_weapon/behaviour/gs_weapon_melee.gd"
 
 
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func rpm_ticks(rpm: float) -> int:
 	return maxi(1, int(round(60.0 / maxf(rpm, 1.0) * float(TICK_RATE))))
 
 
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func sec_ticks(seconds: float) -> int:
 	return maxi(0, int(round(seconds * float(TICK_RATE))))
 
@@ -29,6 +31,7 @@ static func catalogue(types: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponC
 	return out
 
 
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func weapons(types: Dictionary = {}, cfg: Dictionary = {}) -> Array[GSWeaponDef]:
 	var t := types if not types.is_empty() else ZzWeaponDamage.table()
 	var c := cfg if not cfg.is_empty() else ZzWeaponConfig.load_all()
@@ -39,6 +42,7 @@ static func weapons(types: Dictionary = {}, cfg: Dictionary = {}) -> Array[GSWea
 
 
 ## The rifle for every distance that is not extreme.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func m4(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "m4")
 	var def := _gun(ZzWeaponIds.M4, "M4 Carbine", ZzWeaponIds.SLOT_PRIMARY,
@@ -50,6 +54,7 @@ static func m4(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## One shot, one answer, and a scope the game draws.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func sniper(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "sniper")
 	var def := _gun(ZzWeaponIds.SNIPER, "Sniper Rifle", ZzWeaponIds.SLOT_HEAVY,
@@ -58,6 +63,7 @@ static func sniper(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	return def
 
 
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func pistol(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "pistol")
 	var def := _gun(ZzWeaponIds.PISTOL, "Pistol", ZzWeaponIds.SLOT_SIDEARM,
@@ -66,6 +72,7 @@ static func pistol(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	return def
 
 
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func smg(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "smg")
 	var def := _gun(ZzWeaponIds.SMG, "SMG", ZzWeaponIds.SLOT_PRIMARY,
@@ -75,6 +82,7 @@ static func smg(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## A suppressed automatic rifle: steady, quiet, and reaches further than the M4.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func vss(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "vss")
 	var def := _gun(ZzWeaponIds.VSS, "VSS Vintorez", ZzWeaponIds.SLOT_PRIMARY,
@@ -84,6 +92,7 @@ static func vss(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## Loaded one shell at a time, so a reload can be cut short and the gun used half full.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func shotgun(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "shotgun")
 	var def := _gun(ZzWeaponIds.SHOTGUN, "Shotgun", ZzWeaponIds.SLOT_PRIMARY,
@@ -98,6 +107,7 @@ static func shotgun(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## Six heavy rounds and a slow hand: the sidearm that kills a common in two.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func revolver(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "revolver")
 	var def := _gun(ZzWeaponIds.REVOLVER, "Magnum Revolver", ZzWeaponIds.SLOT_SIDEARM,
@@ -107,6 +117,7 @@ static func revolver(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## A lighter, steadier submachine gun than the SMG, with a smaller magazine.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func mp5(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "mp5")
 	var def := _gun(ZzWeaponIds.MP5, "MP5", ZzWeaponIds.SLOT_PRIMARY,
@@ -116,6 +127,7 @@ static func mp5(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## A self-loading shotgun: a faster rate than the pump, a looser pattern.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func spas(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "spas")
 	var def := _gun(ZzWeaponIds.SPAS, "Combat Shotgun", ZzWeaponIds.SLOT_PRIMARY,
@@ -132,6 +144,7 @@ static func spas(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## A belt-fed hundred rounds that holds a doorway; slow to draw and slower to reload.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func lmg(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "lmg")
 	var def := _gun(ZzWeaponIds.LMG, "Light Machine Gun", ZzWeaponIds.SLOT_HEAVY,
@@ -141,6 +154,7 @@ static func lmg(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## A self-loading rifle that trades rate for a hit that nearly halves a special.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func dmr(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "dmr")
 	var def := _gun(ZzWeaponIds.DMR, "Marksman Rifle", ZzWeaponIds.SLOT_PRIMARY,
@@ -150,6 +164,7 @@ static func dmr(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## One 40 mm round at a time, lobbed; the blast hurts its owner.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func m79(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "m79")
 	var def := _gun(ZzWeaponIds.M79, "Grenade Launcher", ZzWeaponIds.SLOT_HEAVY,
@@ -159,6 +174,7 @@ static func m79(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## A worn-in rifle that hits harder than the M4 and climbs more.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func ak(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "ak")
 	var def := _gun(ZzWeaponIds.AK, "Assault Rifle", ZzWeaponIds.SLOT_PRIMARY,
@@ -168,6 +184,7 @@ static func ak(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## A battle rifle: slow, accurate and heavy, for the specials the M4 only annoys.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func scar(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "scar")
 	var def := _gun(ZzWeaponIds.SCAR, "Battle Rifle", ZzWeaponIds.SLOT_PRIMARY,
@@ -177,6 +194,7 @@ static func scar(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## A bullpup-sized carbine: lighter and steadier than the M4, a little weaker.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func bren(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "bren")
 	var def := _gun(ZzWeaponIds.BREN, "Carbine", ZzWeaponIds.SLOT_PRIMARY,
@@ -186,6 +204,7 @@ static func bren(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## A seventeen-round sidearm that out-shoots the pistol on volume.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func glock(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "glock")
 	var def := _gun(ZzWeaponIds.GLOCK, "Service Pistol", ZzWeaponIds.SLOT_SIDEARM,
@@ -195,6 +214,7 @@ static func glock(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## Seven big rounds and a hard kick: the hand cannon above the revolver.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func deagle(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "deagle")
 	var def := _gun(ZzWeaponIds.DEAGLE, "Hand Cannon", ZzWeaponIds.SLOT_SIDEARM,
@@ -204,6 +224,7 @@ static func deagle(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## Fifty rounds that barely climb, each weak: the crowd-thinning submachine gun.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func p90(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "p90")
 	var def := _gun(ZzWeaponIds.P90, "Compact SMG", ZzWeaponIds.SLOT_PRIMARY,
@@ -213,6 +234,7 @@ static func p90(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## A drum-fed automatic shotgun: reloads whole, so it empties fast and refills slowly.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func aa12(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "aa12")
 	var def := _gun(ZzWeaponIds.AA12, "Auto Shotgun", ZzWeaponIds.SLOT_PRIMARY,
@@ -225,6 +247,7 @@ static func aa12(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## One rocket and a long reload; the blast reaches further than the grenade launcher's and hurts its owner.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func rpg(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "rpg")
 	var def := _gun(ZzWeaponIds.RPG, "Rocket Launcher", ZzWeaponIds.SLOT_HEAVY,
@@ -233,6 +256,7 @@ static func rpg(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	return def
 
 
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func knife(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "knife")
 	var def := GSWeaponDef.new()
@@ -265,31 +289,37 @@ static func knife(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## A long blade that reaches further and cuts harder than the knife, and swings slower.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func machete(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	return _swung(ZzWeaponIds.MACHETE, "Machete", t, _row(cfg, "machete"))
 
 
 ## A wooden bat: light, quick and blunt, so it only shoves a special.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func bat(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	return _swung(ZzWeaponIds.BAT, "Baseball Bat", t, _row(cfg, "bat"))
 
 
 ## A steel bar with a short, fast swing and little reach.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func crowbar(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	return _swung(ZzWeaponIds.CROWBAR, "Crowbar", t, _row(cfg, "crowbar"))
 
 
 ## A woodcutter's axe: slower than the machete and cuts deeper.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func axe(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	return _swung(ZzWeaponIds.AXE, "Axe", t, _row(cfg, "axe"))
 
 
 ## The slowest swing in the pack and the heaviest hit.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func sledge(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	return _swung(ZzWeaponIds.SLEDGE, "Sledgehammer", t, _row(cfg, "sledge"))
 
 
 ## A scoped bolt-action rifle: five rounds, one hit that nearly kills a special, a slow cycle.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func hunting(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "hunting")
 	var def := _gun(ZzWeaponIds.HUNTING, "Hunting Rifle", ZzWeaponIds.SLOT_PRIMARY,
@@ -299,6 +329,7 @@ static func hunting(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 
 
 ## A hand-swung weapon from a row (`reach`, `arc_degrees`, `rays`, `rpm`): no ammunition, no reload.
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func _swung(id: StringName, name: String, t: Dictionary, r: Dictionary) -> GSWeaponDef:
 	var def := GSWeaponDef.new()
 	def.authored_tick_rate = TICK_RATE
@@ -329,6 +360,7 @@ static func _swung(id: StringName, name: String, t: Dictionary, r: Dictionary) -
 	return def
 
 
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func frag(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	var r := _row(cfg, "frag")
 	var def := GSWeaponDef.new()
@@ -370,6 +402,7 @@ static func frag(t: Dictionary = {}, cfg: Dictionary = {}) -> GSWeaponDef:
 	return def
 
 
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func _projectile(def: GSWeaponDef, t: Dictionary, r: Dictionary) -> void:
 	def.behaviour_path = PROJECTILE
 	var b := GSWeaponBallistics.new()
@@ -394,6 +427,7 @@ static func _projectile(def: GSWeaponDef, t: Dictionary, r: Dictionary) -> void:
 	def.tuning = b
 
 
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func _row(cfg: Dictionary, key: String) -> Dictionary:
 	var c := cfg if not cfg.is_empty() else ZzWeaponConfig.defaults()
 	var row: Dictionary = ZzWeaponConfig.defaults()[key].duplicate()
@@ -460,6 +494,7 @@ static func _gun(
 	return def
 
 
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func _bullet(t: Dictionary, r: Dictionary) -> GSWeaponBallistics:
 	var b := GSWeaponBallistics.new()
 	b.damage = float(r["damage"])
@@ -480,6 +515,7 @@ static func _bullet(t: Dictionary, r: Dictionary) -> GSWeaponBallistics:
 	return b
 
 
+# hot-script: rules runs once at load or setup: pack registration builds the row. Per-tick work here: WRITE IT IN RUST.
 static func _type(t: Dictionary, id: StringName) -> GSDamageType:
 	var found: Variant = t.get(id, null)
 	if found is GSDamageType:
